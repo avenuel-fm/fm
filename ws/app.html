@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.78"></script>
-<script>window.WS_VERSION = '0.26.78';</script>
-<script src="offline.js?v=0.26.78"></script>
-<script src="ws-api.js?v=0.26.78"></script>
+<script src="config.js?v=0.26.79"></script>
+<script>window.WS_VERSION = '0.26.79';</script>
+<script src="offline.js?v=0.26.79"></script>
+<script src="ws-api.js?v=0.26.79"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -401,6 +401,7 @@ button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:n
 .atwk button{height:var(--control-h);border-radius:var(--radius);border:1px solid var(--line);background:var(--white);font-size:var(--size-m);font-weight:500;cursor:pointer}
 .atwk button.sel{background:var(--tint);border-color:var(--navy);color:var(--navy)}
 .atwk button:disabled{cursor:default;opacity:1}
+.atwk.atro{grid-template-columns:repeat(5,minmax(0,1fr))}
 .atpth{margin-top:var(--sp-4);font-size:var(--size-m);font-weight:700}.atptn{font-size:var(--size-s);color:var(--muted);margin-top:2px}
 .atpts{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
 .atpt{display:flex;align-items:center;gap:var(--sp-2);flex:1;min-width:0;min-height:var(--control-h);padding:0 var(--sp-3);border-radius:var(--radius);border:1px solid var(--line);background:var(--white);cursor:pointer}
@@ -825,7 +826,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.78' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.79' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2005,6 +2006,7 @@ const AT_KNOWN = AT_CODES.concat(['전반', '후반', '대', '경', '.']);
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 function atCls(v) { return { '': 'on', '9-7': '97', '휴': 'hu', '연': 'yeon', '법': 'beop', '야': 'ya', '비': 'bi', '병가': 'sick', 'A반': 'ban', 'P반': 'ban', '전반': 'ban', '후반': 'ban', 'A검진': 'gj', 'P검진': 'gj' }[v] || 'etc'; }
 function atLbl(v) { return v === '' ? '출' : v; }
+const AT_ROLES = ['파트장', '주임', '교대', '기사', '직원'];   // 이름 메뉴에서 고르는 직책 (소장·부소장·총무는 엑셀로만, 사용자 12-01)
 function atRole(r) { return r === '교대반장' ? '교대' : r; }   // 교대반장이라는 직급은 없음 (사용자 11-07)
 function atIsDay(v) { return v === '' || v === '9-7' || /^[AP](반|검진)$|^[전후]반$/.test(v); }   // 서버 atIsDay_와 같음
 function atGrp(v) { return atIsDay(v) ? '주' : v === '야' ? '야' : v === '비' ? '비번' : '휴무'; }
@@ -2020,10 +2022,11 @@ function atGroups(people) {
     if (x.role === '소장') return out[0].p.push(Object.assign({ i }, x));
     const t0 = atTitle(x.sec), t = (!/^관리파트$|^공사장/.test(t0) && AT_PART[x.part]) || t0; let g = out.find(o => o.t === t);
     if (!g) { g = { t, p: [] }; out.push(g); }
-    g.p.push(Object.assign({ i }, x));
+    g.p.push(Object.assign({ i, mv: t !== t0 }, x));
   });
   out.sort((a, b) => /^공사장/.test(a.t) - /^공사장/.test(b.t));   // 공사장 안전관리는 맨 아래 (엑셀에선 가운데, 사용자 11-13)
-  out.forEach(g => g.p.sort((a, b) => !a.name - !b.name));   // 공석은 구역 맨 끝 (sort는 같은 값끼리 순서 유지)
+  const rk = x => !x.name ? 2 : x.mv ? 1 : 0;
+  out.forEach(g => g.p.sort((a, b) => rk(a) - rk(b)));   // 파트로 옮겨 온 직원은 구역 아래, 공석은 맨 끝 (사용자 12-01, sort는 같은 값끼리 순서 유지)
   return out.filter(g => g.p.length);
 }
 function atOrg(people, ed) {
@@ -2459,24 +2462,26 @@ async function atFixSave(i, v) {
   try { const r = await call('attFix', S.at.r.date, x.name, v); if (!r.ok) return toast(r.error); S.at = { r }; render(); toast(x.name + ' → ' + (v === '(되돌림)' ? '엑셀 값' : atLbl(v))); } catch (e) {}
 }
 /* 기본 휴일 (6장): 소장·부소장·총무만 고침, 다른 사람은 보기만. 파트·직원 삭제는 소장·관리파트만 (사용자 11-26) */
-function atHolOpen(i, sel, part) {
-  const r = S.at.r, x = r.people[i], cur = sel || (x.hol ? x.hol.split(',') : []), ed = r.canBoss, st = r.canStaff && x.part != null;
-  S.at.hol = cur; S.at.part = part !== undefined ? part : x.part;
-  const ck = (v, t, s) => { const on = S.at.part === v; return '<label class="atpt' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="atHolOpen(' + i + ',S.at.hol,\'' + v + '\')"><span><b>' + t + '</b><small>' + s + '</small></span></label>'; };
+function atHolOpen(i, sel, part, role) {
+  const r = S.at.r, x = r.people[i], cur = sel || (x.hol ? x.hol.split(',') : []), ed = r.canBoss, st = r.canStaff && x.part != null, ro = r.canStaff && !/소장|총무/.test(x.role);
+  S.at.hol = cur; S.at.part = part !== undefined ? part : x.part; S.at.role = role !== undefined ? role : x.role;
+  const ck = (v, t, s) => { const on = S.at.part === v; return '<label class="atpt' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="atHolOpen(' + i + ',S.at.hol,\'' + v + '\',S.at.role)"><span><b>' + t + '</b><small>' + s + '</small></span></label>'; };
   dialog('<div style="display:flex;align-items:center;margin-bottom:var(--sp-1)"><div class="fname"><b style="font-size:var(--size-l)">' + h(x.name) + ' · ' + h(atRole(x.role)) + ' — 기본 휴일</b><small>' + (ed ? '매주 쉬는 요일을 고르세요 (여러 개)' : '소장·부소장·총무만 고칠 수 있습니다') + '</small></div><button class="back" onclick="closeDialog()" aria-label="닫기">✕</button></div>' +
     '<div class="atwk" style="margin-top:var(--sp-2)">' + WEEK.map(w => '<button class="' + (cur.indexOf(w) !== -1 ? 'sel' : '') + '" aria-pressed="' + (cur.indexOf(w) !== -1) + '"' + (ed ? ' onclick="atHolTog(' + i + ',\'' + w + '\')"' : ' disabled') + ' style="' + (w === '일' ? 'color:var(--red)' : w === '토' ? 'color:var(--blue)' : '') + '">' + w + '</button>').join('') + '</div>' +
     '<div class="atchk" style="margin-top:var(--sp-2)">지금: <b>' + (cur.length ? cur.join(' · ') : '없음') + '</b><br>엑셀에서 이 요일이 빈 칸(출근)이면 「휴」로 봅니다. 엑셀에 다른 값(연·9-7 등)이 있으면 엑셀 값이 먼저입니다.</div>' +
+    (ro ? '<div class="atpth">직책</div><div class="atwk atro">' + AT_ROLES.map(v => { const on = atRole(S.at.role) === v; return '<button class="' + (on ? 'sel' : '') + '" aria-pressed="' + on + '" onclick="atHolOpen(' + i + ',S.at.hol,S.at.part,\'' + v + '\')">' + v + '</button>'; }).join('') + '</div>' : '') +
     (st ? '<div class="atpth">파트</div><div class="atptn">고른 파트 쪽 인원으로 보입니다 (하나만)</div><div class="atpts">' + ck('전방파트', '전방파트', '전기·방재') + ck('기건파트', '기건파트', '기계·건축') + '</div>' : '') +
-    '<div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-4)"><button class="btn" style="flex:1" onclick="closeDialog()">닫기</button>' + (ed || st ? '<button class="btn pri" style="flex:1" onclick="atHolSave(' + i + ')">저장</button>' : '') + '</div>' +
+    '<div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-4)"><button class="btn" style="flex:1" onclick="closeDialog()">닫기</button>' + (ed || st || ro ? '<button class="btn pri" style="flex:1" onclick="atHolSave(' + i + ')">저장</button>' : '') + '</div>' +
     (r.canStaff ? '<div class="atdel"><button class="btn del" onclick="atDelAsk(' + i + ')">직원 삭제</button><small>소장·관리파트만 보입니다</small></div>' : ''));
 }
-function atHolTog(i, w) { const c = S.at.hol.slice(), k = c.indexOf(w); if (k === -1) c.push(w); else c.splice(k, 1); atHolOpen(i, c, S.at.part); }
+function atHolTog(i, w) { const c = S.at.hol.slice(), k = c.indexOf(w); if (k === -1) c.push(w); else c.splice(k, 1); atHolOpen(i, c, S.at.part, S.at.role); }
 async function atHolSave(i) {
-  const r0 = S.at.r, x = r0.people[i], hol = S.at.hol, part = S.at.part; closeDialog();
+  const r0 = S.at.r, x = r0.people[i], hol = S.at.hol, part = S.at.part, role = S.at.role; closeDialog();
   try {
     let r = r0;
     if (r0.canBoss && hol.join(',') !== x.hol) { r = await call('attHoliday', x.name, hol, r0.date); if (!r.ok) return toast(r.error); }
     if (r0.canStaff && x.part != null && part !== x.part) { r = await call('attPart', x.name, part, r0.date); if (!r.ok) return toast(r.error); }
+    if (r0.canStaff && role !== x.role) { r = await call('attRole', x.name, role, r0.date); if (!r.ok) return toast(r.error); }
     S.at = { r }; render(); toast(x.name + ' 저장');
   } catch (e) {}
 }
