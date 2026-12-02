@@ -252,7 +252,7 @@ async function start() {
   try {
     const g = await rpc('ws_eq_pub', { p_qr: QR });
     if (!g || !g.ok) return showError((g && g.error) || '열 수 없습니다.');
-    S.pub = g; renderGuest();
+    S.pub = g; (g.eq.kind === 'air' ? renderGuestAir : renderGuest)();
   } catch (e) { showError('연결 오류: ' + (e.message || e) + '\n신호를 확인하고 다시 열어 주세요.'); }
 }
 function showError(msg) {
@@ -280,6 +280,21 @@ function renderGuest() {
     '<section><span class="lbl">지난 점검 내용 <small>최근 12개월</small></span><table class="t">' + head + rows + '</table>' +
     '<small style="font-size:var(--size-s);color:var(--text-sub)">사진은 로그인 후 앱의 점검 현황에서만 볼 수 있습니다. 점검자 이름은 가려서 보여 줍니다.</small></section></div>';
 }
+/* 공기호흡기: 장비 정보(구입일자·제조번호·충전기한) + 점검월·점검유무·점검자 (결정 392). 사진·점검 내용은 안 보임 */
+function renderGuestAir() {
+  const g = S.pub, i = (g.eq && g.eq.info) || {};
+  const cell = (k, v) => '<div style="flex:1;text-align:center;padding:var(--sp-2) 4px;border:1px solid var(--line)"><small style="display:block;color:var(--text-sub)">' + k + '</small><b>' + h(v || '—') + '</b></div>';
+  const rows = g.rows.map(r => {
+    const done = r.state === 'ok' || r.state === 'bad';
+    return '<tr><td class="m"><b>' + h(r.ym) + '</b></td><td>' + (done ? '<span class="cv">점검 완료</span><br><small style="color:var(--text-sub)">' + h(r.day) + ' 입력' + (r.late ? ' · 기한 후' : '') + '</small>' : '<span class="cv no">' + (r.state === 'wait' ? '점검 전' : '미점검') + '</span>') + '</td><td>' + h(r.by || '—') + '</td></tr>';
+  }).join('');
+  $('page').innerHTML = '<div class="bar">' + h(barText(g.eq.kindName)) + '</div><div class="hd"><h1>' + h(g.eq.name) + '</h1><span>' + h(g.eq.floor) + ' · ' + h(g.eq.kindName) + '</span></div>' +
+    '<div class="main"><section><span class="lbl">장비 정보</span><div style="display:flex">' + cell('구입일자', i.buy) + cell('제조번호', i.serial) + cell('충전기한', i.fill) + '</div></section>' +
+    '<section><span class="lbl">점검 내용 <small>최근 12개월</small></span><table class="t"><tr><th style="width:84px">점검월</th><th>점검유무</th><th style="width:70px">점검자</th></tr>' + rows + '</table></section>' +
+    '<div class="note" style="display:flex;flex-direction:column;gap:var(--sp-2)"><span>점검 입력은 앱에 <b>로그인한 직원</b>만 할 수 있습니다.</span>' +
+    '<button class="send" id="login" onclick="goLogin()">앱에 로그인하기</button><span style="color:var(--text-sub)">로그인하면 이 화면으로 돌아와 바로 입력합니다.</span></div>' +
+    '<small style="font-size:var(--size-s);color:var(--text-sub)">점검자 이름은 가려서 보여 줍니다.</small></div>';
+}
 function goLogin() {
   try { sessionStorage.setItem('ws_after', location.href); } catch (e) {}   // 앱이 로그인을 마치면 이 주소로 돌아옴
   location.href = 'app.html';
@@ -295,9 +310,9 @@ function renderForm() {
     '<span>점검자 <b>' + h(r.me) + '</b> · 로그인 이름 자동</span></div>' +
     '<div class="main"><div class="note">로그인한 직원 <b>' + h(r.me) + '</b> 님으로 열렸습니다.' + (r.late ? ' 입력 기간이 지났지만 지금 입력할 수 있고, 「기한 후 입력」으로 표시됩니다.' : '') + '</div>' +
     (r.exists ? '<div class="note">이번 달 입력이 이미 있습니다. 다시 보내면 새 내용으로 바뀝니다.</div>' : '') +
-    r.spec.map((s, i) => '<section><span class="lbl">' + (i + 1) + '. ' + h(s.label) + (s.gauge ? ' <small>압력계 사진</small>' : '') + '</span>' +
-      '<div class="seg"><button id="ok_' + s.k + '" class="on" aria-pressed="true" onclick="setBad(\'' + s.k + '\',false)">' + h(s.ok) + '</button><button id="bad_' + s.k + '" aria-pressed="false" onclick="setBad(\'' + s.k + '\',true)">' + h(s.bad) + '</button></div>' +
-      '<div id="memoBox_' + s.k + '" class="hide"><input class="minp" id="memo_' + s.k + '" maxlength="60" placeholder="이상 내용 한 줄 (적지 않아도 됩니다)" aria-label="' + h(s.label) + ' 이상 내용" oninput="S.memo[\'' + s.k + '\']=this.value"></div>' +
+    r.spec.map((s, i) => '<section><span class="lbl">' + (i + 1) + '. ' + h(s.label) + (s.gauge ? ' <small>압력계 사진</small>' : '') + (s.photoOnly ? ' <small>사진만 찍으면 됩니다</small>' : '') + '</span>' +
+      (s.photoOnly ? '' : '<div class="seg"><button id="ok_' + s.k + '" class="on" aria-pressed="true" onclick="setBad(\'' + s.k + '\',false)">' + h(s.ok) + '</button><button id="bad_' + s.k + '" aria-pressed="false" onclick="setBad(\'' + s.k + '\',true)">' + h(s.bad) + '</button></div>' +
+      '<div id="memoBox_' + s.k + '" class="hide"><input class="minp" id="memo_' + s.k + '" maxlength="60" placeholder="이상 내용 한 줄 (적지 않아도 됩니다)" aria-label="' + h(s.label) + ' 이상 내용" oninput="S.memo[\'' + s.k + '\']=this.value"></div>') +
       '<div id="shot_' + s.k + '"></div></section>').join('') +
     '</div><div class="foot"><div class="miss" id="miss" role="alert"></div><button class="send" id="send" onclick="submit()" disabled>저장하기</button></div>';
   r.spec.forEach(s => renderShot(s.k));

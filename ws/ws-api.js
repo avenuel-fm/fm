@@ -184,6 +184,7 @@
     eqList: async (token, kind) => eqPage(await rpc('ws_eq_list', { p_token: token, p_kind: kind || 'hyd' })),
     eqAdd: async (token, d) => eqPage(await rpc('ws_eq_add', { p_token: token, p_d: d || {} })),
     eqDelete: async (token, ids, kind) => eqPage(await rpc('ws_eq_delete', { p_token: token, p_ids: ids || [], p_kind: kind || 'hyd' })),
+    eqInfoSave: async (token, rows) => eqPage(await rpc('ws_eq_info_save', { p_token: token, p_rows: rows || [] })),   // 공기호흡기 구입일자·제조번호·충전기한 (결정 392)
     eqStatus: (token, ym) => rpc('ws_eq_status', { p_token: token, p_ym: ym || '' }),
     eqDetail: (token, id) => rpc('ws_eq_detail', { p_token: token, p_check_id: String(id || '') }),
     eqCheckDelete: (token, id) => rpc('ws_eq_check_delete', { p_token: token, p_check_id: String(id || '') }),   // 점검 기록 삭제 (결정 290)
