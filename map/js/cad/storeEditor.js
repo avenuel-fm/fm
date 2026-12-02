@@ -445,6 +445,15 @@ var lastCreatedStoreId = null;
             const oldName = activeSelectedStore.name;
             const bookId = activeSelectedStore.bookId;
 
+            if (oldName !== newName && typeof getFloorUtilityLines === 'function') {   // 이름을 바꾸면 이 도형에 붙은 연결선의 이름도 같이 (연결선 이름표·지우개 글자)
+                const ls = getFloorUtilityLines(floor.code), sid = String(activeSelectedStore.id);
+                let ch = false;
+                ls.forEach(l => {
+                    if (String(l.targetStoreId) === sid && l.targetName !== newName) { l.targetName = newName; ch = true; }
+                    if (String(l.sourceStoreId) === sid && l.sourceName !== newName) { l.sourceName = newName; l.sourceType = newName; ch = true; }
+                });
+                if (ch) { saveFloorUtilityLines(floor.code, ls); if (typeof renderFloorUtilityLines === 'function') renderFloorUtilityLines(); }
+            }
             activeSelectedStore.name = newName;
             activeSelectedStore.type = currentEditType;
             activeSelectedStore.fillColor = currentEditColor;

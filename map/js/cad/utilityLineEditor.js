@@ -243,9 +243,9 @@ function renderFloorUtilityLines() {
 
         // 활성/하이라이트 상태 동기화
         if (activeHighlightedStore) {
-            const isRelated = (line.targetStoreId && line.targetStoreId === activeHighlightedStore.id) ||
+            const isRelated = (line.targetStoreId && String(line.targetStoreId) === String(activeHighlightedStore.id)) ||
                               (line.targetName && line.targetName === activeHighlightedStore.name) ||
-                              (line.sourceStoreId && line.sourceStoreId === activeHighlightedStore.id) ||
+                              (line.sourceStoreId && String(line.sourceStoreId) === String(activeHighlightedStore.id)) ||
                               (line.sourceName && line.sourceName === activeHighlightedStore.name);
             if (isRelated) {
                 polyline.classList.add('highlighted');
@@ -503,9 +503,9 @@ function highlightUtilityLinesForStore(store) {
         const sourceId = line.getAttribute('data-source-id');
         const sourceName = line.getAttribute('data-source-name');
 
-        const isMatch = (targetId && targetId === store.id) ||
+        const isMatch = (targetId && targetId === String(store.id)) ||
                         (targetName && targetName === store.name) ||
-                        (sourceId && sourceId === store.id) ||
+                        (sourceId && sourceId === String(store.id)) ||
                         (sourceName && sourceName === store.name);
 
         if (isMatch) {
