@@ -141,6 +141,7 @@
     equipKwGet: (token) => rpc('ws_equip_kw_get', { p_token: token }),
     equipKwSave: (token, d) => rpc('ws_equip_kw_save', { p_token: token, p_d: d || {} }),
     equipHoursGet: (token, kind) => rpc('ws_equip_hours_get', { p_token: token, p_kind: kind }),
+    async logAir() { return (await fetch(C.WS_GAS_URL + '?api=air')).json(); },   // 일지 대기환경정보: 구글 웹앱이 네이버 날씨에서 읽음
     equipHoursSave: (token, kind, rows) => rpc('ws_equip_hours_save', { p_token: token, p_kind: kind, p_rows: rows || [] }),
     // 오늘 날씨가 비었으면 구글 웹앱이 네이버에서 읽어 일지에 넣게 한 뒤 다시 받음 (실패해도 화면은 그대로)
     async ahuGet(token, day) {

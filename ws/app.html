@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.86"></script>
-<script>window.WS_VERSION = '0.26.86';</script>
-<script src="offline.js?v=0.26.86"></script>
-<script src="ws-api.js?v=0.26.86"></script>
+<script src="config.js?v=0.26.87"></script>
+<script>window.WS_VERSION = '0.26.87';</script>
+<script src="offline.js?v=0.26.87"></script>
+<script src="ws-api.js?v=0.26.87"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -618,6 +618,19 @@ button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:n
 .lghead{display:flex;align-items:flex-start;gap:24px}
 .lghead h1{margin:0;font-size:30px;font-weight:700}
 .lghead .d{margin-top:6px;font-size:17px;color:#3F4855}
+.lgair{flex:1;min-width:0;display:flex;border:1px solid #CBD2DB;border-radius:8px;height:92px}
+.lgair[hidden]{display:none}
+.lgairl{padding:8px 12px;border-right:1px solid #CBD2DB;display:flex;flex-direction:column;justify-content:space-between}
+.lgairl b{font-size:15px;font-weight:700}
+.lgairl small{font-size:12px;color:#5B6472}
+.lgairt{display:flex;gap:4px}
+.lgairt button{border:0;background:none;padding:2px 6px;font:inherit;font-size:13px;color:#5B6472;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.lgairt button[aria-pressed="true"]{color:#18202B;font-weight:700;border-bottom-color:#18202B}
+.lgair table{flex:1;border-collapse:collapse;text-align:center;font-size:15px}
+.lgair th{font-size:13px;font-weight:500;color:#5B6472;border-bottom:1px solid #CBD2DB}
+.lgair td.g1{color:#1F5FA8}
+.lgair td.g2{color:#13803F}
+.lgair td.g3{color:#C2410C}
 .lgsign{margin-left:auto;border-collapse:collapse}
 .lgsign th,.lgsign td{border:1px solid #18202B;width:104px;text-align:center;font-size:13px}
 .lgsign th{height:28px;font-weight:500;background:#EDF0F3}
@@ -826,7 +839,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.86' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.87' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2118,8 +2131,32 @@ function lgSet(r) {
   });
   S.lg = { srv: r, day: r.day, f, works, ver: r.ver, by: r.by, pdf: r.pdf, dirty: auto, busy: false };
   if (S.view === 'log') render();
+  if (r.day === r.workDay) lgAirLoad(r);
   // Supabase 판: 공조기·에어커튼은 구글을 거쳐 늦게 옴(6~9초) → 일지를 먼저 보여 주고 그 칸만 나중에 채움
   if (r.acLater) r.acLater.then(ac => { r.ac = ac; delete r.acLater; const el = S.lg && S.lg.srv === r && document.querySelector('#app .lgac'); if (el) el.outerHTML = lgAc(ac); });
+}
+/* ── 대기환경정보 상자 (결정 404): 오늘 일지만. 미세먼지 칸이 비었으면 지금 값을 넣어 둠 (저장은 직원이 [저장]) ── */
+const LG_AIR = [['pm10', '미세먼지'], ['pm25', '초미세먼지'], ['o3', '오존'], ['dust', '황사']];
+let lgAirTab = 'pm10';
+function lgAir(a) {
+  if (!a) return '<div class="lgair" hidden></div>';
+  const r = a[lgAirTab], cls = v => v === '좋음' ? 'g1' : v === '보통' ? 'g2' : v ? 'g3' : '';
+  const td = (v, g) => '<td class="' + cls(g) + '">' + h(v || '—') + '</td>';
+  return '<div class="lgair"><div class="lgairl"><b>대기환경정보</b><div class="lgairt">' + LG_AIR.map(([k, n]) => '<button type="button" aria-pressed="' + (k === lgAirTab) + '" onclick="lgAirPick(\'' + k + '\')">' + n + '</button>').join('') + '</div>' +
+    '<small>' + (lgAirTab === 'dust' ? '황사 값은 네이버 날씨에 없습니다' : '네이버 날씨 ' + h(a.at) + ' 기준') + '</small></div>' +
+    '<table><tr><th>관측지점</th><th>현재</th><th>오전</th><th>오후</th></tr><tr><td>' + h(a.station) + '</td>' + (r ? td(r.now, r.grade) + td(r.am, r.am) + td(r.pm, r.pm) : td() + td() + td()) + '</tr></table></div>';
+}
+function lgAirShow() { const el = S.view === 'log' && document.querySelector('#app .lgair'); if (el) el.outerHTML = lgAir(S.lg.srv.air); }
+function lgAirPick(k) { lgAirTab = k; lgAirShow(); }
+async function lgAirLoad(srv) {
+  let a; try { a = await run('logAir', S.token); } catch (e) { return; }
+  if (!a || !a.ok || !S.lg || S.lg.srv !== srv) return;
+  srv.air = a; lgAirShow();
+  [['미세먼지', a.pm10.now], ['미세먼지등급', LG_GRADES.indexOf(a.pm10.grade) > 0 ? a.pm10.grade : '']].forEach(([k, v]) => {
+    if (!v || S.lg.f[k] || (k === '미세먼지등급' && S.lg.f['미세먼지'] !== a.pm10.now)) return;
+    const el = document.querySelector('#app .lgin[data-k="' + k + '"]');
+    if (el) { el.value = v; lgIn(el); } else { S.lg.f[k] = v; S.lg.dirty = true; }
+  });
 }
 function lgLeaveOk() { return !(S.lg && S.lg.dirty) || confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?'); }
 function lgCal() {
@@ -2167,7 +2204,7 @@ function lgSheet(edit) {
     (edit ? '<input class="lgin" maxlength="100" data-d="' + d + '" data-i="' + i + '" value="' + h(t) + '" placeholder=" " oninput="lgWork(this)" aria-label="' + d + ' ' + (i + 1) + '번">' : '<span>' + h(t) + '</span>') + '</li>').join('') + '</ol>' +
     (edit && g.works[d].length < LG_MAX ? '<button class="btn sm lgadd" onclick="lgAddLine(\'' + d + '\')">+ 줄 추가</button>' : '') + '</div>';
   return '<div class="lgs">' +
-    '<div class="lghead"><div><h1>에비뉴엘 종합업무일지</h1><div class="d">' + ko(dd) + ' (' + wd + ') · 잠실점 에비뉴엘 시설관리</div></div>' +
+    '<div class="lghead"><div><h1>에비뉴엘 종합업무일지</h1><div class="d">' + ko(dd) + ' (' + wd + ') · 잠실점 에비뉴엘 시설관리</div></div>' + lgAir(s.air) +
     '<table class="lgsign"><tr><th>전방책임자</th><th>기건책임자</th><th>시설부소장</th><th>시설소장</th></tr><tr>' +
     ['front', 'mech', 'vice', 'boss'].map(k => { const x = (s.signs || {})[k]; return '<td>' + (x && x.img ? '<img src="' + h(x.img) + '" alt="' + h(x.name) + ' 서명">' : '') + '</td>'; }).join('') + '</tr></table></div>' +
     '<div class="lgtop"><div><div class="lgsec">영업 · 날씨 <small>전년 = ' + ko(s.prevDay) + ' (' + pwd + ')</small></div>' +
