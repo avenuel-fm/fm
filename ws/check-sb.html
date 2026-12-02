@@ -146,6 +146,8 @@ b,strong,h1,h2,h3{font-weight:600}
 .miss{font-size:var(--size-s);color:var(--error);min-height:20px}
 .send{width:100%;min-height:var(--control-h);border-radius:var(--radius);border:1px solid var(--navy);background:var(--navy);color:var(--white);font-size:var(--size-m);font-weight:600;cursor:pointer}
 .send:disabled{background:var(--tint);border-color:var(--line);color:var(--text-sub);cursor:default}
+.minp{width:100%;min-height:52px;border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--sp-3);font-size:var(--size-l);background:var(--white);color:var(--ink)}
+.minp::placeholder{color:#A8B0BC}
 .mark{width:64px;height:64px;border-radius:var(--radius);border:2px solid var(--navy);color:var(--navy);display:flex;align-items:center;justify-content:center}
 .mark.bad{background:var(--navy);color:var(--white)}
 .cam{position:fixed;inset:0;z-index:60;background:#0E131A;color:#fff;display:flex;flex-direction:column}
@@ -212,7 +214,7 @@ b,strong,h1,h2,h3{font-weight:600}
       var first = d.overwrite ? Promise.resolve(null) : rpc('ws_check_init', { p_qr: q }).catch(function (e) { if (OFF.isNet(e)) return null; throw e; });
       return first.then(function (i) {
         if (i && i.ok && i.exists) return { ok: false, exists: true, error: '이번 달 입력이 이미 있습니다.' };
-        return OFF.send({ kind: 'fire_check', label: '소화기 점검', args: { qr: q, state: d.state, overwrite: !!d.overwrite }, files: files }).then(function (res) {
+        return OFF.send({ kind: 'fire_check', label: '소화기 점검', args: { qr: q, state: d.state, text: d.text, overwrite: !!d.overwrite }, files: files }).then(function (res) {
           if (res.status === 'queued') return { ok: true, queued: true, state: d.state };
           return res.r;
         });
@@ -228,7 +230,7 @@ const API = window.FM_CHECK || {
   init: qr => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).checkInit(qr)),
   submit: (qr, d) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).checkSubmit(qr, d))
 };
-const S = { init: null, photo: '', bad: false, sending: false, done: false };
+const S = { init: null, photo: '', bad: null, text: '', sending: false, done: false };
 const GUIDE = '<svg viewBox="0 0 230 230" fill="none" aria-hidden="true"><circle cx="115" cy="115" r="105" stroke="#fff" stroke-width="4"/><circle cx="115" cy="115" r="90" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 6" opacity=".8"/><path d="M52 150 A70 70 0 1 1 178 150" stroke="#fff" stroke-width="3" opacity=".9"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M60 145l9-5"/><path d="M55 108h10"/><path d="M70 72l8 7"/><path d="M115 50v10"/><path d="M160 72l-8 7"/><path d="M175 108h-10"/><path d="M170 145l-9-5"/></g><path d="M115 115l38-30" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><circle cx="115" cy="115" r="7" fill="#fff"/></svg>';
 /* 사진 칸 압력계 그림 (결정 52) — 카메라 안내 원과 같은 모양, 파란 선 */
 const GAUGE_ICON = '<svg width="104" height="104" viewBox="0 0 230 230" fill="none" aria-hidden="true"><circle cx="115" cy="115" r="105" fill="#fff" stroke="currentColor" stroke-width="6"/><path d="M52 150 A70 70 0 1 1 178 150" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><g stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M60 145l9-5"/><path d="M55 108h10"/><path d="M70 72l8 7"/><path d="M115 50v10"/><path d="M160 72l-8 7"/><path d="M175 108h-10"/><path d="M170 145l-9-5"/></g><path d="M115 115l38-30" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="115" cy="115" r="11" fill="currentColor"/><text x="115" y="178" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor" font-family="sans-serif">MPa</text></svg>';
@@ -254,16 +256,16 @@ function renderForm() {
     (r.late ? '<div class="note">입력 기간이 지났지만 지금 입력할 수 있습니다. 「기한 후 입력」으로 표시됩니다.</div>' : '') +
     (r.exists ? '<div class="note">이번 달 입력이 이미 있습니다. 다시 보내면 새 내용으로 바뀝니다.</div>' : '') +
     '<section><span class="lbl">1. 압력계 사진</span><div id="shotBox"></div></section>' +
-    '<section><span class="lbl">2. 상태</span><div class="seg"><button id="sOk" class="on" aria-pressed="true" onclick="setBad(false)">이상 없음</button><button id="sBad" aria-pressed="false" onclick="setBad(true)">이상 있음</button></div></section>' +
-    '<section><span class="lbl">3. 손가락으로 따라 쓰기</span>' +
-    '<div class="pad" id="padA"><canvas class="g"></canvas><canvas class="i" aria-label="외관 압력 이상무 손글씨 칸"></canvas><button class="clr hide" onclick="PADS.A.clear()">지우기</button></div>' +
-    '<div class="pad" id="padB"><canvas class="g"></canvas><canvas class="i" aria-label="이름 손글씨 칸"></canvas><button class="clr hide" onclick="PADS.B.clear()">지우기</button></div>' +
-    '<small style="font-size:var(--size-s);color:var(--text-sub)">회색 글자 위에 손가락으로 크게 따라 써 주세요.</small></section>' +
+    '<section><span class="lbl">2. 상태</span><div class="seg"><button id="sOk" aria-pressed="false" onclick="setBad(false)">이상 없음</button><button id="sBad" aria-pressed="false" onclick="setBad(true)">이상 있음</button></div></section>' +
+    '<section><span class="lbl">3. 상태입력</span><span id="stGuide" style="font-size:var(--size-m)"></span>' +
+    '<input class="minp" id="stText" maxlength="60" autocomplete="off" aria-label="상태입력" aria-describedby="stGuide" oninput="S.text=this.value;update()"></section>' +
+    '<section><span class="lbl">서명</span><div class="pad" id="padS" style="height:150px"><canvas class="g"></canvas><canvas class="i" aria-label="서명 칸"></canvas><button class="clr hide" onclick="PADS.S.clear()">지우기</button></div>' +
+    '<small style="font-size:var(--size-s);color:var(--text-sub)">칸 안에 손가락으로 서명해 주세요.</small></section>' +
     '</div>' +
     '<div class="foot"><div class="miss" id="miss" role="alert"></div><button class="send" id="send" onclick="submit()" disabled>전송하기</button></div>';
   renderShot();
-  PADS.A = makePad($('padA'), () => S.bad ? '이상 내용' : '외관·압력 이상무');
-  PADS.B = makePad($('padB'), () => '이름');
+  PADS.S = makePad($('padS'), () => '');
+  guide();
   update();
 }
 function renderShot() {
@@ -271,20 +273,27 @@ function renderShot() {
     ? '<div class="shot-done"><img src="' + S.photo + '" alt="찍은 압력계 사진">' + GUIDE + '<button class="btn sm" onclick="openCamera()">다시 찍기</button></div>'
     : '<button class="shot" onclick="openCamera()" aria-label="압력계 사진 찍기">' + GAUGE_ICON + '<span style="font-size:var(--size-l)">사진 찍기</span><span style="font-size:var(--size-s);font-weight:400;color:var(--text-sub)">압력계 정면이 보이게</span></button>';
 }
+function guide() {
+  $('stGuide').innerHTML = S.bad ? '아래 칸에 <b>이상 내용</b>을 적어 주세요.' : '아래 칸에 <b>「외관.압력 이상없음」</b>을 적어 넣어 주세요.';
+  $('stText').placeholder = S.bad ? '이상 내용을 적어 주세요' : '외관.압력 이상없음';
+}
 function setBad(b) {
   if (S.bad === b) return;
+  if (S.bad !== null) { S.text = ''; $('stText').value = ''; }   // 없음↔있음을 바꾸면 적은 글은 다시
   S.bad = b;
   $('sOk').className = b ? '' : 'on'; $('sOk').setAttribute('aria-pressed', String(!b));
   $('sBad').className = b ? 'on' : ''; $('sBad').setAttribute('aria-pressed', String(b));
-  PADS.A.clear();
+  guide();
+  update();
 }
 function update() {
   if (!S.init || S.done) return;
   const miss = [];
-  if (!S.photo) miss.push('압력계 사진');
-  if (!PADS.A.has()) miss.push(S.bad ? '이상 내용 칸' : '외관·압력 이상무 칸');
-  if (!PADS.B.has()) miss.push('이름 칸');
-  $('miss').textContent = miss.length ? miss.join(', ') + '이(가) 비어 있습니다' : '';
+  if (!S.photo) miss.push('사진');
+  if (S.bad === null) miss.push('상태');
+  if (!S.text.trim()) miss.push('상태입력');
+  if (!PADS.S || !PADS.S.has()) miss.push('서명');
+  $('miss').textContent = miss.length ? '비어 있는 항목: ' + miss.join(', ') : '';
   $('send').disabled = miss.length > 0 || S.sending;
 }
 
@@ -434,7 +443,7 @@ function submit(overwrite) {
   }
   S.sending = true; update();
   $('send').innerHTML = '<span class="spin"></span>';
-  const data = { photo: S.photo, signA: PADS.A.png(), signB: PADS.B.png(), state: S.bad ? '이상있음' : '이상없음', overwrite: !!overwrite };
+  const data = { photo: S.photo, text: S.text.trim(), signB: PADS.S.png(), state: S.bad ? '이상있음' : '이상없음', overwrite: !!overwrite };
   API.submit(QR, data).then(r => {
     S.sending = false; $('send').textContent = '전송하기';
     if (r.ok) return done(r);

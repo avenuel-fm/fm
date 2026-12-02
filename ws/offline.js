@@ -167,7 +167,7 @@
       });
     }, Promise.resolve()).then(function () {
       var files = {}; j.files.forEach(function (f) { files[f.key] = { path: f.path, url: f.url }; });
-      return sb.rpc('ws_check_submit', { p_qr: j.args.qr, p_d: { state: j.args.state, overwrite: !!j.args.overwrite, client_id: j.id, entered_at: j.enteredAt }, p_files: files })
+      return sb.rpc('ws_check_submit', { p_qr: j.args.qr, p_d: { state: j.args.state, text: j.args.text, overwrite: !!j.args.overwrite, client_id: j.id, entered_at: j.enteredAt }, p_files: files })
         .then(function (r) { if (r.error) throw new Error(r.error.message); return r.data; });
     });
   });
