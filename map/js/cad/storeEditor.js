@@ -560,7 +560,7 @@ var lastCreatedStoreId = null;
             // 원래 도면 매장도 기능실처럼 고침 (결정 360). shortcut: <path> 만 — <polygon> 매장은 손잡이 없음, 나오면 points 도 다루게
             if (!store || !p || p.tagName.toLowerCase() !== 'path' || mapStore.readOnly()) return;
             const t = store.textElement;   // 원래 도면 글자는 취소 때 그대로 되돌리려고 남겨 둠
-            shapeEdit = { store, origD: p.getAttribute('d'), origText: t && { html: t.innerHTML, attrs: [...t.attributes].map(a => [a.name, a.value]) } };
+            shapeEdit = { store, hist: [], origD: p.getAttribute('d'), origText: t && { html: t.innerHTML, attrs: [...t.attributes].map(a => [a.name, a.value]) } };
             const cor = isCorridorEl(p) && corridorCsOf(store);   // 후방복도: 깎기 전 모양(한 덩어리)을 고침, 저장하면 다시 깎음 (결정 380)
             if (cor && cor.base) p.setAttribute('d', cor.base);
             p.classList.remove('selected');            // 원래 색 그대로 보이게
@@ -594,6 +594,45 @@ var lastCreatedStoreId = null;
             mapContainer.querySelectorAll('#shape-edit-handles, #lbl-snap-guide').forEach(el => el.remove());
         }
 
+        // 수정 중 Ctrl+Z: 방금 한 끌기 하나를 되돌림 → 되돌렸으면 true (app.js)
+        function shapeUndo() {
+            const se = shapeEdit;
+            if (!se) return false;
+            if (!se.hist.length) return true;   // 수정 중이면 되돌릴 게 없어도 지도 전체 되돌리기는 안 함
+            se.guide = null;
+            se.store.polygonElement.setAttribute('d', se.hist.pop());
+            shapeRelabel(se.store, true);
+            drawShapeHandles();
+            return true;
+        }
+
+        // 후방복도끼리 겹치면 하나로 합침 (12-02): 고친 복도의 깎기 전 모양에 겹친 다른 복도들을 합쳐 넣고 그 복도들은 지움 → 합쳤으면 true
+        function mergeCorridors(store) {
+            if (typeof polygonClipping === 'undefined' || mapStore.readOnly()) return false;
+            const code = FLOORS[currentFloorIdx].code, list = getCustomStores(code), me = list.find(c => String(c.id) === String(store.id));
+            if (!me || me.kind !== CORRIDOR_KIND || !me.base) return false;
+            let ring = parseSvgPathPoints(me.base).map(q => [q.x, q.y]);
+            const gone = [];
+            list.forEach(c => {
+                if (c === me || c.kind !== CORRIDOR_KIND || !c.base) return;
+                const r = parseSvgPathPoints(c.base).map(q => [q.x, q.y]);
+                if (r.length < 3 || ring.length < 3) return;
+                try {
+                    if (!polygonClipping.intersection([ring], [r]).some(q => ringArea(q[0]) > 1)) return;
+                    const u = outerRings(polygonClipping.union([ring], [r]));
+                    if (u.length === 1) { ring = u[0]; gone.push(c.id); }
+                } catch (err) { console.warn('후방복도 합치기 실패', err); }
+            });
+            if (!gone.length) return false;
+            me.base = me.pathData = 'M' + ring.map(q => (Math.round(q[0] * 10) / 10) + ' ' + (Math.round(q[1] * 10) / 10)).join('L') + 'Z';
+            saveCustomStores(code, list);
+            store.polygonElement.setAttribute('d', me.base);
+            gone.forEach(id => { const st = currentStores.find(s => String(s.id) === String(id)); if (st) removeStoreShape(st); });
+            if (typeof corridorRefit === 'function') corridorRefit(true);
+            showToast('겹친 후방복도를 하나로 합쳤습니다.', 1800);
+            return true;
+        }
+
         // 저장 때: 바뀐 모양을 남기고 끝냄 → 바뀌었으면 true
         function commitShapeEdit() {
             const se = shapeEdit;
@@ -601,7 +640,7 @@ var lastCreatedStoreId = null;
             const d = se.store.polygonElement.getAttribute('d'), changed = d !== se.origD, lblMoved = se.lblMoved;
             se.origD = d; se.lblMoved = false;   // 저장: 옮긴 글자 자리도 그대로 둠
             endShapeEdit();
-            if (changed) persistCustomShape(se.store.polygonElement);
+            if (changed) { persistCustomShape(se.store.polygonElement); if (isCorridorEl(se.store.polygonElement)) mergeCorridors(se.store); }
             const t = se.store.textElement;
             if (lblMoved && t && se.store.isCustom && !mapStore.readOnly()) {   // 직접 그린 매장은 자료에도 남김 (되돌리기·다시 열 때 글자를 새로 만듦)
                 const code = FLOORS[currentFloorIdx].code, list = getCustomStores(code), cs = list.find(c => String(c.id) === String(se.store.id));
@@ -633,22 +672,44 @@ var lastCreatedStoreId = null;
                     if (gd.y !== null) gl(x0 - 40 * k, gd.y, x1 + 40 * k, gd.y);
                     if (gd.hit) mk('circle', { cx: gd.hit.x, cy: gd.hit.y, r: 9 * k, fill: 'none', stroke: '#f59e0b', 'stroke-width': 3 * k, 'pointer-events': 'none' });
                 }
+                const vertexApply = i => (pts0, dx, dy, ev) => {
+                    if (ev.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }   // Shift = 가로·세로로만
+                    let nx = pts0[i].x + dx, ny = pts0[i].y + dy, gx = null, gy = null, hit = null;
+                    const thr = SHAPE_SNAP_PX * k, tg = [];
+                    shapeSnapPolys().forEach(c => { if (c.el !== p0) c.pts.forEach(t => tg.push(t)); });
+                    let bx = thr, by = thr;
+                    tg.forEach(t => { if (Math.abs(t.x - nx) < bx) { bx = Math.abs(t.x - nx); gx = t.x; } if (Math.abs(t.y - ny) < by) { by = Math.abs(t.y - ny); gy = t.y; } });
+                    if (gx !== null) nx = gx;
+                    if (gy !== null) ny = gy;
+                    if (gx !== null && gy !== null && tg.some(t => Math.abs(t.x - gx) < 0.01 && Math.abs(t.y - gy) < 0.01)) hit = { x: gx, y: gy };   // 두 줄이 한 꼭짓점에서 만나면 딱 붙음
+                    if (gx === null && gy === null && !isCorridorEl(p0)) {   // 다른 꼭짓점에 안 붙었으면 외벽선에 자석 (12-02)
+                        if (!shapeEdit.wallSegs) { const ar = typeof wallArea === 'function' ? wallArea(0) : null; shapeEdit.wallSegs = ar ? wallEdges(ar) : []; }
+                        let bd = thr, bp = null;
+                        shapeEdit.wallSegs.forEach(([a, b]) => { const q = projectPointToSegment({ x: nx, y: ny }, a, b), d = Math.hypot(q.x - nx, q.y - ny); if (d < bd) { bd = d; bp = q; } });
+                        if (bp) { nx = bp.x; ny = bp.y; hit = { x: nx, y: ny, wall: true }; }
+                    }
+                    shapeEdit.guide = hit && hit.wall ? { x: null, y: null, hit } : { x: gx, y: gy, hit };
+                    return pts0.map((q2, j) => j === i ? { x: nx, y: ny } : q2);
+                };
+                pts.forEach((q, i) => {   // 테두리 아무 곳이나 눌러 끌면 그 자리에 꼭짓점이 생기고 바로 끌려옴 (12-02)
+                    const a = q, b = pts[(i + 1) % pts.length];
+                    const ln = mk('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 8 * k, 'data-edge': i });
+                    ln.style.cursor = 'copy';
+                    ln.onmousedown = e => {
+                        if (e.button !== 0 || !shapeEdit) return;
+                        const m = p0.getScreenCTM(); if (!m) return;
+                        const c = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), r = projectPointToSegment({ x: c.x, y: c.y }, a, b);
+                        const cur = shapePts(p0);
+                        shapeEdit.preD = p0.getAttribute('d');
+                        cur.splice(i + 1, 0, { x: r.x, y: r.y });
+                        p0.setAttribute('d', pointsToPathD(cur));
+                        shapeDrag(e, vertexApply(i + 1));
+                    };
+                });
                 pts.forEach((q, i) => {
                     const h = mk('circle', { cx: q.x, cy: q.y, r: 7 * k, class: 'shape-handle', 'stroke-width': 2.5 * k, 'data-vertex': i });
                     h.style.cursor = 'crosshair';
-                    h.onmousedown = e => shapeDrag(e, (pts0, dx, dy, ev) => {
-                        if (ev.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }   // Shift = 가로·세로로만
-                        let nx = pts0[i].x + dx, ny = pts0[i].y + dy, gx = null, gy = null, hit = null;
-                        const thr = SHAPE_SNAP_PX * k, tg = [];
-                        shapeSnapPolys().forEach(c => { if (c.el !== p0) c.pts.forEach(t => tg.push(t)); });
-                        let bx = thr, by = thr;
-                        tg.forEach(t => { if (Math.abs(t.x - nx) < bx) { bx = Math.abs(t.x - nx); gx = t.x; } if (Math.abs(t.y - ny) < by) { by = Math.abs(t.y - ny); gy = t.y; } });
-                        if (gx !== null) nx = gx;
-                        if (gy !== null) ny = gy;
-                        if (gx !== null && gy !== null && tg.some(t => Math.abs(t.x - gx) < 0.01 && Math.abs(t.y - gy) < 0.01)) hit = { x: gx, y: gy };   // 두 줄이 한 꼭짓점에서 만나면 딱 붙음
-                        shapeEdit.guide = { x: gx, y: gy, hit };
-                        return pts0.map((q2, j) => j === i ? { x: nx, y: ny } : q2);
-                    });
+                    h.onmousedown = e => shapeDrag(e, vertexApply(i));
                 });
                 svgEl.appendChild(g);
                 return;
@@ -741,6 +802,7 @@ var lastCreatedStoreId = null;
         function shapeDrag(e, apply, isMove) {
             if (e.button !== 0 || !shapeEdit) return;
             e.stopPropagation(); e.preventDefault();       // 지도 끌기 대신 도형 끌기
+            if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur();   // 글자 칸에 커서가 남으면 Ctrl+Z 가 글자 되돌리기로 감
             const se = shapeEdit, p = se.store.polygonElement;
             const pts0 = shapePts(p), sx = e.clientX, sy = e.clientY;
             const ctm = p.getScreenCTM(), k = ctm && ctm.a ? ctm.a : 1;
@@ -756,6 +818,7 @@ var lastCreatedStoreId = null;
             let moved = false;
             const move = ev => {
                 if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 3) return;
+                if (!moved) { se.hist.push(se.preD || p.getAttribute('d')); se.preD = null; }   // Ctrl+Z 로 한 번씩 되돌림
                 moved = true;
                 p.setAttribute('d', pointsToPathD(inWall(apply(pts0, (ev.clientX - sx) / k, (ev.clientY - sy) / k, ev))));
                 shapeRelabel(se.store, true);
@@ -764,7 +827,7 @@ var lastCreatedStoreId = null;
             const up = () => {
                 window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
                 se.guide = null;
-                if (!moved) return;
+                if (!moved) { if (se.preD) { p.setAttribute('d', se.preD); se.preD = null; drawShapeHandles(); } return; }   // 눌렀다 뗀 것만이면 만든 점도 취소
                 if (!isCorridorEl(p)) {   // 놓으면 옆 도형에 1px 띄워 붙음 (결정 380)
                     try { const m = utilityShapeFor(shapePts(p), p); if (m.length >= 3) p.setAttribute('d', pointsToPathD(m)); } catch (err) { console.warn('자석 실패', err); }
                 }

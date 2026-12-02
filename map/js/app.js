@@ -394,6 +394,7 @@
             if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) {
                 if (!['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
                     e.preventDefault();
+                    if (typeof shapeUndo === 'function' && shapeUndo()) return;   // 도형 수정 중이면 끌기 한 번씩 되돌림
                     handleUndo();
                     return;
                 }
