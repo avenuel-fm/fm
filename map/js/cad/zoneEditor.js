@@ -876,6 +876,23 @@ function bringZoneLayersToFront() {
             }, 6000);
         }
 
+        // 바닥 점선은 매장·기능실 위로 안 지나감: 점선 마스크에 매장·기능실 모양을 구멍으로 넣음 (후방복도는 맨 아래라 제외). 매장이 바뀔 때마다 새로 (11-28)
+        function refreshFloorLineMask(svgEl) {
+            svgEl = svgEl || mapContainer.querySelector('svg');
+            const mask = svgEl && svgEl.querySelector('#floor-union-mask');
+            if (!mask) return;
+            mask.querySelector('#floor-mask-stores')?.remove();
+            const g = document.createElementNS(NS_SVG, 'g');
+            g.setAttribute('id', 'floor-mask-stores'); g.setAttribute('fill', '#000');
+            svgEl.querySelectorAll('.store-polygon').forEach(el => {
+                if (el.hasAttribute('data-corridor-src') || (typeof isCorridorEl === 'function' && isCorridorEl(el))) return;
+                const tag = el.tagName.toLowerCase(), c = document.createElementNS(NS_SVG, tag === 'polygon' ? 'polygon' : 'path');
+                if (tag === 'polygon') c.setAttribute('points', el.getAttribute('points') || ''); else if (tag === 'path') c.setAttribute('d', el.getAttribute('d') || ''); else return;
+                g.appendChild(c);
+            });
+            mask.appendChild(g);
+        }
+
         // 도면 상의 구역(방화구역/제연구획/외벽) SVG 레이어 렌더링
         function renderFloorZones(floorCode) {
             const svgEl = mapContainer.querySelector('svg');
@@ -913,6 +930,7 @@ function bringZoneLayersToFront() {
                 });
                 defs.appendChild(mask); outLayer.appendChild(defs);
                 lineG.setAttribute('mask', 'url(#floor-union-mask)');
+                refreshFloorLineMask(svgEl);
             }
             outLayer.appendChild(lineG);
             const eraserLayer = ensureSvgLayer(svgEl, 'eraser-layer');
@@ -1270,6 +1288,7 @@ function bringZoneLayersToFront() {
             const svgEl = mapContainer.querySelector('svg');
             if (svgEl) {
                 try { if (typeof corridorRefit === 'function') corridorRefit(); } catch (e) { console.warn('후방복도 깎기 실패', e); }   // 매장·기능실이 바뀌면 후방복도도 다시 깎음 (결정 380)
+                refreshFloorLineMask(svgEl);   // 바닥 점선이 매장 위로 안 지나가게
                 if (typeof rebuildEraserMask === 'function') rebuildEraserMask(svgEl);   // 매장이 바뀌면 지우개 구멍도 새로
                 // 임시 요소(드로잉 레이어, 스냅 링, 핸들 등)를 배제한 순수 도면만 복제하여 저장
                 const clone = svgEl.cloneNode(true);

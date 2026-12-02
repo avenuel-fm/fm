@@ -269,7 +269,11 @@ function renderFloorUtilityLines() {
         };
 
         polyline.addEventListener('click', clickHandler);
-        if (labelGroup) labelGroup.addEventListener('click', e => e.stopPropagation());   // 이름표 한 번 누름은 아무것도 안 함 (더블클릭 고치기와 안 부딪히게, 결정 308)
+        if (labelGroup) labelGroup.addEventListener('click', e => {   // 이름표를 누르면 그 연결선을 고름 (삭제 확인 창 없이 · 더블클릭 고치기와 안 부딪히게, 결정 308 · 11-28)
+            e.stopPropagation();
+            if (labelGroup._dragged) { labelGroup._dragged = false; return; }   // 끌어 옮긴 뒤의 클릭은 고르기 아님
+            if (activeSelectedUtilLineId !== line.id) selectUtilLineForDelete(line, true);   // 이미 골랐으면 그대로 (다시 그리면 더블클릭이 끊김)
+        });
 
         // 마우스 호버 시 라벨 노출
         polyline.addEventListener('mouseenter', () => {
@@ -369,7 +373,7 @@ function bindUtilLabelEdit(lab, line, g) {
         const move = ev => {
             const dx = ev.clientX - sx, dy = ev.clientY - sy;
             if (!moved && Math.hypot(dx, dy) < 4) return;
-            moved = true;
+            moved = true; lab._dragged = true;
             nx = x0 + dx / k; ny = y0 + dy / k;
             lab.setAttribute('transform', `translate(${nx.toFixed(1)},${ny.toFixed(1)})`);
             if (g._link) {
@@ -435,13 +439,13 @@ function openUtilLabelEditor(lab, line) {
 }
 
 // ================= 선분 선택 및 삭제 기능 =================
-function selectUtilLineForDelete(line) {
+function selectUtilLineForDelete(line, noConfirm) {
     activeSelectedUtilLineId = line.id;
     renderFloorUtilityLines();
     if (mapStore.readOnly()) return;
     if (isLayerLocked(line.subType || 'power')) { warnLayerLocked(); return; }   // 보기 전용: 선택(라벨 보기)만
-    // 기능실 수정 중: 확인 창 없이 고르기만, Del 로 삭제 (결정 374). 이름 칸에 글쇠가 머물면 Del 이 안 먹으니 빼 냄
-    if (typeof editModal !== 'undefined' && editModal && editModal.style.display !== 'none') {
+    // 기능실 수정 중 · 이름표로 고름: 확인 창 없이 고르기만, Del 로 삭제 (결정 374). 이름 칸에 글쇠가 머물면 Del 이 안 먹으니 빼 냄
+    if (noConfirm || (typeof editModal !== 'undefined' && editModal && editModal.style.display !== 'none')) {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) document.activeElement.blur();
         showToast('연결선을 골랐습니다. Delete 키로 지우기 · Esc 로 선택 풀기', 2000);
         return;

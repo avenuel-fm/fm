@@ -570,7 +570,7 @@ var lastCreatedStoreId = null;
             p.onmousedown = e => shapeDrag(e, (pts, dx, dy, ev) => {
                 if (ev.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }   // Shift = 가로·세로로만 (결정 352)
                 return pts.map(q => ({ x: q.x + dx, y: q.y + dy }));
-            });
+            }, true);
             drawShapeHandles();
         }
 
@@ -624,7 +624,35 @@ var lastCreatedStoreId = null;
             g.setAttribute('id', 'shape-edit-handles');
             const mk = (tag, at) => { const e = document.createElementNS(ns, tag); Object.entries(at).forEach(([n, v]) => e.setAttribute(n, v)); g.appendChild(e); return e; };
             mk('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'none', stroke: '#2563eb', 'stroke-width': 1.5 * k, 'stroke-dasharray': `${6 * k} ${4 * k}`, 'pointer-events': 'none' });
-            const H = 10 * k;
+            const H = 10 * k, p0 = shapeEdit.store.polygonElement;
+            if (!/[CcSsQqTtAa]/.test(p0.getAttribute('d') || '')) {   // 꼭짓점마다 동그란 점: 하나씩 끌어 모양 바꿈 · 다른 도형 꼭짓점과 가로·세로로 나란하면 자석 (11-30)
+                const gd = shapeEdit.guide;
+                if (gd) {
+                    const gl = (x1_, y1_, x2_, y2_) => mk('line', { x1: x1_, y1: y1_, x2: x2_, y2: y2_, stroke: '#2563eb', 'stroke-width': k, 'stroke-dasharray': `${5 * k} ${4 * k}`, 'pointer-events': 'none' });
+                    if (gd.x !== null) gl(gd.x, y0 - 40 * k, gd.x, y1 + 40 * k);
+                    if (gd.y !== null) gl(x0 - 40 * k, gd.y, x1 + 40 * k, gd.y);
+                    if (gd.hit) mk('circle', { cx: gd.hit.x, cy: gd.hit.y, r: 9 * k, fill: 'none', stroke: '#f59e0b', 'stroke-width': 3 * k, 'pointer-events': 'none' });
+                }
+                pts.forEach((q, i) => {
+                    const h = mk('circle', { cx: q.x, cy: q.y, r: 7 * k, class: 'shape-handle', 'stroke-width': 2.5 * k, 'data-vertex': i });
+                    h.style.cursor = 'crosshair';
+                    h.onmousedown = e => shapeDrag(e, (pts0, dx, dy, ev) => {
+                        if (ev.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }   // Shift = 가로·세로로만
+                        let nx = pts0[i].x + dx, ny = pts0[i].y + dy, gx = null, gy = null, hit = null;
+                        const thr = SHAPE_SNAP_PX * k, tg = [];
+                        shapeSnapPolys().forEach(c => { if (c.el !== p0) c.pts.forEach(t => tg.push(t)); });
+                        let bx = thr, by = thr;
+                        tg.forEach(t => { if (Math.abs(t.x - nx) < bx) { bx = Math.abs(t.x - nx); gx = t.x; } if (Math.abs(t.y - ny) < by) { by = Math.abs(t.y - ny); gy = t.y; } });
+                        if (gx !== null) nx = gx;
+                        if (gy !== null) ny = gy;
+                        if (gx !== null && gy !== null && tg.some(t => Math.abs(t.x - gx) < 0.01 && Math.abs(t.y - gy) < 0.01)) hit = { x: gx, y: gy };   // 두 줄이 한 꼭짓점에서 만나면 딱 붙음
+                        shapeEdit.guide = { x: gx, y: gy, hit };
+                        return pts0.map((q2, j) => j === i ? { x: nx, y: ny } : q2);
+                    });
+                });
+                svgEl.appendChild(g);
+                return;
+            }
             [[x0, y0, 'nwse'], [x1, y0, 'nesw'], [x1, y1, 'nwse'], [x0, y1, 'nesw']].forEach(([cx, cy, cur], i) => {
                 const h = mk('rect', { x: cx - H / 2, y: cy - H / 2, width: H, height: H, class: 'shape-handle', 'stroke-width': 1.5 * k, 'data-corner': i });
                 h.style.cursor = cur + '-resize';
@@ -688,7 +716,29 @@ var lastCreatedStoreId = null;
         }
 
         // 끌기 공통: apply(시작 점들, 지도 dx, dy, 이벤트) → 새 점들
-        function shapeDrag(e, apply) {
+        // 기능실을 옮기면 옮긴 자리의 바닥색과 같은 색으로 칠함 (11-28): 가운데 → 둘레 네 곳 순서로 맨 위의 바닥 모양 색, 없으면 흰색 바닥
+        function floorColorNear(store) {
+            const svgEl = mapContainer.querySelector('svg'), poly = store.polygonElement;
+            if (!svgEl || !poly) return null;
+            const shapes = sel => Array.from(svgEl.querySelectorAll(sel)).filter(el => el !== poly && /^(path|polygon)$/i.test(el.tagName)).reverse();   // 위에 있는 것부터
+            const others = currentStores.filter(o => o.polygonElement && o.polygonElement !== poly && o.type !== 'store' && o.type !== 'shop' && !isCorridorEl(o.polygonElement)).map(o => o.polygonElement);   // 다른 기능실·공용 모양
+            const cand = [...others, ...shapes('#corridor-layer .store-polygon'), ...shapes('#floor-layer path, #floor-layer polygon'), ...shapes('.vacant-floor-polygon')];
+            const bb = poly.getBBox(), off = 6 / (typeof scale !== 'undefined' && scale ? scale : 1);
+            const at = [[bb.x + bb.width / 2, bb.y + bb.height / 2], [bb.x - off, bb.y + bb.height / 2], [bb.x + bb.width + off, bb.y + bb.height / 2], [bb.x + bb.width / 2, bb.y - off], [bb.x + bb.width / 2, bb.y + bb.height + off]];
+            for (const [x, y] of at) {
+                const pt = new DOMPoint(x, y), hit = cand.find(el => { try { return el.isPointInFill(pt); } catch (err) { return false; } });
+                if (!hit) continue;
+                const f = (hit.getAttribute('fill') || getComputedStyle(hit).fill || '').trim();
+                if (f && f !== 'none' && f !== 'transparent' && !/^url/i.test(f)) return rgbToHex(f);
+            }
+            return '#ffffff';
+        }
+        function rgbToHex(c) {
+            const m = /^rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i.exec(c);
+            return m ? '#' + [m[1], m[2], m[3]].map(v => (+v).toString(16).padStart(2, '0')).join('') : c;
+        }
+
+        function shapeDrag(e, apply, isMove) {
             if (e.button !== 0 || !shapeEdit) return;
             e.stopPropagation(); e.preventDefault();       // 지도 끌기 대신 도형 끌기
             const se = shapeEdit, p = se.store.polygonElement;
@@ -713,9 +763,14 @@ var lastCreatedStoreId = null;
             };
             const up = () => {
                 window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+                se.guide = null;
                 if (!moved) return;
                 if (!isCorridorEl(p)) {   // 놓으면 옆 도형에 1px 띄워 붙음 (결정 380)
                     try { const m = utilityShapeFor(shapePts(p), p); if (m.length >= 3) p.setAttribute('d', pointsToPathD(m)); } catch (err) { console.warn('자석 실패', err); }
+                }
+                if (isMove && !isCorridorEl(p) && (se.store.type === 'utility' || currentEditType === 'utility')) {   // 기능실: 옮긴 자리 바닥색으로
+                    const hex = floorColorNear(se.store);
+                    if (hex) { selectEditColor(hex); p.setAttribute('fill', hex); se.store.fillColor = hex; }
                 }
                 shapeRelabel(se.store, true);
                 drawShapeHandles();
