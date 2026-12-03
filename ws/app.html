@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.88"></script>
-<script>window.WS_VERSION = '0.26.88';</script>
-<script src="offline.js?v=0.26.88"></script>
-<script src="ws-api.js?v=0.26.88"></script>
+<script src="config.js?v=0.26.89"></script>
+<script>window.WS_VERSION = '0.26.89';</script>
+<script src="offline.js?v=0.26.89"></script>
+<script src="ws-api.js?v=0.26.89"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -823,6 +823,15 @@ select.lgin{text-align:center;padding:0}
 .todo-b{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:var(--sp-2)}
 .todo-b .btn{justify-content:space-between}.todo-b .btn b{font-weight:600;margin-left:auto;margin-right:4px}
 .clprint{font-size:11px;color:#000}.clprint h2{font-size:16px;margin:0 0 8px}.clprint .kpi{border:1px solid #999}
+/* 온습도 측정기 사진으로 넣기 (결정 408) */
+.ocrw{margin-top:var(--sp-3)}.ocrg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-1)}@media (min-width:768px){.ocrg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ocrc{min-width:0}.ocrc b{display:block;font-size:var(--size-s);margin-bottom:2px}.ocrc .whim{position:relative;border-radius:var(--radius)}.ocrc .whim img{object-fit:cover}
+.ocrc .rd{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:var(--size-s);font-weight:700;color:var(--white);background:var(--overlay);text-align:center}
+.ocrn{margin:var(--sp-1) 0 0;font-size:var(--size-s);color:var(--muted)}.ocpc{margin-bottom:var(--sp-2)}
+.hvin .inp.ocr{border:2px solid var(--navy);background:var(--tint)}
+.ocrpc{min-height:32px;height:32px;padding:0 var(--sp-2);gap:2px;font-size:var(--size-s)}
+.ocim{border-radius:var(--radius);background:var(--ink)}.ocim img{object-fit:contain}
+.ocbxs{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}.ocbx{flex:1;min-width:0}.ocbx>span:first-child{display:block;font-size:var(--size-s);color:var(--sub);margin-bottom:2px}
 </style>
 <!-- QR 도구는 QR 화면에서만 씀 → 첫 화면을 막지 않게 따로 받음 (결정 76) -->
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="if (typeof S !== 'undefined' && S.view === 'qr') drawQrs()"></script>
@@ -835,7 +844,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.88' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.89' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -3578,7 +3587,7 @@ async function clWeather() {
 
 /* ── 탭 ② 온습도: 층 한 쪽씩, 구역마다 온도·습도. 저장한 때가 측정 시각, 쌓기만 (옛 앱과 같음) ── */
 async function openClim() {
-  S.clim = { srv: null, v: {}, out: { t: '', h: '', auto: false }, fi: S.climFi || 0, busy: false, err: '' };
+  climPhClear(); S.clim = { srv: null, v: {}, out: { t: '', h: '', auto: false }, fi: S.climFi || 0, busy: false, err: '', ph: {}, oc: {}, q: [] };
   go('clim');
   const r = await call('climateGet'); if (!r.ok) { toast(r.error); return; }
   S.clim.srv = r; if (S.view === 'clim') render();
@@ -3599,7 +3608,7 @@ function climGo(i) { const fl = climFloors(); S.clim.fi = S.climFi = Math.max(0,
 function climVal(k) { return S.clim.v[k] || climBase(k); }
 function climIn(el) {
   const g = S.clim, k = el.dataset.z, f = el.dataset.f, val = clNum(el.value); g.err = '';
-  if (k) { (g.v[k] = g.v[k] || climBase(k))[f] = val; el.classList.remove('saved'); }
+  if (k) { (g.v[k] = g.v[k] || climBase(k))[f] = val; el.classList.remove('saved', 'ocr'); }
   else { g.out[f] = val; g.out.auto = false; }
   el.classList.toggle('bad', f === 't' ? clBad(val, k ? -10 : -30, 50) : clBad(val, 0, 100));
   el.classList.toggle('empty', !val);
@@ -3622,10 +3631,10 @@ function renderClim() {
   if (!g || !g.srv) return clTop() + '<div class="wrap list">' + clTabs('clim') + '<div class="banner b-gray">불러오는 중…</div></div>';
   const fl = climFloors(), pc = lgPc(), done = f => f.zs.filter(z => climLast(f.f, z)).length + '/' + f.zs.length;
   const zoneRow = (f, z) => {
-    const k = f.f + '|' + z, v = climVal(k), sv = !g.v[k] && climLast(f.f, z) ? ' saved' : '';   // 저장값 그대로면 회색 (결정 226)
+    const k = f.f + '|' + z, v = climVal(k), sv = !g.v[k] && climLast(f.f, z) ? ' saved' : g.oc[k] ? ' ocr' : '';   // 저장값 그대로면 회색 (결정 226) · 사진에서 넣은 값 파랑 (결정 408)
     return '<div class="zr"><b>' + z + '</b>' + climBox('data-z="' + k + '" data-f="t" aria-label="' + CL_FL[f.f][0] + ' ' + z + ' 실내온도"', v.t, '℃', (clBad(v.t, -10, 50) ? ' bad' : '') + sv) +
       climBox('data-z="' + k + '" data-f="h" aria-label="' + CL_FL[f.f][0] + ' ' + z + ' 실내습도"', v.h, '%', (clBad(v.h, 0, 100) ? ' bad' : '') + sv) +
-      '<div class="sub"><span></span><span id="di-' + k.replace('|', '-') + '">' + clDiTag(v.t, v.h) + '</span></div></div>';
+      '<div class="sub">' + (pc ? '<label class="btn ocrpc">' + ICON.cam + '사진<input type="file" accept="image/*" hidden data-z="' + k + '" onchange="climPhPick(this)"></label>' : '<span></span>') + '<span id="di-' + k.replace('|', '-') + '">' + clDiTag(v.t, v.h) + '</span></div></div>';
   };
   const head = '<div class="card" style="padding:var(--sp-4)"><div class="hvhd"><b>매장 온도 · 습도</b>' + clRepBtn('climate') + '</div>' +
     '<div class="hvmeta">측정 시각은 저장한 때 (지금 ' + clKst() + ') · 하루 여러 번 넣어도 모두 남음</div>' +
@@ -3634,13 +3643,14 @@ function renderClim() {
     (pc ? '' : clNav(fl.map(f => [CL_FL[f.f][0], CL_FL[f.f][1], done(f)]), g.fi, 'climGo')) + '</div>';
   const bar = '<div class="nwbar"><span id="climState">' + climState() + '</span><div class="dslot"><button class="btn pri" id="climSave" onclick="climSave()"' + (g.busy ? ' disabled' : '') + '>' + (g.busy ? '<span class="spin"></span> 저장 중…' : '저장') + '</button></div></div>';
   if (pc) return clTop() + '<div class="lgwrap">' + clTabs('clim') + head +
+    '<p class="ocrn ocpc">구역 칸의 <b>[사진]</b> → 측정기 사진 파일을 고르면 앱이 숫자를 읽어 확인 창에 보여 줍니다. 고친 뒤 [넣기]. 파란 칸 = 사진에서 넣은 값. 사진은 보내거나 남기지 않습니다.</p>' +
     '<table class="cltbl"><thead><tr><th style="width:80px">층</th><th>1구역 · 온도 / 습도</th><th>2구역 · 온도 / 습도</th><th>3구역 · 온도 / 습도</th></tr></thead><tbody>' +
     fl.map(f => '<tr><td class="ctr">' + clName(CL_FL[f.f][0], CL_FL[f.f][1]) + '</td>' + ['1구역', '2구역', '3구역'].map(z => f.zs.indexOf(z) === -1 ? '<td class="ctr na">—</td>' : '<td>' + zoneRow(f, z) + '</td>').join('') + '</tr>').join('') +
     '</tbody></table>' + clLegend() + bar + '</div>';
   const f = fl[g.fi];
   return clTop() + '<div class="wrap list">' + clTabs('clim') + head +
     '<div class="flhd">' + clName(CL_FL[f.f][0], CL_FL[f.f][1]) + '<small>층 ' + (g.fi + 1) + '/' + fl.length + '</small></div>' +
-    '<div class="hvlist"><div class="secl"><span>실내 (지금)</span><span>온도 ℃ · 습도 %</span></div>' + f.zs.map(z => zoneRow(f, z)).join('') + climAdvBox() + '</div>' +
+    climPhBox(f) + '<div class="hvlist"><div class="secl"><span>실내 (지금)</span><span>온도 ℃ · 습도 %</span></div>' + f.zs.map(z => zoneRow(f, z)).join('') + climAdvBox() + '</div>' +
     clPager(g.fi, fl.map(x => [CL_FL[x.f][0]]), 'climGo', '층') + clLegend() + bar + '</div>';
 }
 function clLegend() { return '<p class="clnote">불쾌지수 = 0.81T + 0.01H(0.99T−14.3) + 46.3 · 쾌적 74 미만 · 주의 78 미만 · 불쾌 78 이상 · 쾌적 범위 23~26℃, 40~60%</p>'; }
@@ -3665,8 +3675,112 @@ async function climSave() {
     const r = await call('climateAdd', rows, { t: g.out.t, h: g.out.h });
     g.busy = false;
     if (!r.ok) { g.err = r.error; render(); toast(r.error); return; }
-    g.srv = r; g.v = {}; g.err = ''; render(); toast(r.queued ? OFFMSG : rows.length + '곳 저장했습니다');
+    g.srv = r; g.v = {}; g.err = ''; climPhClear(); render(); toast(r.queued ? OFFMSG : rows.length + '곳 저장했습니다');
   } catch (e) { g.busy = false; g.err = '서버에 닿지 않았습니다. 다시 눌러 주세요'; render(); }
+}
+
+/* ── 측정기 사진으로 넣기 (결정 408): 사진은 이 폰 안에서 숫자만 읽고 보내거나 남기지 않음. 읽은 값은 확인 창에서 고친 뒤 [넣기], 기록은 [저장] ── */
+function climPhCell(f, z) {
+  const g = S.clim, k = f.f + '|' + z, u = g.ph[k], v = climVal(k), pick = cam => '<label class="btn dfbt' + (cam ? ' dfcam' : '') + '">' + (cam ? ICON.cam + ' 카메라' : ICON.folder + ' 파일') +
+    '<input type="file" accept="image/*"' + (cam ? ' capture="environment"' : ' multiple') + ' hidden data-z="' + k + '" onchange="climPhPick(this)"></label>';
+  return '<div class="ocrc"><b>' + z + '</b>' + (u ? '<div class="whim"><img src="' + u + '" alt="' + CL_FL[f.f][0] + ' ' + z + ' 측정기 사진"><button class="whx" onclick="climPhDel(\'' + k + '\')" aria-label="사진 지우기">✕</button>' +
+    '<span class="rd">넣음 ' + h(v.t) + '℃ · ' + h(v.h) + '%</span></div>' : '<div class="whim dfph">' + pick(true) + '</div>') + '<div class="whbs">' + pick(false) + '</div></div>';
+}
+function climPhBox(f) {
+  return '<div class="ocrw"><div class="secl"><span>측정기 사진으로 넣기</span><span>구역마다 1장</span></div><div class="ocrg">' + f.zs.map(z => climPhCell(f, z)).join('') + '</div>' +
+    '<p class="ocrn">측정기 화면이 보이게 찍으면 앱이 온도·습도를 읽어 확인 창에 보여 줍니다. 맞게 고친 뒤 [넣기]. 사진은 이 폰 안에서 숫자만 읽고 어디에도 보내거나 남기지 않습니다 ([저장]하면 사진은 사라짐).</p></div>';
+}
+// 고른 사진(여러 장이면 그 구역부터 다음 구역 차례로)을 하나씩 확인 창에
+function climPhPick(el) {
+  const fs = Array.from(el.files || []), k = el.dataset.z; el.value = ''; if (!fs.length) return;
+  const [fl, z] = k.split('|'), zs = climFloors().find(x => x.f === fl).zs, i = zs.indexOf(z);
+  S.clim.q = fs.slice(0, zs.length - i).map((file, j) => ({ k: fl + '|' + zs[i + j], file }));
+  climPhNext();
+}
+async function climPhNext() {
+  const g = S.clim, it = g.q && g.q.shift(); if (!it) return;
+  const url = URL.createObjectURL(it.file), im = new Image(); let r = null;
+  try { im.src = url; await im.decode(); r = lcdRead(im); } catch (e) { r = null; }
+  g.cur = { k: it.k, url };
+  const [fl, z] = it.k.split('|'), nm = CL_FL[fl][0] + ' ' + z, box = (id, val, u, lb) => '<label class="ocbx"><span>' + lb + '</span><span class="hvin"><input class="inp' + (val ? ' ocr' : ' empty') + '" id="' + id + '" inputmode="decimal" maxlength="6" value="' + val + '" aria-label="' + nm + ' ' + lb + '" oninput="this.classList.remove(\'ocr\')"><span>' + u + '</span></span></label>';
+  dialog('<div class="dh"><div class="fname"><b style="font-size:var(--size-l)">' + nm + ' · 사진에서 읽은 값</b><small>숫자가 사진과 맞는지 보고 고쳐 주세요</small></div><button class="back" onclick="climPhCancel()" aria-label="닫기">✕</button></div>' +
+    '<div class="db"><div class="whim ocim"><img src="' + url + '" alt="' + nm + ' 측정기 사진"></div>' +
+    (r ? '<p class="ocrn" id="ocMsg" style="color:var(--navy)">읽음: 위 숫자 <b>' + r.h + ' RH%</b> → 습도 · 아래 숫자 <b>' + r.t + ' °C</b> → 온도</p>' : '<p class="ocrn" id="ocMsg" style="color:var(--error)">숫자를 읽지 못했습니다. 사진을 보고 직접 넣거나 [다시 찍기]를 눌러 주세요.</p>') +
+    '<div class="ocbxs">' + box('ocT', r ? r.t : '', '℃', '실내온도') + box('ocH', r ? r.h : '', '%', '실내습도') + '</div></div>' +
+    '<div class="df"><label class="btn big" style="flex:1">' + ICON.cam + ' 다시 찍기<input type="file" accept="image/*" capture="environment" hidden data-z="' + it.k + '" onchange="climPhRetake(this)"></label><button class="btn big pri" style="flex:1" id="ocOk" onclick="climPhOk()">넣기</button></div>');
+  document.querySelector('#layer .dialog').classList.add('dsheet');
+}
+function climPhRetake(el) { const f = el.files && el.files[0]; if (!f) return; URL.revokeObjectURL(S.clim.cur.url); S.clim.q.unshift({ k: el.dataset.z, file: f }); climPhNext(); }
+function climPhCancel() { const g = S.clim; URL.revokeObjectURL(g.cur.url); g.cur = null; g.q = []; closeDialog(); }
+function climPhOk() {
+  const g = S.clim, c = g.cur, t = clNum($('ocT').value), hm = clNum($('ocH').value);
+  const bad = t === '' || hm === '' ? '온도와 습도를 둘 다 넣어 주세요' : clBad(t, -10, 50) ? '온도는 -10 ~ 50 숫자로 넣어 주세요' : clBad(hm, 0, 100) ? '습도는 0 ~ 100 숫자로 넣어 주세요' : '';
+  if (bad) { const m = $('ocMsg'); m.textContent = bad; m.style.color = 'var(--error)'; return; }
+  if (g.ph[c.k]) URL.revokeObjectURL(g.ph[c.k]);
+  g.ph[c.k] = c.url; g.v[c.k] = { t, h: hm }; g.oc[c.k] = true; g.err = ''; g.cur = null;
+  closeDialog(); render();
+  if (g.q.length) climPhNext();
+}
+function climPhDel(k) { if (!confirm('이 사진을 지울까요? (넣은 숫자는 그대로)')) return; const g = S.clim; URL.revokeObjectURL(g.ph[k]); delete g.ph[k]; render(); }
+function climPhClear() { const g = S.clim; if (!g) return; Object.values(g.ph || {}).forEach(u => URL.revokeObjectURL(u)); g.ph = {}; g.oc = {}; }
+// 측정기 화면(막대 숫자 두 줄) 읽기: 위 줄 = 습도(RH%), 아래 줄 = 온도(°C). 폰 안에서만 계산, 못 읽으면 null (결정 408)
+const LCD_SEG = { 'abcdef': '0', 'bc': '1', 'abdeg': '2', 'abcdg': '3', 'bcfg': '4', 'acdfg': '5', 'acdefg': '6', 'abc': '7', 'abcf': '7', 'abcdefg': '8', 'abcdfg': '9', 'abcfg': '9' };
+function lcdRead(img) {
+  for (const a of [0, -3, 3, -6, 6, -9, 9]) { const r = lcdTry(img, a); if (r) return r; }   // 손에 들고 찍어 조금 기운 사진은 돌려 가며 다시 읽음
+  return null;
+}
+function lcdTry(img, deg) {
+  const W = 320, H = Math.round(img.height * W / img.width), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.translate(W / 2, H / 2); cx.rotate(deg * Math.PI / 180); cx.drawImage(img, -W / 2, -H / 2, W, H); const px = cx.getImageData(0, 0, W, H).data, L = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = (px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]) / 3;
+  const pct = (a, q) => { const s = Array.from(a).sort((x, y) => x - y); return s[Math.floor((s.length - 1) * q)]; };
+  // 1) 밝은 화면(LCD) 상자: 밝은 칸이 절반 넘는 줄·열의 가장 긴 이어짐
+  const hi = pct(L, 0.9) * 0.7, run = (n, f) => { let b = [0, -1], s = -1; for (let i = 0; i <= n; i++) { if (i < n && f(i)) { if (s < 0) s = i; } else if (s >= 0) { if (i - 1 - s > b[1] - b[0]) b = [s, i - 1]; s = -1; } } return b; };
+  const ys = run(H, y => { let n = 0; for (let x = 0; x < W; x++) n += L[y * W + x] > hi; return n > W * 0.4; });
+  const xs = run(W, x => { let n = 0; for (let y = ys[0]; y <= ys[1]; y++) n += L[y * W + x] > hi; return n > (ys[1] - ys[0] + 1) * 0.5; });
+  if (ys[1] - ys[0] < H * 0.3 || xs[1] - xs[0] < W * 0.3) return null;
+  const x0 = xs[0] + 2, x1 = xs[1] - 2, y0 = ys[0] + 2, y1 = ys[1] - 2, box = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) box.push(L[y * W + x]);
+  const bg = pct(box, 0.5), th = (bg + pct(box, 0.03)) / 2, D = new Uint8Array(W * H);   // 흐린 잔상(꺼진 칸)은 밝은 쪽
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) D[y * W + x] = L[y * W + x] < th ? 1 : 0;
+  const st = []; for (let x = x0; x <= x1; x++) st.push([x, y0], [x, y1]); for (let y = y0; y <= y1; y++) st.push([x0, y], [x1, y]);
+  while (st.length) { const [x, y] = st.pop(); if (x < x0 || x > x1 || y < y0 || y > y1 || !D[y * W + x]) continue; D[y * W + x] = 0; st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }   // 화면 테두리에 붙은 어두운 곳(기기 틀·그림자)은 뺌
+  const dk = (x, y) => D[y * W + x] === 1;
+  // 2) 큰 숫자 두 줄: 어두운 칸이 있는 줄의 이어짐 중 키 큰 두 개
+  const rows = []; let s = -1;
+  for (let y = y0; y <= y1 + 1; y++) { let n = 0; if (y <= y1) for (let x = x0; x <= x1; x++) n += dk(x, y); const on = n > (x1 - x0) * 0.02; if (on && s < 0) s = y; if (!on && s >= 0) { rows.push([s, y - 1]); s = -1; } }
+  for (let i = rows.length - 1; i > 0; i--) if (rows[i][0] - rows[i - 1][1] <= 2) { rows[i - 1][1] = rows[i][1]; rows.splice(i, 1); }   // 칸 사이 틈 메움
+  const bands = rows.filter(r => r[1] - r[0] > (y1 - y0) * 0.15).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])).slice(0, 2).sort((a, b) => a[0] - b[0]);
+  if (bands.length < 2) return null;
+  const val = ([b0, b1]) => {
+    const bh = b1 - b0 + 1, col = x => { let t = -1, n = 0; for (let y = b0; y <= b1; y++) if (dk(x, y)) { n++; if (t < 0) t = y; } return { n, t }; };
+    const cs = []; let s = -1;
+    for (let x = x0; x <= x1 + 1; x++) { const c = x <= x1 ? col(x) : { n: 0 }, on = c.n >= 2; if (on && s < 0) s = x; if (!on && s >= 0) { cs.push([s, x - 1]); s = -1; } }
+    const rs = [];
+    cs.forEach(([a, b]) => {
+      const low = x => { const t = col(x).t; return t < 0 || t > b0 + bh * 0.7; };   // 소수점(아래쪽만 있는 열)은 떼어 냄
+      while (a <= b && low(a)) a++; while (b >= a && low(b)) b--;
+      if (b < a) return;
+      let t = b1, u = b0; for (let x = a; x <= b; x++) for (let y = b0; y <= b1; y++) if (dk(x, y)) { if (y < t) t = y; if (y > u) u = y; }
+      rs.push([a, b, t, u]);
+    });
+    const tall = r => r[3] - r[2] + 1 >= bh * 0.6, dw = Math.max(0, ...rs.filter(tall).map(r => r[1] - r[0] + 1));
+    for (let i = 0; i < rs.length - 1; i++) { const m = rs[i], n = rs[i + 1]; if (n[1] - m[0] + 1 <= dw * 1.15) { rs.splice(i, 2, [m[0], n[1], Math.min(m[2], n[2]), Math.max(m[3], n[3])]); i--; } }   // 「4」처럼 떨어진 막대는 한 숫자로
+    const dg = rs.filter(tall);   // 키 작은 글자(RH% · °C)는 뺌
+    if (dg.length !== 3) return null;   // 실내 값은 늘 두 자리 + 소수 한 자리 (10.0 ~ 99.9). 모자라거나 넘치면 틀리게 읽느니 못 읽음
+    const out = dg.map(([a, b, t, u]) => {
+      if (b - a + 1 < (u - t + 1) * 0.22) return '1';   // 「1」 = 키에 비해 아주 좁은 막대
+      const w = b - a + 1, h = u - t + 1, X = q => Math.round(a + q * (w - 1)), Y = q => Math.round(t + q * (h - 1));
+      const vl = (q, r, v) => { for (let y = Y(r); y <= Y(v); y++) if (dk(X(q), y)) return 1; return 0; }, hl = (q, r, v) => { for (let x = X(r); x <= X(v); x++) if (dk(x, Y(q))) return 1; return 0; };
+      const vote = (f, k) => [-.1, 0, .1].reduce((n, d) => n + f(k + d), 0) >= 2;   // 줄 세 개 중 둘 이상 닿으면 켜진 막대
+      const on = { a: vote(q => vl(q, 0, .2), .5), b: vote(q => hl(q, .5, 1), .27), c: vote(q => hl(q, .5, 1), .73), d: vote(q => vl(q, .8, 1), .5), e: vote(q => hl(q, 0, .5), .73), f: vote(q => hl(q, 0, .5), .27), g: vote(q => vl(q, .38, .62), .5) };
+      return LCD_SEG[Object.keys(on).filter(k => on[k]).join('')] || '?';
+    }).join('');
+    return /\?/.test(out) ? null : out.slice(0, -1) + '.' + out.slice(-1);
+  };
+  const h = val(bands[0]), t = val(bands[1]);
+  if (h == null || t == null || Number(h) > 100 || Number(t) < -10 || Number(t) > 50) return null;
+  return { t, h };
 }
 
 /* ── 탭 ③④ 공조기·에어커튼 가동시간: 시각 = 오전/오후·시·10분. 미가동 = 0시간, 빈 칸 = 통계 제외 (옛 앱 규칙) ── */
