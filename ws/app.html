@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.90"></script>
-<script>window.WS_VERSION = '0.26.90';</script>
-<script src="offline.js?v=0.26.90"></script>
-<script src="ws-api.js?v=0.26.90"></script>
+<script src="config.js?v=0.26.91"></script>
+<script>window.WS_VERSION = '0.26.91';</script>
+<script src="offline.js?v=0.26.91"></script>
+<script src="ws-api.js?v=0.26.91"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -846,7 +846,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.90' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.91' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -5139,7 +5139,7 @@ async function whRepGo() {
   const w = whWeek(rp.day); rp.busy = true; render();
   try {
     const r = await call('dwList', '', w[0], w[1]); if (!r.ok) throw new Error(r.error || '불러오지 못했습니다');
-    const L = r.list.filter(x => x.day >= w[0] && x.day <= w[1] && x.parts.some(p => rp.parts.indexOf(p) !== -1)).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+    const L = r.list.filter(x => x.day >= w[0] && x.day <= w[1] && x.parts.some(p => rp.parts.indexOf(p) !== -1)).reverse().sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
     if (!L.length) { rp.busy = false; render(); return toast('그 주에 고른 파트의 작업이 없습니다'); }
     await loadExcelJs(); await whExcel(L, w[0], w[1], rp.parts);
     rp.busy = false; render(); toast('엑셀을 저장했습니다 (' + L.length + '건)');
