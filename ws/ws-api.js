@@ -264,6 +264,18 @@
     },
     hjDelete: (token, id) => rpc('ws_hj_delete', { p_token: token, p_id: String(id || '') }),
 
+    /* ── 계량기 검침 (supabase/29_meter.sql): 전기 사진·수도 서명만 버킷 dw_photo/ 에 올림. 수도 사진은 화면에만 있음 ── */
+    mtGet: (token, kind, ym) => rpc('ws_mt_get', { p_token: token, p_kind: kind, p_ym: ym }),
+    async mtSave(token, d) {
+      const one = async (p, ext) => p && p.data ? { file: await upload('dw_photo', dataUrlToBlob(p.data), ext) } : p && p.id ? { id: p.id } : null;
+      const stores = [];
+      for (const s of d.stores || []) {
+        const meters = []; for (const m of s.meters) meters.push({ k: m.k, t: m.t, prev: m.prev, v: m.v, photo: d.kind === 'elec' ? await one(m.photo, 'jpg') : null });
+        stores.push({ k: s.k, name: s.name, signer: s.signer, sign: await one(s.sign, 'png'), meters });
+      }
+      return rpc('ws_mt_save', { p_token: token, p_d: { kind: d.kind, ym: d.ym, removed: d.removed || [], stores } });
+    },
+
     /* ── 3-6 환경설정 (supabase/08_settings.sql, 소장만). 위험성 목록은 시트 대신 여기서 고침 ── */
     adminStaff: token => rpc('ws_admin_staff', { p_token: token }),
     adminSetToast: (token, sec) => rpc('ws_admin_set_toast', { p_token: token, p_sec: Number(sec) }),
