@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.87"></script>
+<script src="config.js?v=0.26.88"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -611,19 +611,15 @@ button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:n
 .lghead{display:flex;align-items:flex-start;gap:24px}
 .lghead h1{margin:0;font-size:30px;font-weight:700}
 .lghead .d{margin-top:6px;font-size:17px;color:#3F4855}
-.lgair{flex:1;min-width:0;display:flex;border:1px solid #CBD2DB;border-radius:8px;height:92px}
+.lgair{flex:1;min-width:0}
 .lgair[hidden]{display:none}
-.lgairl{padding:8px 12px;border-right:1px solid #CBD2DB;display:flex;flex-direction:column;justify-content:space-between}
-.lgairl b{font-size:15px;font-weight:700}
-.lgairl small{font-size:12px;color:#5B6472}
-.lgairt{display:flex;gap:4px}
-.lgairt button{border:0;background:none;padding:2px 6px;font:inherit;font-size:13px;color:#5B6472;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.lgairt button[aria-pressed="true"]{color:#18202B;font-weight:700;border-bottom-color:#18202B}
-.lgair table{flex:1;border-collapse:collapse;text-align:center;font-size:15px}
-.lgair th{font-size:13px;font-weight:500;color:#5B6472;border-bottom:1px solid #CBD2DB}
-.lgair td.g1{color:#1F5FA8}
-.lgair td.g2{color:#13803F}
-.lgair td.g3{color:#C2410C}
+.lgair .lgsec{height:28px;min-height:0}
+.lgair .lgsec small{white-space:nowrap;overflow:hidden;min-width:0}
+.lgairt{margin-left:auto;flex:none;min-height:0;height:26px}
+.lgairt button{font-size:13px;padding:0 10px;min-height:0;white-space:nowrap;flex:none}
+.lgair .lgt th{height:28px}
+.lgair .lgt td{height:36px}
+.lgair .lgt td.g1{color:#1F5FA8}
 .lgsign{margin-left:auto;border-collapse:collapse}
 .lgsign th,.lgsign td{border:1px solid #18202B;width:104px;text-align:center;font-size:13px}
 .lgsign th{height:28px;font-weight:500;background:#EDF0F3}
