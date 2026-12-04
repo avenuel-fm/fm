@@ -239,11 +239,18 @@ function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&'
 
 /* ── 시작 ── */
 if (!QR) showError('QR 주소가 올바르지 않습니다.');
-else API.init(QR).then(r => { if (!r.ok) showError(r.error); else { S.init = r; renderForm(); } })
+else API.init(QR).then(r => { if (r.expired) showExpired(r); else if (!r.ok) showError(r.error); else { S.init = r; renderForm(); } })
   .catch(e => showError('연결 오류: ' + (e.message || e) + '\n신호를 확인하고 다시 열어 주세요.'));
 
 function showError(msg) {
   $('page').innerHTML = '<div class="bar">잠실점 에비뉴엘 · 소화기 월 점검</div><div class="hd"><h1>열 수 없습니다</h1></div><div class="main"><div class="note" style="font-size:var(--size-m)">' + h(msg) + '</div></div>';
+}
+
+/* 배치기간 지난 POPUP 소화기 (결정 418) */
+function showExpired(r) {
+  const d = s => String(s || '').replace(/-/g, '.');
+  $('page').innerHTML = '<div class="bar">잠실점 에비뉴엘 · 소화기 월 점검</div><div class="hd"><h1>' + h(r.fe.name) + '</h1><span>' + h(r.fe.floor) + ' · 배치기간 ' + h(d(r.from)) + ' ~ ' + h(d(r.to)) + '</span></div>';
+  $('layer').innerHTML = '<div class="dialog-back" style="align-items:center;padding:var(--sp-4)"><div class="dialog" role="alertdialog" aria-modal="true" style="border-radius:var(--radius)"><h2 style="margin:0 0 var(--sp-2);font-size:var(--size-l);color:var(--red)">배치기간 만료</h2><p style="margin:0 0 var(--sp-3);font-size:var(--size-m);line-height:1.7"><b>에비뉴엘 배치기간이 지난 소화기</b>입니다.<br>시설팀에 알려 주세요.</p><button class="send" style="width:100%" onclick="this.closest(\'.dialog-back\').remove()">확인</button></div></div>';
 }
 
 /* ── 입력 화면 ── */

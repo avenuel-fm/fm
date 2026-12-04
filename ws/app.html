@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.93"></script>
-<script>window.WS_VERSION = '0.26.93';</script>
-<script src="offline.js?v=0.26.93"></script>
-<script src="ws-api.js?v=0.26.93"></script>
+<script src="config.js?v=0.26.94"></script>
+<script>window.WS_VERSION = '0.26.94';</script>
+<script src="offline.js?v=0.26.94"></script>
+<script src="ws-api.js?v=0.26.94"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -855,7 +855,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.93' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.94' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2951,16 +2951,20 @@ function renderQr() {
   if (r) {
     const q = S.q.trim().toLowerCase().replace(/\s+/g, '');
     const items = r.items.filter(i => !q || (i.store + i.name + i.floor).toLowerCase().replace(/\s+/g, '').indexOf(q) !== -1);
-    if (!items.length) body = '<div class="banner b-gray">' + (r.items.length ? '검색 결과가 없습니다.' : '등록된 ' + kn + '이(가) 없습니다. [엑셀 올리기]로 등록하세요.') + '</div>';
+    const groups = qrGroups(items);
+    if (kind === 'fe' && !q && !groups.some(g => g.fl === 'POPUP')) groups.push({ fl: 'POPUP', locs: [], items: [] });
+    if (!groups.length) body = '<div class="banner b-gray">' + (r.items.length ? '검색 결과가 없습니다.' : '등록된 ' + kn + '이(가) 없습니다. [엑셀 올리기]로 등록하세요.') + '</div>';
     else {
       expandBar = '<div style="display:flex;gap:var(--sp-2);justify-content:flex-end"><button class="btn sm" onclick="qrOpenAll(true)">모두 펼치기</button><button class="btn sm" onclick="qrOpenAll(false)">모두 접기</button></div>';
-      body = qrGroups(items).map(g => {
+      body = groups.map(g => {
         const fk = [kind, g.fl].join(KSEP), fo = qrIsOpen(fk);
         return '<div class="ac">' + head(fk, g.fl, '위치 ' + g.locs.length + '곳 · ' + kn + ' ' + g.items.length + unit, g.items, true) +
+          (fo && kind === 'fe' ? qrStoreBtns(g.fl) : '') +   // 매장추가·매장삭제 (결정 418)
           (fo ? '<div class="ac-b">' + g.locs.map(l => {
             const lk = [kind, g.fl, l.place].join(KSEP), lo = qrIsOpen(lk);
             return '<div class="ac">' + head(lk, l.place, kn + ' ' + l.items.length + unit, l.items, false) +
-              (lo ? '<div class="ac-b"><div class="ac-act"><button class="btn sm" data-k="' + h(lk) + '" onclick="qrMore(this.dataset.k)">+ 1' + unit + ' 추가</button><button class="btn sm" data-k="' + h(lk) + '" onclick="qrRenameDlg(this.dataset.k)">이름 고치기</button></div>' + l.items.map(row).join('') + '</div>' : '') + '</div>';
+              (kind === 'fe' && g.fl === 'POPUP' ? '<small style="display:block;padding:0 var(--sp-3) var(--sp-2) 44px;color:var(--blue);font-weight:600">' + h(periodText(l.items[0])) + '</small>' : '') +
+              (lo ? '<div class="ac-b"><div class="ac-act"><button class="btn sm" data-k="' + h(lk) + '" onclick="qrMore(this.dataset.k)">+ 1' + unit + ' 추가</button><button class="btn sm" data-k="' + h(lk) + '" onclick="qrRenameDlg(this.dataset.k)">이름 고치기</button>' + (kind === 'fe' && g.fl === 'POPUP' ? '<button class="btn sm" data-k="' + h(l.place) + '" onclick="periodDlg(this.dataset.k)">' + (l.items[0].to ? '기간 변경' : '기간 입력') + '</button>' : '') + '</div>' + l.items.map(row).join('') + '</div>' : '') + '</div>';
           }).join('') + '</div>' : '') + '</div>';
       }).join('');
     }
@@ -2973,6 +2977,76 @@ function renderQr() {
     (kind === 'fe' ? xlBtns('') : eqXlBtns(kind)) +   // 엑셀 올리기·내려받기 (결정 296, 전: ② 현황)
     (CAN_PRINT ? '' : '<div class="banner b-gray">QR 출력은 PC 화면에서 합니다. 휴대폰에서는 등록과 삭제만 됩니다.</div>') +
     expandBar + body + '</div>';
+}
+/* ── 매장추가·매장삭제 · POPUP 배치기간 (결정 418, 소화기 탭) ── */
+function qrStoreIds(fl) {   // 고른 소화기가 하나라도 있는 매장 → 그 매장 전체
+  const all = S.qr.items.filter(i => i.floor === fl), st = all.filter(i => S.sel[i.id]).map(i => i.store);
+  return { stores: st.filter((s, n) => st.indexOf(s) === n), items: all.filter(i => st.indexOf(i.store) !== -1) };
+}
+function qrStoreBtns(fl) {
+  const n = qrStoreIds(fl).stores.length;
+  return '<div style="display:flex;gap:var(--sp-2);padding:0 var(--sp-3) var(--sp-3)"><button class="btn sm pri" style="flex:1" data-f="' + h(fl) + '" onclick="storeAddDlg(this.dataset.f)">+ 매장추가</button>' +
+    '<button class="btn sm warn" style="flex:1" data-f="' + h(fl) + '" onclick="storeDelDlg(this.dataset.f)" ' + (n ? '' : 'disabled') + '>- 매장삭제' + (n ? ' (' + n + ')' : '') + '</button></div>';
+}
+function periodText(i) {
+  if (!i.to) return '배치기간 없음';
+  const d = Math.round((Date.parse(i.to) - Date.parse(new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10))) / 86400000);
+  return '배치기간 ' + i.from.replace(/-/g, '.') + ' ~ ' + i.to.replace(/-/g, '.') + (d >= 0 ? ' (D-' + (d || 'DAY') + ')' : ' (지남)');
+}
+const QR_LAB = 'display:flex;flex-direction:column;gap:var(--sp-1);font-size:var(--size-s);color:var(--sub);margin-bottom:var(--sp-3);flex:1;min-width:0';
+function periodInputs(from, to) {
+  return '<div style="font-size:var(--size-s);color:var(--sub);margin-bottom:var(--sp-1)">배치기간 (꼭 입력)</div><div style="display:flex;gap:var(--sp-2)">' +
+    '<label style="' + QR_LAB + '">시작일<input id="sFrom" class="inp" type="date" value="' + h(from) + '"></label><label style="' + QR_LAB + '">종료일<input id="sTo" class="inp" type="date" value="' + h(to) + '"></label></div>' +
+    '<small style="display:block;margin-bottom:var(--sp-2);color:var(--muted)">종료일 다음 날부터 매장과 소화기가 목록에서 자동 삭제됩니다.</small>';
+}
+function qrFormFoot(label, fn) {
+  return '<div id="sMsg" role="alert" style="color:var(--red);font-size:var(--size-s);min-height:18px"></div>' +
+    '<div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-2)"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="sBtn" class="btn big pri" style="flex:2" onclick="' + fn + '">' + label + '</button></div>';
+}
+function storeAddDlg(fl) {
+  S.sf = fl;
+  dialog('<h2 style="margin:0 0 var(--sp-3);font-size:var(--size-l)">' + h(fl) + ' 매장추가</h2>' +
+    '<label style="' + QR_LAB + '">매장 이름<input id="sName" class="inp" maxlength="30"></label>' +
+    '<label style="' + QR_LAB + '">소화기 대수<input id="sCount" class="inp" type="number" min="1" max="20" value="1" inputmode="numeric"></label>' +
+    (fl === 'POPUP' ? periodInputs('', '') : '') + qrFormFoot('추가', 'doStoreAdd()'));
+}
+async function doStoreAdd() {
+  const fl = S.sf, store = $('sName').value.trim().replace(/\s+/g, ' '), count = $('sCount').value, msg = $('sMsg');
+  if (!store) { msg.textContent = '매장 이름을 적어 주세요.'; return; }
+  if (S.qr.items.some(i => i.floor === fl && i.store === store)) { msg.textContent = '이 층에 같은 이름의 매장이 있습니다. 매장을 펼쳐 [+ 1대 추가]를 쓰세요.'; return; }
+  const d = { floor: fl, store, count };
+  if (fl === 'POPUP') { d.from = $('sFrom').value; d.to = $('sTo').value; if (!d.from || !d.to) { msg.textContent = '배치기간(시작일·종료일)을 넣어 주세요.'; return; } }
+  $('sBtn').disabled = true;
+  try {
+    const r = await call(fl === 'POPUP' ? 'fePopupAdd' : 'feAdd', d);
+    if (!r.ok) { msg.textContent = r.error; $('sBtn').disabled = false; return; }
+    closeDialog(); toast(r.added.join(', ') + ' 등록'); S.qrNew = r.added; loadQr();
+  } catch (e) { $('sBtn').disabled = false; }
+}
+function storeDelDlg(fl) {
+  const x = qrStoreIds(fl);
+  S.sdel = x.items.map(i => i.id);
+  dialog('<h2 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">매장삭제</h2>' +
+    x.stores.map(s => { const l = x.items.filter(i => i.store === s); return '<p style="margin:0 0 var(--sp-2);font-size:var(--size-m);line-height:1.6"><b>' + h(fl) + ' · ' + h(s) + '</b><br>소화기 ' + l.length + '대 (' + l.map(i => h(i.name)).join(', ') + ')</p>'; }).join('') +
+    '<p style="margin:0 0 var(--sp-3);font-size:var(--size-s);color:var(--muted)">삭제하면 붙여 둔 QR은 쓸 수 없습니다. 지난달까지의 점검 기록은 남습니다.</p>' +
+    '<div style="display:flex;gap:var(--sp-2)"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="dBtn" class="btn big warn" style="flex:2" onclick="doStoreDel()">삭제</button></div>');
+}
+async function doStoreDel() {
+  $('dBtn').disabled = true;
+  try { const r = await call('feDelete', S.sdel); closeDialog(); toast(r.count + '대 삭제'); S.qr = r; S.sel = {}; render(); } catch (e) { $('dBtn').disabled = false; }
+}
+function periodDlg(store) {
+  S.pd = store;
+  const i = S.qr.items.find(x => x.floor === 'POPUP' && x.store === store);
+  dialog('<h2 style="margin:0 0 var(--sp-3);font-size:var(--size-l)">' + h(store) + ' 배치기간</h2>' + periodInputs(i.from, i.to) + qrFormFoot('저장', 'doPeriod()'));
+}
+async function doPeriod() {
+  $('sBtn').disabled = true;
+  try {
+    const r = await call('fePeriod', S.pd, $('sFrom').value, $('sTo').value);
+    if (!r.ok) { $('sMsg').textContent = r.error; $('sBtn').disabled = false; return; }
+    closeDialog(); toast('배치기간을 저장했습니다'); S.qr = r; S.sel = {}; render();
+  } catch (e) { $('sBtn').disabled = false; }
 }
 function renderKeepFocus(el) { const pos = el.selectionStart; render(); const n = document.querySelector('.tools .inp'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
 /* ── 공기호흡기 장비 정보 (결정 392): 구입일자 · 제조번호 · 충전기한 — QR을 로그인 없이 찍은 사람에게 보이는 값 ── */

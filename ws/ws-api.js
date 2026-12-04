@@ -177,6 +177,8 @@
     feList: async token => fePage(await rpc('ws_fe_list', { p_token: token })),
     feAdd: async (token, d) => fePage(await rpc('ws_fe_add', { p_token: token, p_d: d || {} })),
     feDelete: async (token, ids) => fePage(await rpc('ws_fe_delete', { p_token: token, p_ids: ids || [] })),
+    fePopupAdd: async (token, d) => fePage(await rpc('ws_fe_popup_add', { p_token: token, p_d: d || {} })),
+    fePeriod: async (token, store, from, to) => fePage(await rpc('ws_fe_period', { p_token: token, p_store: store, p_from: from, p_to: to })),
     labelSave: (token, w, h) => rpc('ws_label_save', { p_token: token, p_w: Number(w), p_h: Number(h) }),
     feStatus: (token, ym) => rpc('ws_fe_status', { p_token: token, p_ym: ym || '' }),
     feDetail: (token, id) => rpc('ws_fe_detail', { p_token: token, p_check_id: String(id || '') }),
