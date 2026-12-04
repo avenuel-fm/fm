@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.94"></script>
-<script>window.WS_VERSION = '0.26.94';</script>
-<script src="offline.js?v=0.26.94"></script>
-<script src="ws-api.js?v=0.26.94"></script>
+<script src="config.js?v=0.26.96"></script>
+<script>window.WS_VERSION = '0.26.96';</script>
+<script src="offline.js?v=0.26.96"></script>
+<script src="ws-api.js?v=0.26.96"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -842,7 +842,7 @@ select.lgin{text-align:center;padding:0}
 .mth{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-1);margin-bottom:var(--sp-1)}.mth select{min-width:0;flex:1}
 .mtc .mtv{width:100%;min-width:0;text-align:right;margin-top:var(--sp-1)}.mtadd{width:100%;margin-top:var(--sp-2)}
 .mtf{display:flex;justify-content:space-between;align-items:center;margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--line)}
-.whim.mtbig{aspect-ratio:auto;height:34vh;cursor:default}.mtbig img{width:100%;height:100%;object-fit:contain}.mtt{width:100%;text-align:right;margin-bottom:var(--sp-2)}.mtdel{display:block;margin:var(--sp-3) 0 0 auto}
+.whim.mtbig{aspect-ratio:auto;height:34vh;cursor:default}.mtbig img{width:100%;height:100%;object-fit:contain}.mtt{width:100%;text-align:right;margin-bottom:var(--sp-2)}.mtn>b{align-self:center;min-width:2.5em}.mtz{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}.mtz .btn{flex:1;min-width:0;padding:0 var(--sp-1)}.mtdel{display:block;margin:var(--sp-3) 0 0 auto}
 </style>
 <!-- QR 도구는 QR 화면에서만 씀 → 첫 화면을 막지 않게 따로 받음 (결정 76) -->
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="if (typeof S !== 'undefined' && S.view === 'qr') drawQrs()"></script>
@@ -855,7 +855,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.94' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.96' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -3206,13 +3206,14 @@ function qrImage(token, maxMm, text, level) {
 function labelHtml(i, L) {
   // 위: 소화기 이름 한 줄(작은 글자) / 아래: QR — 50×50 정사각형 라벨 기준
   const pad = 1.5, gap = 0.8, textMm = 2.8;
-  const maxMm = Math.max(10, Math.min(L.w - pad * 2, L.h - pad * 2 - gap - textMm));
+  // POPUP 소화기는 QR 아래에 배치기간 한 줄 (결정 420). 해가 같으면 종료일의 연도는 생략
+  const period = i.to ? '배치기간 ' + i.from.replace(/-/g, '.') + ' ~ ' + (i.from.slice(0, 4) === i.to.slice(0, 4) ? i.to.slice(5) : i.to).replace(/-/g, '.') : '';
+  const maxMm = Math.max(10, Math.min(L.w - pad * 2, L.h - pad * 2 - gap - textMm - (period ? gap + textMm : 0)));
   const q = qrImage(i.token, maxMm);
   const name = i.label || (i.store + ' 소화기' + i.no);   // 소화전·공기호흡기는 「3F 동측 계단 앞 소화전」 통째로
   // 글자 수에 맞춰 크기 자동 (최대 7pt, 최소 4.5pt) — 1pt ≈ 0.353mm, 한글 1자 ≈ 1em
-  const units = Array.from(name).reduce((n, c) => n + (/[\x00-\x7F]/.test(c) ? 0.55 : 1), 0);
-  const pt = Math.max(4.5, Math.min(7, (L.w - pad * 2) / Math.max(units, 1) / 0.353));
-  return '<div class="label" style="width:' + L.w + 'mm;height:' + L.h + 'mm"><b style="font-size:' + pt.toFixed(1) + 'pt">' + h(name) + '</b><img src="' + q.src + '" style="width:' + q.mm + 'mm;height:' + q.mm + 'mm" alt=""></div>';
+  const ptOf = s => Math.max(4.5, Math.min(7, (L.w - pad * 2) / Math.max(Array.from(s).reduce((n, c) => n + (/[\x00-\x7F]/.test(c) ? 0.55 : 1), 0), 1) / 0.353)).toFixed(1);
+  return '<div class="label" style="width:' + L.w + 'mm;height:' + L.h + 'mm"><b style="font-size:' + ptOf(name) + 'pt">' + h(name) + '</b><img src="' + q.src + '" style="width:' + q.mm + 'mm;height:' + q.mm + 'mm" alt="">' + (period ? '<b style="font-size:' + ptOf(period) + 'pt">' + period + '</b>' : '') + '</div>';
 }
 // 출력 → 먼저 미리보기 (크기 바꾸기) → 인쇄
 function printLabels() {
@@ -5596,6 +5597,13 @@ async function dfPdf(dl) {   // dl = 「PDF 내려받기」: PC·휴대폰에 �
 /* ── 점검 › 계량기 검침 (WS_계량기검침, 결정 414): 월말 검침. 전기 = 사진(저장) + 검침값 → 엑셀(매장명·검침값). 수도 = 냉수·온수·환수 전월·금월 + 매장 직원 서명 → PDF. 수도 사진은 보고 적는 용도라 보내지 않음 ── */
 const MT_KIND = { elec: '전기계량기 수검침', water: '수도계량기 수검침' };
 const MT_TYPES = ['냉수', '온수', '환수'];
+// 수도 매장 32곳(29_meter.sql ws_mt_preset_)의 층: 매장 번호 w01~w32 순서
+const MT_FLOOR = 'B3F B1F B1F 1F 1F 1F 1F 1F 1F 1F 1F 1F 1F 1F 2F 2F 2F 2F 3F 4F 4F 6F 6F 6F 6F 6F 6F 6F 6F 6F 6F 6F'.split(' ');
+const MT_ZONE = ['1구역 (B3F~2F)', '2구역 (3F~6F)'];
+function mtNo(s) { const m = /^w(\d\d)$/.exec(s.k); return m ? Number(m[1]) : 0; }
+function mtFloor(s) { return MT_FLOOR[mtNo(s) - 1] || ''; }
+function mtZone(s) { const n = mtNo(s); return n && n <= 18 ? 0 : 1; }   // 직접 추가한 매장은 2구역 끝
+function mtTab(z) { S.mt.zone = z; render(); window.scrollTo(0, 0); }
 const MT_NUM = /^(\d{1,9}(\.\d{1,3})?)?$/;
 function mtKey() { return Math.random().toString(36).slice(2, 10); }
 function mtMeter(t) { return { k: mtKey(), t: t || '', prev: '', v: '', photo: null }; }
@@ -5609,11 +5617,11 @@ function renderMeter() {
   return topbar('점검 ›', '계량기 검침') + '<div class="wrap list">' + R('elec', MT_KIND.elec, '사진 · 검침값 · 엑셀 받기') + R('water', MT_KIND.water, '냉수·온수·환수 · 매장 서명 · PDF') + '</div>';
 }
 async function openMt(kind) {
-  mtClear(); S.mt = { kind, ym: rwToday().slice(0, 7), stores: null, ph: {} }; go('mt'); await mtLoad(S.mt.ym);
+  mtClear(); S.mt = { kind, ym: rwToday().slice(0, 7), stores: null, ph: {}, zone: 0 }; go('mt'); await mtLoad(S.mt.ym);
 }
 function mtClear() { if (S.mt && S.mt.ph) { Object.values(S.mt.ph).forEach(u => URL.revokeObjectURL(u)); S.mt.ph = {}; } }
 function mtSet(r) {
-  const g = S.mt; g.stores = r.stores.length ? r.stores : [mtStore(g.kind)]; g.saved = r.saved; g.ch = {}; g.dirty = false; g.pdfUrl = null;
+  const g = S.mt; g.stores = r.stores.length ? r.stores : [mtStore(g.kind)]; if (!r.stores.length) g.zone = 1; g.saved = r.saved; g.ch = {}; g.dirty = false; g.pdfUrl = null;
 }
 async function mtLoad(ym) {
   const g = S.mt; let r; try { r = await call('mtGet', g.kind, ym); } catch (e) { return; }
@@ -5639,7 +5647,7 @@ function mtUnsign(i) {
 }
 function mtName(i, el) { S.mt.stores[i].name = el.value; mtTouch(i); }
 function mtIn(i, j, f, el) { S.mt.stores[i].meters[j][f] = el.value.trim(); mtUnsign(i); mtTouch(i); }
-function mtAddStore() { const g = S.mt; if (g.stores.length >= 200) return toast('매장은 200곳까지 넣을 수 있습니다'); g.stores.push(mtStore(g.kind)); render(); }
+function mtAddStore() { const g = S.mt; if (g.stores.length >= 200) return toast('매장은 200곳까지 넣을 수 있습니다'); g.stores.push(mtStore(g.kind)); g.zone = 1; render(); }
 async function mtRmStore(i) {
   const g = S.mt, s = g.stores[i]; if (g.busy || !confirm((s.name || '이 매장') + '을(를) 이 달 검침에서 삭제할까요?\n바로 삭제되며 되돌릴 수 없습니다.')) return;
   g.busy = true; render();
@@ -5647,7 +5655,7 @@ async function mtRmStore(i) {
   g.busy = false;
   if (!r.ok) { render(); return toast(r.error || '삭제하지 못했습니다'); }
   g.stores.splice(g.stores.indexOf(s), 1); delete g.ch[s.k]; g.saved = true; g.dirty = Object.keys(g.ch).length > 0; g.pdfUrl = null;
-  if (!g.stores.length) g.stores.push(mtStore(g.kind));
+  if (!g.stores.length) { g.stores.push(mtStore(g.kind)); g.zone = 1; }
   render(); toast('삭제했습니다');
 }
 function mtAddMeter(i) { const L = S.mt.stores[i].meters; if (L.length >= 10) return toast('계량기는 매장마다 10개까지 넣을 수 있습니다'); L.push(mtMeter(S.mt.kind === 'water' ? MT_TYPES[0] : '')); mtUnsign(i); mtTouch(i); render(); }
@@ -5702,7 +5710,7 @@ function mtCell(s, i, m, j) {
 }
 function mtCard(s, i) {
   const w = S.mt.kind === 'water';
-  return '<div class="card mts"><div class="mtn"><input class="inp" maxlength="40" placeholder="매장명 입력" aria-label="매장명 ' + (i + 1) + '" value="' + h(s.name) + '" oninput="mtName(' + i + ',this)"></div>' +
+  return '<div class="card mts"><div class="mtn">' + (mtFloor(s) ? '<b>' + mtFloor(s) + '</b>' : '') + '<input class="inp" maxlength="40" placeholder="매장명 입력" aria-label="매장명 ' + (i + 1) + '" value="' + h(s.name) + '" oninput="mtName(' + i + ',this)"></div>' +
     '<div class="mtg' + (w ? ' w' : '') + '">' + s.meters.map((m, j) => mtCell(s, i, m, j)).join('') + '</div><button class="btn mtadd" onclick="mtAddMeter(' + i + ')">+ 계량기 추가</button>' +
     (w ? '<div class="mtf" id="mtf-' + s.k + '">' + mtFoot(s, i) + '</div>' : '') +
     '<button class="btn sm mtdel" onclick="mtRmStore(' + i + ')"' + (S.mt.busy ? ' disabled' : '') + '>매장 삭제</button></div>';
@@ -5713,7 +5721,8 @@ function renderMt() {
   if (!g.stores) return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + nav + '<div class="banner b-gray">불러오는 중…</div></div>';
   const bar = '<div class="nwbar"><span id="mtState">' + mtState() + '</span><button class="btn" onclick="' + (w ? 'mtPdf()' : 'mtExcel()') + '"' + (g.busy ? ' disabled' : '') + '>' + (w ? (g.pdfUrl ? 'PDF 보기' : 'PDF 저장') : '엑셀 받기') + '</button>' +
     '<button class="btn pri" onclick="mtSave()"' + (g.busy ? ' disabled' : '') + '>' + (g.busy ? '<span class="spin"></span>' : '저장') + '</button></div>';
-  return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + nav + g.stores.map(mtCard).join('') + '<button class="btn mtadd" onclick="mtAddStore()">+ 매장 추가</button>' + bar + '</div>';
+  const tabs = w ? '<div class="mtz">' + MT_ZONE.map((n, z) => { const L = g.stores.filter(s => mtZone(s) === z); return '<button class="btn' + (g.zone === z ? ' pri' : '') + '" aria-pressed="' + (g.zone === z) + '" onclick="mtTab(' + z + ')">' + n + ' ' + L.filter(s => s.meters.every(m => m.v !== '')).length + '/' + L.length + '</button>'; }).join('') + '</div>' : '';
+  return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + nav + tabs + g.stores.map((s, i) => !w || mtZone(s) === g.zone ? mtCard(s, i) : '').join('') + '<button class="btn mtadd" onclick="mtAddStore()">+ 매장 추가</button>' + bar + '</div>';
 }
 async function mtSave(quiet) {
   const g = S.mt; if (g.busy) return false;
@@ -5741,15 +5750,29 @@ async function mtExcel() {
   const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['매장명', '검침값']].concat(rows)); ws['!cols'] = [{ wch: 24 }, { wch: 14 }];
   XLSX.utils.book_append_sheet(wb, ws, g.ym); XLSX.writeFile(wb, '전기검침_' + g.ym + '.xlsx');
 }
-const MT_CSS = '.whp td,.whp th{text-align:center;vertical-align:middle;height:30px}.whp .mtsg{max-width:150px;max-height:48px}';
-// A4 한 쪽에 계량기 24줄까지, 매장은 쪽 사이에서 나누지 않음
+const MT_CSS = '.mtp{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#000;background:#fff}.mtp *{box-sizing:border-box}' +
+  '.mtp .pg{width:1123px;height:793px;padding:36px 40px;overflow:hidden;background:#fff;page-break-after:always;break-after:page}.mtp .pg:last-child{page-break-after:auto;break-after:auto}' +
+  '.mtp h1{margin:0;text-align:center;font-size:22px}.mtp .sub{display:flex;justify-content:space-between;font-size:12px;margin:6px 0}.mtp h3{margin:4px 0 6px;font-size:14px}' +
+  '.mtp table{width:100%;border-collapse:collapse;table-layout:fixed}.mtp td,.mtp th{border:1px solid #000;height:29px;padding:0 6px;font-size:13px;text-align:center;vertical-align:middle;overflow:hidden}.mtp th{background:#eee}' +
+  '.mtp td.l{text-align:left}.mtp td.r{text-align:right}.mtp td.b{font-weight:700}.mtp img{display:block;margin:0 auto;max-width:110px;max-height:25px}';
+function mtFmt(v) { return v === '' ? '' : h(Number(String(v).replace(/,/g, '')).toLocaleString('ko-KR', { maximumFractionDigits: 3 })); }
+// A4 가로: 구역마다 따로 시작, 한 쪽 20줄. 같은 종류 계량기가 더 있으면 그 매장만 줄이 늘어남
 function mtPages() {
-  const g = S.mt, [y, m] = g.ym.split('-'), pages = [[]]; let n = 0;
-  g.stores.filter(s => s.name.trim()).forEach(s => { const c = Math.max(2, s.meters.length); if (n + c > 24 && n) { pages.push([]); n = 0; } pages[pages.length - 1].push(s); n += c; });
-  return pages.map((L, k) => '<div class="pg"><h1>수도계량기 검침표</h1><div class="sub">에비뉴엘 잠실점 시설팀 · 검침월 ' + y + '년 ' + Number(m) + '월 · 확인자 ' + h((S.user && S.user.name) || '') + (pages.length > 1 ? ' · ' + (k + 1) + '/' + pages.length + '쪽' : '') + '</div>' +
-    '<table><tr><th style="width:200px">매장명</th><th style="width:70px">구분</th><th>전월 검침값</th><th>금월 검침값</th><th style="width:180px">매장 확인(서명)</th></tr>' +
-    L.map(s => s.meters.map((x, j) => { const span = v => j ? '' : '<td rowspan="' + s.meters.length + '">' + v + '</td>'; return '<tr>' + span(h(s.name)) + '<td>' + h(x.t) + '</td><td>' + h(x.prev) + '</td><td>' + h(x.v) + '</td>' + span(s.sign ? '<img class="mtsg" src="' + h(s.sign.src) + '" alt="">' : '') + '</tr>'; }).join('')).join('') +
-    '</table>' + whFt('수도계량기 검침표') + '</div>').join('');
+  const g = S.mt, [y, m] = g.ym.split('-'), pages = [];
+  MT_ZONE.forEach((zn, z) => {
+    let n = 20;
+    g.stores.filter(s => s.name.trim() && mtZone(s) === z).forEach(s => {
+      const by = MT_TYPES.map(t => s.meters.filter(x => x.t === t)), c = Math.max(1, ...by.map(a => a.length));
+      if (n + c > 20) { pages.push({ zn, rows: [] }); n = 0; }
+      n += c;
+      for (let j = 0; j < c; j++) {
+        const span = (v, cls) => j ? '' : '<td rowspan="' + c + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td>';
+        pages[pages.length - 1].rows.push('<tr>' + span(mtFloor(s)) + span(h(s.name), 'l') + by.map(a => '<td class="r">' + (a[j] ? mtFmt(a[j].prev) : '') + '</td><td class="r b">' + (a[j] ? mtFmt(a[j].v) : '') + '</td>').join('') + span(s.sign ? '<img src="' + h(s.sign.src) + '" alt="">' : '') + '</tr>');
+      }
+    });
+  });
+  return pages.map((p, k) => '<div class="pg"><h1>수도계량기 검침표</h1><div class="sub"><span>에비뉴엘 잠실점 시설팀 · ' + y + '년 ' + Number(m) + '월</span><span>확인자 ' + h((S.user && S.user.name) || '') + ' · ' + (k + 1) + '/' + pages.length + '쪽</span></div><h3>백 검침 ' + p.zn.replace('~', ' ~ ') + '</h3>' +
+    '<table><tr><th style="width:52px">층</th><th style="width:230px">매장명</th><th>전냉</th><th>금냉</th><th>전온</th><th>금온</th><th>전환</th><th>금환</th><th style="width:130px">매장 서명</th></tr>' + p.rows.join('') + '</table></div>').join('');
 }
 async function mtPdf() {
   const g = S.mt; if (g.busy) return;
@@ -5759,14 +5782,14 @@ async function mtPdf() {
   if (!g.stores.some(s => s.name.trim())) return toast('매장과 검침값을 먼저 넣어 주세요');
   g.busy = true; render();
   const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;z-index:-1';
-  wrap.innerHTML = '<style>' + WH_CSS + MT_CSS + '</style><div class="whp" style="width:794px">' + mtPages() + '</div>'; document.body.appendChild(wrap);
+  wrap.innerHTML = '<style>' + MT_CSS + '</style><div class="mtp" style="width:1123px">' + mtPages() + '</div>'; document.body.appendChild(wrap);
   try {
-    await loadH2p(); await whFit(wrap);
+    await loadH2p(); await Promise.all(Array.from(wrap.querySelectorAll('img'), im => im.decode().catch(() => {})));
     const keepY = window.scrollY; window.scrollTo(0, 0);
     let blob; try {
       blob = await html2pdf().set({ margin: 0, filename: g.ym + '_수도검침.pdf', image: { type: 'jpeg', quality: 0.9 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 794 },
-        jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }, pagebreak: { mode: ['css'] } }).from(wrap.querySelector('.whp')).outputPdf('blob');
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 1123 },
+        jsPDF: { unit: 'px', format: [1123, 794], orientation: 'landscape', hotfixes: ['px_scaling'] }, pagebreak: { mode: ['css'] } }).from(wrap.querySelector('.mtp')).outputPdf('blob');
     } finally { window.scrollTo(0, keepY); }
     g.pdfUrl = URL.createObjectURL(blob); g.busy = false; render(); show();
   } catch (e) { g.busy = false; render(); toast('PDF를 만들지 못했습니다: ' + (e && e.message ? e.message : e)); }
