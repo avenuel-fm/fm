@@ -230,8 +230,9 @@ function bringZoneLayersToFront() {
             const btnFinish = document.querySelector('.btn-guide-finish');
             if (btnFinish) {
                 const minPts = currentZoneGeometry === 'polygon' ? 3 : 2;
-                btnFinish.disabled = drawingZonePoints.length < minPts;
-                btnFinish.style.opacity = drawingZonePoints.length < minPts ? '0.6' : '1';
+                const off = drawingZonePoints.length < minPts && !hvacEditId && !activeEditingWallZone;   // 수정 중에는 「완료」로 끝냄 (결정 436)
+                btnFinish.disabled = off;
+                btnFinish.style.opacity = off ? '0.6' : '1';
             }
         }
 
@@ -622,6 +623,7 @@ function bringZoneLayersToFront() {
         function deselectWallZone() {
             if (!activeEditingWallZone) return;
             activeEditingWallZone = null;
+            updateZoneGuideUI();
             cleanupWallVertexHandles();
             if (typeof hideWallSegSel === 'function') hideWallSegSel();
             const svgEl = mapContainer ? mapContainer.querySelector('svg') : document.querySelector('#map-container svg');
@@ -645,6 +647,7 @@ function bringZoneLayersToFront() {
             }
 
             activeEditingWallZone = zone;
+            updateZoneGuideUI();
             activeSelectedZone = zone;
 
             // 외벽 카테고리로 활성화
@@ -801,6 +804,7 @@ function bringZoneLayersToFront() {
 
         function finishDrawingZone() {
             if (hvacEditId) return hvacEditStop();
+            if (activeEditingWallZone && !drawingZonePoints.length) return handleZoneCancelOrEsc();   // 외벽 수정 끝
             if (typeof fclActive === 'function' && fclActive()) { finishCenterlineFloor(); return; }   // 복도 중심선 → 띠 만들고 합치기 (결정 260)
             const minPts = currentZoneGeometry === 'polygon' ? 3 : 2;
             if (drawingZonePoints.length < minPts) {

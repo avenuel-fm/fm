@@ -144,11 +144,13 @@ var hvacEditId = null;
 function hvacEditStart(id) {
     hvacEditId = id;
     hvacHandles();
+    updateZoneGuideUI();
     showToast('점을 끌어 고치고, 선을 끌면 점이 생깁니다. 두 번 누르면 점 삭제 · ESC: 끝', 3000);
 }
 function hvacEditStop() {
     hvacEditId = null;
     mapContainer.querySelector('#hvac-edit-handles')?.remove();
+    updateZoneGuideUI();
 }
 function hvacHandles() {
     const svgEl = mapContainer.querySelector('svg');
