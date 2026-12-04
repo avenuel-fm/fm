@@ -495,7 +495,7 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                 const customItem = {
                     id: cs.id,
                     name: cs.name,
-                    type: spec.type || cs.type || 'store',
+                    type: cs.kind === '후방복도' ? 'store' : spec.type || cs.type || 'store',   // 예전 저장본의 후방복도(기능실)도 매장으로 (결정 426)
                     fillColor: spec.fillColor || cs.fillColor || '#e6f0fc',
                     fields: spec.fields || cs.fields || [],
                     x: cs.x,
@@ -839,6 +839,7 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                 if (!it) return;
                 s.bookId = id;
                 s.name = it.name;
+                if (isCorridorEl(s.polygonElement) && it.type !== 'store') { it.type = 'store'; if (write) saveStoreBook(floor.code, r.book); }
                 s.type = it.type || s.type;
                 s.details = it.details || {};
                 s.fields = StoreBook.fields(items, it);
@@ -890,7 +891,8 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
         // 매장/기능실 목록 렌더링
         function renderStoreList(list = currentStores) {
             // 층별 매장 갯수 및 기능실 갯수 ('영업창고'는 기능실 갯수 카운트에서 제외)
-            const storeOnlyCount = currentStores.filter(s => s.type !== 'utility').length;
+            list = list.filter(s => !isCorridorEl(s.polygonElement));   // 후방복도는 매장 목록·수에서 뺌 (결정 426)
+            const storeOnlyCount = currentStores.filter(s => s.type !== 'utility' && !isCorridorEl(s.polygonElement)).length;
             const utilOnlyCount = currentStores.filter(s => s.type === 'utility' && s.name !== '영업창고').length;
 
             const panelTitle = document.getElementById('store-panel-title');

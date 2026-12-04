@@ -7,7 +7,7 @@
         <!-- 모듈형 스타일시트 -->
     <link rel="stylesheet" href="css/common.css?v=0.26.72">
     <link rel="stylesheet" href="css/layout.css?v=0.26.77">
-    <link rel="stylesheet" href="css/modals.css?v=0.26.72">
+    <link rel="stylesheet" href="css/modals.css?v=0.26.98">
     <link rel="stylesheet" href="css/cad-tools.css?v=0.26.72">
 </head>
 <body>
@@ -74,6 +74,11 @@
                         <input type="checkbox" id="chk-zone-filter-floor" onchange="onZoneCheckboxChange('floor', this.checked)"><input type="checkbox" class="chk-lock" data-lock="floor" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('floor', this.checked)">
                         <span class="symbol-badge-dot" style="background:#ffffff; color:#000000; border:1.5px dashed #000000;"></span>
                         <span>바닥 (검은 점선)</span>
+                    </label>
+                    <label class="symbol-filter-item">
+                        <input type="checkbox" id="chk-zone-filter-hvac" onchange="onZoneCheckboxChange('hvac', this.checked)"><input type="checkbox" class="chk-lock" data-lock="hvac" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('hvac', this.checked)">
+                        <span class="symbol-badge-dot" style="background:#1F8AA5;"></span>
+                        <span>공조존</span>
                     </label>
                     <div style="font-size:12px; font-weight:700; color:var(--text-main); margin:6px 0 4px; border-top:1px solid var(--border-light); padding-top:6px;">도면 보조 레이어</div>
                     <label class="symbol-filter-item" title="구역 추가/편집에서 「외벽」으로 그린 선. 숨겨도 경계 역할은 그대로">
@@ -267,6 +272,7 @@
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-smoke" onclick="setZoneCategory('smoke')">제연구획</button>
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-wall" onclick="setZoneCategory('wall')">외벽</button>
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-floor" onclick="setZoneCategory('floor')" title="매장·기능실 아래에 깔리는 흰색 바닥 면 (면만)">바닥</button>
+                        <button type="button" class="zone-toggle-btn" id="btn-zone-cat-hvac" onclick="setZoneCategory('hvac')" title="공조기가 담당하는 면. 외벽에만 붙음">공조존</button>
                     </div>
                     <!-- 형태 구분: 선 / 면 -->
                     <div class="zone-toggle-group">
@@ -295,7 +301,7 @@
                         <span><strong>심벌 배치:</strong></span>
                     </div>
                     <div class="symbol-type-chips">
-                        <button type="button" class="symbol-type-chip active" data-type="clean_extinguisher" onclick="setSymbolType('clean_extinguisher')">
+                        <button type="button" class="symbol-type-chip" data-type="clean_extinguisher" onclick="setSymbolType('clean_extinguisher')">
                             <span class="symbol-badge-dot" style="background:#475569;"><svg viewBox="-13 -13 26 26" width="12" height="12" aria-hidden="true"><rect x="-3.6" y="-4" width="7.2" height="11" rx="2" fill="#fff"/><rect x="-1.5" y="-7" width="3" height="3.4" fill="#fff"/></svg></span>
                             <span>청정소화기</span>
                         </button>
@@ -312,7 +318,7 @@
                             <span>공기호흡기</span>
                         </button>
                     </div>
-                    <span style="font-size:12px; color:#cbd5e1; margin-left:4px;">(도면 클릭: 배치 — 소화기는 위치 적기, 소화전·공기호흡기는 이름 자동 · 기존 심벌 클릭: 고치기·삭제 · 완료: ESC)</span>
+                    <span style="font-size:12px; color:#cbd5e1; margin-left:4px;">(종류를 고르고 도면 클릭: 배치 · 기존 심벌 클릭: 선택(Del 삭제), 한 번 더: 고치기 · 완료: ESC)</span>
                 </div>
                 <button class="btn-guide-close" onclick="exitSymbolEditMode()">배치 완료</button>
             </div>
@@ -563,8 +569,9 @@
                 <!-- 명칭 입력 -->
                 <div class="form-group">
                     <label for="edit-name" id="edit-name-label">매장명</label>
-                    <input type="text" id="edit-name" placeholder="매장명을 입력하세요">
+                    <input type="text" id="edit-name" placeholder="매장명을 입력하세요" oninput="hvacFormSync()">
                     <p class="store-form-note" id="store-name-note" hidden>이름을 바꾸거나 지워도 고유번호와 상세내역은 이 도형에 그대로 남습니다.</p>
+                    <label class="util-radio-chip" id="corridor-check-group" style="display:none; margin-top:8px;"><input type="checkbox" id="edit-corridor" onchange="onCorridorToggle(this.checked)"><span>후방복도</span></label>
                     <!-- 기능실 선택 시 표시되는 주요 기능실 간편 선택 라디오 그룹 -->
                     <div id="utility-type-radio-group" style="display:none; margin-top:8px;">
                         <div style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:6px;">주요 기능실 선택:</div>
@@ -575,9 +582,14 @@
                             <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="PS" onchange="onSelectUtilityRadio(this.value)"><span>PS</span></label>
                             <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="PD" onchange="onSelectUtilityRadio(this.value)"><span>PD</span></label>
                             <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="영업창고" onchange="onSelectUtilityRadio(this.value)"><span>영업창고</span></label>
-                            <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="후방복도" onchange="onSelectUtilityRadio(this.value)"><span>후방복도</span></label>
                         </div>
                     </div>
+                </div>
+
+                <div class="form-group" id="hvac-ahu-group" hidden>
+                    <label for="hvac-ahu-no">공조기 번호 (여러 대 입력)</label>
+                    <div class="hvac-row" id="hvac-ahu-list"></div>
+                    <div class="hvac-row"><select id="hvac-ahu-floor"></select><span>#</span><input id="hvac-ahu-no" type="text" inputmode="numeric" maxlength="6" placeholder="번호" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();hvacFormAdd();}"><span>공조기</span><button type="button" class="btn-sm" onclick="hvacFormAdd()">+ 추가</button></div>
                 </div>
 
                 <!-- 도형 색상 팔레트 -->
@@ -677,27 +689,28 @@
     <script src="js/core/geometry.js?v=0.26.72"></script>
     <script src="js/core/grid.js?v=0.26.72"></script>
     <script src="js/core/panZoom.js?v=0.26.72"></script>
-    <script src="js/core/mapViewer.js?v=0.26.77"></script>
+    <script src="js/core/mapViewer.js?v=0.26.98"></script>
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
-    <script src="js/cad/storeEditor.js?v=0.26.83"></script>
-    <script src="js/cad/storeExcel.js?v=0.26.72"></script>
+    <script src="js/cad/storeEditor.js?v=0.26.98"></script>
+    <script src="js/cad/storeExcel.js?v=0.26.98"></script>
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>
-    <script src="js/cad/zoneEditor.js?v=0.26.81"></script>
-    <script src="js/cad/wallTools.js?v=0.26.72"></script>
+    <script src="js/cad/hvacZone.js?v=0.26.98"></script>
+    <script src="js/cad/zoneEditor.js?v=0.26.98"></script>
+    <script src="js/cad/wallTools.js?v=0.26.98"></script>
     <script src="js/cad/floorEdit.js?v=0.26.72"></script>
     <script src="js/cad/eraserBrush.js?v=0.26.72"></script>
     <script src="js/cad/floorFill.js?v=0.26.72"></script>
-    <script src="js/cad/symbolEditor.js?v=0.26.72"></script>
+    <script src="js/cad/symbolEditor.js?v=0.26.98"></script>
     <script src="js/cad/utilityLineEditor.js?v=0.26.83"></script>
     <script src="js/cad/routeFinder.js?v=0.26.76"></script>
-    <script src="js/cad/corridor.js?v=0.26.72"></script>
+    <script src="js/cad/corridor.js?v=0.26.98"></script>
     <script src="js/freehand/freehandLayer.js?v=0.26.72"></script>
 
     <!-- 6. 메인 애플리케이션 엔트리 및 부트스트랩 -->
     <script src="js/storage/mapHistory.js?v=0.26.73"></script>
-    <script src="js/app.js?v=0.26.82"></script>
+    <script src="js/app.js?v=0.26.98"></script>
 </body>
 </html>

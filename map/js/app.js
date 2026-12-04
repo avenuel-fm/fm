@@ -276,7 +276,8 @@
                 let ptX = svgX;
                 let ptY = svgY;
                 // 외벽: 매장·기능실·바닥·외벽 테두리에 자석, 같은 테두리를 연달아 찍으면 따라감 (Shift = 끄고 곧게, 결정 316)
-                const wSnap = currentZoneCategory === 'wall' && typeof wallSnap === 'function' ? wallSnap(svgX, svgY) : null;
+                const isHvac = currentZoneCategory === 'hvac';   // 공조존: 외벽에만 붙고 따라감, 격자 자석 없음 (결정 426)
+                const wSnap = currentZoneCategory === 'wall' && typeof wallSnap === 'function' ? wallSnap(svgX, svgY) : isHvac ? wallSnap(svgX, svgY, hvacWallOutlines()) : null;
                 let wallVia = [];
                 if (wSnap) {
                     ptX = wSnap.x;
@@ -289,9 +290,9 @@
                         ptY = snap.y;
                     }
                 }
-                if (currentZoneCategory === 'wall') lastWallSnap = wSnap;
+                if (currentZoneCategory === 'wall' || isHvac) lastWallSnap = wSnap;
                 const wallStraight = currentZoneCategory === 'wall' && window.isShiftKeyPressed;   // Shift 외벽 = 자석 모두 끔
-                if (!wallStraight && ptX === svgX && ptY === svgY && typeof snapToGrid === 'function') {
+                if (!isHvac && !wallStraight && ptX === svgX && ptY === svgY && typeof snapToGrid === 'function') {
                     const gSnap = snapToGrid(svgX, svgY);
                     if (gSnap.isSnapped) {
                         ptX = gSnap.x;
@@ -398,6 +399,15 @@
                     handleUndo();
                     return;
                 }
+            }
+
+            // 심벌 편집 중 고른 심벌 + Delete = 삭제 (결정 426)
+            if (e.key === 'Delete' && typeof isSymbolMode !== 'undefined' && isSymbolMode && selectedSymbolId && !document.getElementById('symbol-place-dialog') && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+                e.preventDefault();
+                const id = selectedSymbolId;
+                selectSymbol(null);
+                deleteSymbol(id);
+                return;
             }
 
             // 외벽 구간을 고른 상태에서 Delete = 그 구간 삭제 (결정 318)

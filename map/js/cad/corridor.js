@@ -1,5 +1,5 @@
 // ================= 후방복도 (결정 380) =================
-// 업체 도면의 회색 후방 구역(Staff area)을 기능실 도형(종류 「후방복도」)으로 만듦. 맨 아래 층(#corridor-layer)에 두고,
+// 업체 도면의 회색 후방 구역(Staff area)을 매장 도형(종류 「후방복도」, 매장 목록·수에는 안 넣음, 결정 426)으로 만듦. 맨 아래 층(#corridor-layer)에 두고,
 // 저장할 때마다 깎기 전 모양(cs.base)에서 외벽 밖과 매장·기능실 자리(둘레 1px)를 빼서 다시 그림 (cs.pathData = 깎은 모양)
 var CORRIDOR_KIND = '후방복도', CORRIDOR_COLOR = '#b4bfcc', CORRIDOR_GAP = 1, CORRIDOR_MIN_AREA = 900;
 var corridorSig = {};   // 층마다 마지막으로 깎은 조건 — 같으면 다시 안 깎음
@@ -53,7 +53,7 @@ function corridorHideSources(list) {
 function corridorNewCs(s, id, code, keep) {
     const base = 'M' + s.ring.map(q => q[0] + ' ' + q[1]).join('L') + 'Z';
     const cx = s.ring.reduce((a, q) => a + q[0], 0) / s.ring.length, cy = s.ring.reduce((a, q) => a + q[1], 0) / s.ring.length;
-    return Object.assign({ id, name: withFloorName(CORRIDOR_KIND, code), type: 'utility', fillColor: CORRIDOR_COLOR }, keep || {},
+    return Object.assign({ id, name: withFloorName(CORRIDOR_KIND, code), type: 'store', fillColor: CORRIDOR_COLOR }, keep || {},
         { kind: CORRIDOR_KIND, src: s.src, base, pathData: base, x: cx, y: cy, shape: (keep && keep.shape) || `c:${id}` });
 }
 function corridorNextId(list) { return Math.max(90000, ...list.map(c => +c.id || 0)) + 1; }

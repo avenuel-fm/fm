@@ -91,7 +91,7 @@ function suggestSymbolPlace(x, y) {
     }
     const floor = FLOORS[currentFloorIdx];
     if (typeof getFloorZones === 'function') {
-        const z = (getFloorZones(floor.code) || []).find(z => z.category !== 'floor' && z.category !== 'erase' && z.name && z.points && z.points.length >= 3 && isPointInsidePolygon(pt, z.points));
+        const z = (getFloorZones(floor.code) || []).find(z => z.category !== 'floor' && z.category !== 'erase' && z.category !== 'hvac' && z.name && z.points && z.points.length >= 3 && isPointInsidePolygon(pt, z.points));
         if (z) return z.name;
     }
     return floor.name || floor.code;
@@ -126,7 +126,8 @@ var symbolFilterState = {
 };
 
 var isSymbolMode = false;
-var activeSymbolType = 'clean_extinguisher';
+var activeSymbolType = null;   // 고르기 전에는 놓지 않음 (결정 426)
+var selectedSymbolId = null;   // 편집 중 고른 심벌 (Del 로 삭제)
 var tempSymbolPreviewNode = null;
 
 // ================= 저장소(LocalStorage) 관리 =================
@@ -189,6 +190,7 @@ function renderFloorSymbols() {
     if (!layer) return;
 
     layer.innerHTML = '';
+    selectedSymbolId = null;
     const floor = FLOORS[currentFloorIdx];
     if (!floor) return;
 
@@ -211,12 +213,28 @@ function renderFloorSymbols() {
         g.onclick = (e) => {
             e.stopPropagation();
             if (isSymbolMode && isLayerLocked('sym_' + sym.type)) warnLayerLocked();   // 열쇠 잠긴 심벌은 못 고침 (결정 376)
-            else if (isSymbolMode) openSymbolDialog(sym);
+            else if (isSymbolMode && selectedSymbolId === sym.id) openSymbolDialog(sym);   // 고른 것을 또 누름 → 창
+            else if (isSymbolMode) selectSymbol(sym.id);
             else showSymbolBubble(sym.name || def.name, e.clientX, e.clientY);
         };
 
         layer.appendChild(g);
     });
+}
+
+function selectSymbol(id) {
+    selectedSymbolId = id;
+    document.querySelectorAll('.symbol-sel-ring').forEach(r => r.remove());
+    const g = id && document.querySelector(`.cad-symbol-node[data-id="${id}"]`);
+    if (!g) return;
+    const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ring.setAttribute('class', 'symbol-sel-ring');
+    ring.setAttribute('r', SYMBOL_R + 4);
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', '#ea580c');
+    ring.setAttribute('stroke-width', '2.5');
+    g.appendChild(ring);
+    showToast('Del 키: 삭제 · 한 번 더 누르기: 고치기', 1500);
 }
 
 // ================= 심벌 필터 제어 =================
@@ -251,6 +269,8 @@ function startSymbolEditMode() {
     if (typeof exitFreehandMode === 'function') exitFreehandMode();
 
     isSymbolMode = true;
+    activeSymbolType = null;
+    selectSymbol(null);
     viewport.style.cursor = 'crosshair';
 
     // 심벌 레이어에 체크되어 있지 않아도 편집 화면에서는 즉시 모두 표시
@@ -271,11 +291,12 @@ function startSymbolEditMode() {
     updateSymbolChipsUI();
 
     document.body.classList.add('symbol-mode');
-    showToast('도면을 클릭하여 심벌을 배치하세요. (종료: ESC)', 1500);
+    showToast('놓을 심벌 종류를 고르세요. (종료: ESC)', 1500);
 }
 
 function exitSymbolEditMode() {
     isSymbolMode = false;
+    selectSymbol(null);
     viewport.style.cursor = 'grab';
     closeSymbolDialog();
     document.body.classList.remove('symbol-mode');
@@ -305,9 +326,11 @@ function exitSymbolEditMode() {
 
 function setSymbolType(type) {
     if (SYMBOL_DEFINITIONS[type]) {
-        activeSymbolType = type;
+        activeSymbolType = activeSymbolType === type ? null : type;   // 다시 누르면 해제
+        selectSymbol(null);
         updateSymbolChipsUI();
-        showToast(`${SYMBOL_DEFINITIONS[type].name} 선택됨`, 1000);
+        if (!activeSymbolType && tempSymbolPreviewNode) { tempSymbolPreviewNode.remove(); tempSymbolPreviewNode = null; }
+        showToast(`${SYMBOL_DEFINITIONS[type].name} ${activeSymbolType ? '선택됨' : '선택 해제'}`, 1000);
     }
 }
 
@@ -319,7 +342,7 @@ function updateSymbolChipsUI() {
 }
 
 function updateSymbolPreview(svgX, svgY) {
-    if (!isSymbolMode) return;
+    if (!isSymbolMode || !activeSymbolType) return;
     const svgEl = mapContainer ? mapContainer.querySelector('svg') : document.querySelector('#map-container svg');
     if (!svgEl) return;
     const layer = ensureSymbolsLayer(svgEl);
@@ -350,6 +373,8 @@ function updateSymbolPreview(svgX, svgY) {
 function addSymbolAt(svgX, svgY) {
     const floor = FLOORS[currentFloorIdx];
     if (!floor) return;
+    if (selectedSymbolId) { selectSymbol(null); if (!activeSymbolType) return; }
+    if (!activeSymbolType) { showToast('놓을 심벌 종류를 먼저 고르세요.', 1200); return; }
 
     let targetX = svgX;
     let targetY = svgY;

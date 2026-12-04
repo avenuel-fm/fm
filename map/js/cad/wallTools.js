@@ -263,10 +263,10 @@ function wallPosOn(o, p, tol) {
 
 var wallBoxCache = new WeakMap();
 // 가까운 테두리에 붙기 (꼭짓점 먼저, 그다음 변) → { x, y, isSnapped, key, pts, closed, pos(꼭짓점 번호 + 변 위 비율) } 또는 null
-function wallSnap(x, y) {
+function wallSnap(x, y, only) {   // only: 이 테두리들에만 (공조존 = 외벽만)
     if (window.isShiftKeyPressed) return null;   // Shift = 자석 끄고 곧게
     const R = WALL_SNAP_PX / (typeof scale !== 'undefined' && scale ? scale : 1);
-    const outs = wallOutlines().filter(o => {   // 멀리 있는 테두리는 건너뜀 (업체 선이 많아 빠르게)
+    const outs = (only || wallOutlines()).filter(o => {   // 멀리 있는 테두리는 건너뜀 (업체 선이 많아 빠르게)
         let b = wallBoxCache.get(o.pts);
         if (!b) { b = [Infinity, Infinity, -Infinity, -Infinity]; o.pts.forEach(p => { b[0] = Math.min(b[0], p.x); b[1] = Math.min(b[1], p.y); b[2] = Math.max(b[2], p.x); b[3] = Math.max(b[3], p.y); }); if (typeof o.key !== 'string') wallBoxCache.set(o.pts, b); }   // 구역 점은 끌어 고치면 바뀌므로 매번
         return x >= b[0] - R && x <= b[2] + R && y >= b[1] - R && y <= b[3] + R;

@@ -35,8 +35,11 @@ var lastCreatedStoreId = null;
                     selectEditColor('#e6f0fc');
                 }
             }
+            const corGroup = document.getElementById('corridor-check-group');   // 후방복도는 매장 탭, 직접 그린 도형만 (결정 426)
+            if (corGroup) corGroup.style.display = type !== 'utility' && activeSelectedStore?.isCustom ? 'inline-flex' : 'none';
             applyTypeShape(type);
             syncEpsPipeForm();
+            hvacFormSync();
         }
 
         // 탭을 바꾸면 모양도 다시 (결정 380, 전: 316): 매장·기능실 모두 다른 도형 옆이면 1px 띄워 붙고, 겹친 곳은 그린 대로.
@@ -60,7 +63,7 @@ var lastCreatedStoreId = null;
 
         // 기능실의 주요 기능실(EPS·PS…)은 도형에 따로 남김 — 지도 저장본에 같이 저장 (결정 362)
         // shortcut: 대장(StoreBook)이 아니라 도형 data-util-kind 에 둠, 다른 화면(대장 목록)에서도 쓰게 되면 대장 칸으로
-        const UTIL_KINDS = ['EPS', 'AV', '공조실', 'PS', 'PD', '영업창고', '후방복도'];
+        const UTIL_KINDS = ['EPS', 'AV', '공조실', 'PS', 'PD', '영업창고'];
         function utilKindOf(store) {
             const el = store && (store.groupElement || store.polygonElement);
             const nm = store ? stripFloorName(store.name) : '';
@@ -83,8 +86,14 @@ var lastCreatedStoreId = null;
             if (val === '영업창고') {
                 selectEditColor('#e2e8f0');
             }
-            if (val === CORRIDOR_KIND) selectEditColor(CORRIDOR_COLOR);   // 후방복도 색 (결정 380)
             syncEpsPipeForm();
+            hvacFormSync();
+        }
+
+        function onCorridorToggle(on) {
+            if (!on) return;
+            if (editNameInput && !editNameInput.value.trim()) editNameInput.value = withFloorName(CORRIDOR_KIND, FLOORS[currentFloorIdx].code);
+            selectEditColor(CORRIDOR_COLOR);   // 후방복도 색 (결정 380)
         }
 
         function selectEditColor(hex) {
@@ -252,9 +261,9 @@ var lastCreatedStoreId = null;
                 btnConnect = document.createElement('button');
                 btnConnect.id = 'btn-status-connect-util';
                 btnConnect.className = 'btn-sm btn-sm-primary';
-                btnConnect.textContent = '매장 연결선';
                 btnConnect.onclick = () => {
                     const targetStore = activeSelectedStore;
+                    if (isAhuRoom(targetStore)) return hvacToggle(targetStore);   // 공조실은 「공조존」 켜기·끄기 (결정 426)
                     closeAllPopovers();
                     if (typeof startUtilityLineDrawingMode === 'function') {
                         startUtilityLineDrawingMode(targetStore);
@@ -265,6 +274,7 @@ var lastCreatedStoreId = null;
             }
             if (btnConnect) {
                 btnConnect.style.display = isUtil ? 'inline-flex' : 'none';
+                hvacStatusSync(storeItem, btnConnect);
             }
         }
 
@@ -311,6 +321,8 @@ var lastCreatedStoreId = null;
             }
 
             const type = store.type || 'store';
+            const corBox = document.getElementById('edit-corridor');
+            if (corBox) corBox.checked = !!isCorridorEl(store.polygonElement);
             setEditType(type);
 
             if (editNameInput) editNameInput.value = store.name || '';
@@ -327,6 +339,7 @@ var lastCreatedStoreId = null;
             });
 
             renderStoreDetailForm(store);
+            hvacFormOpen(store);
             setStoreIdChip(document.getElementById('edit-store-id'), store);
             document.getElementById('store-name-note').hidden = !store.bookId;
             document.getElementById('btn-clear-name').hidden = !store.bookId;
@@ -366,6 +379,7 @@ var lastCreatedStoreId = null;
             if (zoneModal) zoneModal.style.display = 'none';
 
             activeSelectedStore = null;
+            hvacShow(null);
 
             if (typeof clearUtilityLineHighlight === 'function') {
                 clearUtilityLineHighlight();
@@ -437,6 +451,7 @@ var lastCreatedStoreId = null;
                 delete activeSelectedStore.isNewlyDrawn;
             }
 
+            const ahus = hvacFormOn() ? (hvacFormAdd(), [...hvacEditAhus]) : null;   // 적고 「추가」를 안 눌러도 넣음
             pushUndoState('매장 정보 수정');
             const editedStore = activeSelectedStore;
             const shapeChanged = commitShapeEdit();
@@ -458,7 +473,8 @@ var lastCreatedStoreId = null;
             activeSelectedStore.type = currentEditType;
             activeSelectedStore.fillColor = currentEditColor;
             const kindEl = activeSelectedStore.groupElement || activeSelectedStore.polygonElement;
-            const kindVal = isUtil ? (document.querySelector('input[name="util-type-opt"]:checked')?.value || '') : '';
+            const kindVal = isUtil ? (document.querySelector('input[name="util-type-opt"]:checked')?.value || '')
+                : activeSelectedStore.isCustom && document.getElementById('edit-corridor')?.checked ? CORRIDOR_KIND : '';
             if (kindEl) { if (kindVal) kindEl.setAttribute('data-util-kind', kindVal); else kindEl.removeAttribute('data-util-kind'); }
 
             // 대장에 저장: 번호는 그대로, 이름·상세내역만 바뀜 (결정 154)
@@ -470,6 +486,7 @@ var lastCreatedStoreId = null;
                     it.type = currentEditType;
                     it.color = currentEditColor;
                     it.details = gatherStoreDetails();
+                    if (ahus) it.ahus = ahus;
                     saveStoreBook(floor.code, book);
                     activeSelectedStore.details = it.details;
                     activeSelectedStore.fields = StoreBook.fields(StoreBook.itemsWith(getStoreItems(), book), it);

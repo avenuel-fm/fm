@@ -27,13 +27,20 @@ async function prepareStoreBooks() {
     await selectFloor(back, true);
 }
 
+// 엑셀에는 후방복도를 안 넣음 (결정 426)
+function bookWithoutCorridors(code) {
+    const book = getStoreBook(code);
+    const skip = new Set(getCustomStores(code).filter(c => c.kind === CORRIDOR_KIND).map(c => c.shape || `c:${c.id}`));
+    return Object.assign({}, book, { items: Object.fromEntries(Object.entries(book.items).filter(([, it]) => !skip.has(it.shape))) });
+}
+
 async function downloadStoreExcel() {
     try {
         await loadXlsx();
         await prepareStoreBooks();
         const wb = XLSX.utils.book_new();
         FLOORS.slice().reverse().forEach(f => {
-            const book = getStoreBook(f.code);
+            const book = bookWithoutCorridors(f.code);
             const sheet = StoreBook.buildSheet(StoreBook.itemsWith(getStoreItems(), book), book);
             const ws = XLSX.utils.aoa_to_sheet(sheet.aoa);
             ws['!merges'] = sheet.merges;
