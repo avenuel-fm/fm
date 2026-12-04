@@ -461,11 +461,12 @@ var lastCreatedStoreId = null;
             const bookId = activeSelectedStore.bookId;
 
             if (oldName !== newName && typeof getFloorUtilityLines === 'function') {   // 이름을 바꾸면 이 도형에 붙은 연결선의 이름도 같이 (연결선 이름표·지우개 글자)
-                const ls = getFloorUtilityLines(floor.code), sid = String(activeSelectedStore.id);
+                const ls = getFloorUtilityLines(floor.code);
                 let ch = false;
                 ls.forEach(l => {
-                    if (String(l.targetStoreId) === sid && l.targetName !== newName) { l.targetName = newName; ch = true; }
-                    if (String(l.sourceStoreId) === sid && l.sourceName !== newName) { l.sourceName = newName; l.sourceType = newName; ch = true; }
+                    const isT = utilLineEnd(l, 'target') === activeSelectedStore, isS = utilLineEnd(l, 'source') === activeSelectedStore;
+                    if (isT) { l.targetName = newName; l.targetBook = bookId || ''; ch = true; }
+                    if (isS) { l.sourceName = newName; l.sourceType = newName; l.sourceBook = bookId || ''; ch = true; }
                 });
                 if (ch) { saveFloorUtilityLines(floor.code, ls); if (typeof renderFloorUtilityLines === 'function') renderFloorUtilityLines(); }
             }
@@ -487,6 +488,7 @@ var lastCreatedStoreId = null;
                     it.color = currentEditColor;
                     it.details = gatherStoreDetails();
                     if (ahus) it.ahus = ahus;
+                    if (kindVal) it.kind = kindVal; else delete it.kind;   // 기능실 종류는 다시 열어도 남게 (결정 432)
                     saveStoreBook(floor.code, book);
                     activeSelectedStore.details = it.details;
                     activeSelectedStore.fields = StoreBook.fields(StoreBook.itemsWith(getStoreItems(), book), it);
@@ -705,6 +707,8 @@ var lastCreatedStoreId = null;
                     shapeSnapPolys().forEach(c => { if (c.el !== p0) c.pts.forEach(t => tg.push(t)); });
                     let bx = thr, by = thr;
                     tg.forEach(t => { if (Math.abs(t.x - nx) < bx) { bx = Math.abs(t.x - nx); gx = t.x; } if (Math.abs(t.y - ny) < by) { by = Math.abs(t.y - ny); gy = t.y; } });
+                    const ahuWall = hvacFormOn() ? wallSnap(pts0[i].x + dx, pts0[i].y + dy, hvacWallOutlines()) : null;   // 공조실은 외벽이 먼저 (결정 432)
+                    if (ahuWall) { shapeEdit.guide = { x: null, y: null, hit: { x: ahuWall.x, y: ahuWall.y, wall: true } }; return pts0.map((q2, j) => j === i ? { x: ahuWall.x, y: ahuWall.y } : q2); }
                     if (gx !== null) nx = gx;
                     if (gy !== null) ny = gy;
                     if (gx !== null && gy !== null && tg.some(t => Math.abs(t.x - gx) < 0.01 && Math.abs(t.y - gy) < 0.01)) hit = { x: gx, y: gy };   // 두 줄이 한 꼭짓점에서 만나면 딱 붙음
@@ -825,6 +829,20 @@ var lastCreatedStoreId = null;
             return m ? '#' + [m[1], m[2], m[3]].map(v => (+v).toString(16).padStart(2, '0')).join('') : c;
         }
 
+        // 통째로 옮길 때: 외벽에 가장 가까운 꼭짓점을 붙이고, 모서리면 다른 쪽 외벽에도 (첫 벽을 따라 미끄러뜨림)
+        function snapShapeToWall(pts) {
+            const outs = hvacWallOutlines(), shift = (list, x, y) => list.map(q => ({ x: q.x + x, y: q.y + y }));
+            const near = list => list.map(q => { const s = wallSnap(q.x, q.y, outs); return s && { s, dx: s.x - q.x, dy: s.y - q.y, d: Math.hypot(s.x - q.x, s.y - q.y) }; }).filter(Boolean);
+            const a = near(pts).sort((m, n) => m.d - n.d)[0];
+            if (!a) return pts;
+            const out = shift(pts, a.dx, a.dy), n = a.s.pts.length, i = Math.floor(a.s.pos), p = a.s.pts[i % n], q = a.s.pts[(i + 1) % n];
+            const L = Math.hypot(q.x - p.x, q.y - p.y) || 1, ux = (q.x - p.x) / L, uy = (q.y - p.y) / L;
+            const b = near(out).filter(m => m.d > 0.5 && Math.abs(m.dx * ux + m.dy * uy) > 0.5 * m.d).sort((m, k) => m.d - k.d)[0];
+            if (!b) return out;
+            const t = b.d * b.d / (b.dx * ux + b.dy * uy);
+            return shift(out, ux * t, uy * t);
+        }
+
         function shapeDrag(e, apply, isMove) {
             if (e.button !== 0 || !shapeEdit) return;
             e.stopPropagation(); e.preventDefault();       // 지도 끌기 대신 도형 끌기
@@ -846,7 +864,9 @@ var lastCreatedStoreId = null;
                 if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 3) return;
                 if (!moved) { se.hist.push(se.preD || p.getAttribute('d')); se.preD = null; }   // Ctrl+Z 로 한 번씩 되돌림
                 moved = true;
-                p.setAttribute('d', pointsToPathD(inWall(apply(pts0, (ev.clientX - sx) / k, (ev.clientY - sy) / k, ev))));
+                let next = apply(pts0, (ev.clientX - sx) / k, (ev.clientY - sy) / k, ev);
+                if (isMove && !ev.shiftKey && hvacFormOn()) next = snapShapeToWall(next);
+                p.setAttribute('d', pointsToPathD(inWall(next)));
                 shapeRelabel(se.store, true);
                 drawShapeHandles();
             };
@@ -855,7 +875,7 @@ var lastCreatedStoreId = null;
                 se.guide = null;
                 if (!moved) { if (se.preD) { p.setAttribute('d', se.preD); se.preD = null; drawShapeHandles(); } return; }   // 눌렀다 뗀 것만이면 만든 점도 취소
                 if (!isCorridorEl(p)) {   // 놓으면 옆 도형에 1px 띄워 붙음 (결정 380)
-                    try { const m = utilityShapeFor(shapePts(p), p); if (m.length >= 3) p.setAttribute('d', pointsToPathD(m)); } catch (err) { console.warn('자석 실패', err); }
+                    try { if (hvacFormOn()) throw 0; const m = utilityShapeFor(shapePts(p), p); if (m.length >= 3) p.setAttribute('d', pointsToPathD(m)); } catch (err) { console.warn('자석 실패', err); }
                 }
                 if (isMove && !isCorridorEl(p) && (se.store.type === 'utility' || currentEditType === 'utility')) {   // 기능실: 옮긴 자리 바닥색으로
                     const hex = floorColorNear(se.store);

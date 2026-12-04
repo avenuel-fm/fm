@@ -272,17 +272,18 @@
 
             // 2. 구역(방화구역/제연구획/외벽) 드로잉 모드
             if (isZoneDrawingMode) {
+                if (hvacEditId) return;   // 공조존 모양을 고치는 중에는 점을 안 찍음
                 if (isLayerLocked(currentZoneCategory)) { warnLayerLocked(); return; }   // 잠긴 레이어는 점부터 안 찍음 (결정 346)
                 let ptX = svgX;
                 let ptY = svgY;
                 // 외벽: 매장·기능실·바닥·외벽 테두리에 자석, 같은 테두리를 연달아 찍으면 따라감 (Shift = 끄고 곧게, 결정 316)
                 const isHvac = currentZoneCategory === 'hvac';   // 공조존: 외벽에만 붙고 따라감, 격자 자석 없음 (결정 426)
-                const wSnap = currentZoneCategory === 'wall' && typeof wallSnap === 'function' ? wallSnap(svgX, svgY) : isHvac ? wallSnap(svgX, svgY, hvacWallOutlines()) : null;
+                const wSnap = currentZoneCategory === 'wall' && typeof wallSnap === 'function' ? wallSnap(svgX, svgY) : isHvac ? wallSnap(svgX, svgY, hvacSnapOutlines()) : null;
                 let wallVia = [];
                 if (wSnap) {
                     ptX = wSnap.x;
                     ptY = wSnap.y;
-                    if (drawingZonePoints.length && !activeEditingWallZone) wallVia = wallTraceBetween(lastWallSnap, wSnap);
+                    if (drawingZonePoints.length && !activeEditingWallZone) wallVia = (isHvac ? hvacTrace : wallTraceBetween)(lastWallSnap, wSnap);
                 } else if (currentZoneCategory === 'wall' && !window.isShiftKeyPressed && typeof snapToExteriorWall === 'function') {
                     const snap = snapToExteriorWall(svgX, svgY);
                     if (snap.isSnapped) {

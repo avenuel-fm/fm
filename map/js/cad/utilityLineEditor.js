@@ -243,11 +243,7 @@ function renderFloorUtilityLines() {
 
         // 활성/하이라이트 상태 동기화
         if (activeHighlightedStore) {
-            const isRelated = (line.targetStoreId && String(line.targetStoreId) === String(activeHighlightedStore.id)) ||
-                              (line.targetName && line.targetName === activeHighlightedStore.name) ||
-                              (line.sourceStoreId && String(line.sourceStoreId) === String(activeHighlightedStore.id)) ||
-                              (line.sourceName && line.sourceName === activeHighlightedStore.name);
-            if (isRelated) {
+            if (utilLineTouches(line, activeHighlightedStore)) {
                 polyline.classList.add('highlighted');
                 polyline.style.opacity = '1';
                 if (labelGroup) labelGroup.style.display = 'block';
@@ -481,6 +477,38 @@ window.addEventListener('keydown', (e) => {
     }
 }, true);   // 먼저 받아 수정 창 Esc·Del 과 안 부딪힘 (결정 374)
 
+// ---- 연결선의 양 끝이 어느 도형인지 (결정 434) ----
+// 도형의 id(…StoreId)는 목록 순번이라 매장을 지우거나 새로 그리면 밀려 엉뚱한 매장에 붙음 → 쓰지 않음.
+// 매장 고유번호(…Book) → 이름(같은 이름이 여럿이면 선 끝에 가까운 것) → 이름이 바뀌었으면 선 끝에 닿은 도형
+function utilEndDistance(pt, store) {
+    const b = store.polygonElement.getBBox();
+    return Math.hypot(Math.max(b.x - pt.x, 0, pt.x - b.x - b.width), Math.max(b.y - pt.y, 0, pt.y - b.y - b.height));
+}
+function utilLineEnd(line, end) {     // end: 'source'(매장) | 'target'(기능실)
+    const pts = line.points || [], pt = end === 'target' ? pts[0] : pts[pts.length - 1];
+    const stores = currentStores.filter(s => s.polygonElement);
+    const byBook = line[end + 'Book'] && stores.find(s => s.bookId === line[end + 'Book']);
+    if (byBook || !pt) return byBook || null;
+    const named = stores.filter(s => s.name === line[end + 'Name']);
+    const near = (named.length ? named : stores).map(s => ({ s, d: utilEndDistance(pt, s), a: s.polygonElement.getBBox() }))
+        .sort((m, n) => m.d - n.d || m.a.width * m.a.height - n.a.width * n.a.height)[0];
+    return near && (named.length || near.d <= 20) ? near.s : null;
+}
+function utilLineTouches(line, store) {
+    return ['source', 'target'].some(end => {
+        const s = utilLineEnd(line, end);
+        if (!s) return !!store.name && line[end + 'Name'] === store.name;   // 도형을 못 찾은 끝은 이름으로만
+        return s === store || (!!s.bookId && s.bookId === store.bookId);
+    });
+}
+// 선 끝이 그 도형에서 떨어져 있는 연결선 (「확인 필요」에 알림)
+function utilLineProblems() {
+    if (!FLOORS[currentFloorIdx]) return [];
+    return getFloorUtilityLines(FLOORS[currentFloorIdx].code).filter(l => l.points && l.points.length >= 2).filter(l =>
+        ['source', 'target'].some(end => { const s = utilLineEnd(l, end); return !s || utilEndDistance(end === 'target' ? l.points[0] : l.points[l.points.length - 1], s) > 30; })
+    ).map(l => `연결선 「${l.targetName || '기능실'} → ${l.sourceName || '매장'}」: 선 끝이 도형에서 떨어져 있습니다. 지우고 다시 이어 주세요`);
+}
+
 // ================= 매장(모) 또는 기능실(자) 클릭 시 연동 =================
 function highlightUtilityLinesForStore(store) {
     activeHighlightedStore = store;
@@ -498,17 +526,7 @@ function highlightUtilityLinesForStore(store) {
         const badge = g.querySelector('.util-spec-badge-group');
         if (!line) return;
 
-        const targetId = line.getAttribute('data-target-id');
-        const targetName = line.getAttribute('data-target-name');
-        const sourceId = line.getAttribute('data-source-id');
-        const sourceName = line.getAttribute('data-source-name');
-
-        const isMatch = (targetId && targetId === String(store.id)) ||
-                        (targetName && targetName === store.name) ||
-                        (sourceId && sourceId === String(store.id)) ||
-                        (sourceName && sourceName === store.name);
-
-        if (isMatch) {
+        if (g._line && utilLineTouches(g._line, store)) {
             line.classList.add('highlighted');
             line.classList.remove('inactive');
             line.style.opacity = '1';
@@ -715,6 +733,7 @@ function finishUtilityLine() {
         direction: 'forward',
         sourceStoreId: utilLineSourceStore.id || '', sourceName: utilLineSourceStore.name || '매장',
         targetStoreId: from.id || '', targetName: from.name || '기능실',
+        sourceBook: utilLineSourceStore.bookId || '', targetBook: from.bookId || '',
         ...(origin ? { originName: origin.name || '', originFloor: utilLineTargetFloor } : {}),
         points: res.points
     };
@@ -744,13 +763,13 @@ function showRouteGap(gap) {
 // 매장·기능실 도형을 옮기거나 키운 뒤 붙어 있는 자동 연결선을 다시 그림 (결정 308). 길을 못 찾으면 예전 선 그대로
 function rerouteLinesForStore(store) {
     if (!store || typeof routeBetweenStores !== 'function') return 0;
-    const floor = FLOORS[currentFloorIdx], id = String(store.id);
-    const lines = getFloorUtilityLines(floor.code), byId = sid => currentStores.find(s => String(s.id) === String(sid));
+    const floor = FLOORS[currentFloorIdx];
+    const lines = getFloorUtilityLines(floor.code);
     let n = 0, fail = 0, gap = null;
     lines.forEach(l => {
-        if (!l.auto || (String(l.sourceStoreId) !== id && String(l.targetStoreId) !== id)) return;
-        const src = byId(l.sourceStoreId), tgt = byId(l.targetStoreId);
-        if (!src?.polygonElement || !tgt?.polygonElement) return;
+        if (!l.auto) return;
+        const src = utilLineEnd(l, 'source'), tgt = utilLineEnd(l, 'target');
+        if (!src || !tgt || (src !== store && tgt !== store)) return;
         const res = routeBetweenStores(tgt, src);
         if (res.ok) { l.points = res.points; n++; } else { fail++; gap = gap || res.gap; }
     });

@@ -210,8 +210,23 @@ function renderFloorSymbols() {
             `<text class="cad-symbol-label" x="${SYMBOL_R + 3}" y="0" dominant-baseline="central" font-size="10" fill="#0f172a" stroke="#ffffff" stroke-width="3" paint-order="stroke">${escSymbolText(sym.name || def.name)}</text>`;
 
         // 편집 중: 눌러서 위치 고치기·삭제 / 평소: 이름 말풍선
+        // 편집 중: 끌면 자리 옮김 (결정 432). 안 움직였으면 아래 onclick
+        g.onpointerdown = e => {
+            if (!isSymbolMode || isLayerLocked('sym_' + sym.type)) return;
+            let to = null;
+            mapDrag(e, g, d => {
+                to = { x: +(sym.x + d.x).toFixed(2), y: +(sym.y + d.y).toFixed(2) };
+                g.setAttribute('transform', `translate(${to.x}, ${to.y})`);
+            }, moved => {
+                if (!moved) return;
+                g._dragged = true;
+                moveSymbol(sym.id, to.x, to.y);
+            });
+        };
+        g.onmousedown = e => { if (isSymbolMode) e.stopPropagation(); };
         g.onclick = (e) => {
             e.stopPropagation();
+            if (g._dragged) return;
             if (isSymbolMode && isLayerLocked('sym_' + sym.type)) warnLayerLocked();   // 열쇠 잠긴 심벌은 못 고침 (결정 376)
             else if (isSymbolMode && selectedSymbolId === sym.id) openSymbolDialog(sym);   // 고른 것을 또 누름 → 창
             else if (isSymbolMode) selectSymbol(sym.id);
@@ -399,26 +414,26 @@ function openSymbolDialog(sym, x, y) {
     const box = document.createElement('div');
     box.id = 'symbol-place-dialog';
     box.className = 'symbol-place-dialog';
-    box.innerHTML = `<div class="spd-title">${def.name} 위치 · ${escSymbolText(floor.name || floor.code)}</div>
-        <input id="symbol-place-input" type="text" maxlength="30" autocomplete="off" aria-label="위치">
-        <div class="spd-hint">찍은 자리의 매장·구역 이름을 미리 넣었습니다. 점검 QR에 적은 위치와 같게 적어 주세요.</div>
-        <div class="spd-name">이름: <b id="symbol-name-preview"></b></div>
-        <div class="spd-btns">
-            <button type="button" class="spd-ok" id="symbol-place-ok">${sym ? '저장' : '배치'}</button>
+    box.setAttribute('role', 'dialog');
+    const head = `<div class="spd-head"><span><span class="spd-tag">${def.name}</span><span class="spd-tag">${escSymbolText(floor.code)}</span></span><button type="button" class="spd-x" aria-label="닫기">×</button></div>
+        <div class="spd-title" id="symbol-name-preview">${escSymbolText((sym && sym.name) || '')}</div>`;
+    const foot = ok => `<div class="spd-btns">
             ${sym ? '<button type="button" class="spd-del" id="symbol-place-del">삭제</button>' : ''}
-            <button type="button" id="symbol-place-cancel">취소</button>
+            <button type="button" id="symbol-place-cancel">닫기 (ESC)</button>
+            ${ok ? `<button type="button" class="spd-ok" id="symbol-place-ok">${ok}</button>` : ''}
         </div>`;
+    box.innerHTML = def.auto
+        ? head + `<div class="spd-hint">이름은 자동(층 + 종류 + 번호)입니다. 점검 QR 이름과 같습니다.</div>` + foot('')
+        : head + `<label class="spd-label" for="symbol-place-input">위치</label>
+        <input id="symbol-place-input" type="text" maxlength="30" autocomplete="off">
+        <div class="spd-hint">${sym ? '' : '찍은 자리의 매장·구역 이름을 미리 넣었습니다. '}점검 QR에 적은 위치와 같게 적어 주세요.</div>` + foot(sym ? '저장' : '배치');
+    box.querySelector('.spd-x').onclick = closeSymbolDialog;
     if (def.auto) {
-        box.innerHTML = `<div class="spd-title">${def.name} · ${escSymbolText(floor.name || floor.code)}</div>
-            <div class="spd-name">이름: <b id="symbol-name-preview">${escSymbolText(sym.name || '')}</b></div>
-            <div class="spd-hint">이름은 자동(층 + 종류 + 번호)입니다. 점검 QR 이름과 같습니다.</div>
-            <div class="spd-btns">
-                <button type="button" class="spd-del" id="symbol-place-del">삭제</button>
-                <button type="button" id="symbol-place-cancel">닫기</button>
-            </div>`;
         document.body.appendChild(box);
         box.querySelector('#symbol-place-cancel').onclick = closeSymbolDialog;
         box.querySelector('#symbol-place-del').onclick = () => { closeSymbolDialog(); deleteSymbol(sym.id); };
+        box.querySelector('#symbol-place-cancel').focus();
+        box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeSymbolDialog(); } });
         return;
     }
     document.body.appendChild(box);
@@ -496,6 +511,17 @@ function renameSymbol(symId, place) {
     saveFloorSymbols(floor.code, symbols);
     renderFloorSymbols();
     showToast(`${sym.name}(으)로 바꿈`, 1200);
+}
+
+function moveSymbol(symId, x, y) {
+    const floor = FLOORS[currentFloorIdx], symbols = loadFloorSymbols(floor.code);
+    const sym = symbols.find(s => s.id === symId);
+    if (!sym) return;
+    pushUndoState(`${sym.name || sym.typeName || '심벌'} 이동`);
+    sym.x = x;
+    sym.y = y;
+    saveFloorSymbols(floor.code, symbols);
+    renderFloorSymbols();
 }
 
 function deleteSymbol(symId) {

@@ -841,6 +841,7 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                 s.name = it.name;
                 if (isCorridorEl(s.polygonElement) && it.type !== 'store') { it.type = 'store'; if (write) saveStoreBook(floor.code, r.book); }
                 s.type = it.type || s.type;
+                if (it.kind) (s.groupElement || s.polygonElement)?.setAttribute('data-util-kind', it.kind);
                 s.details = it.details || {};
                 s.fields = StoreBook.fields(items, it);
                 if (it.color) { s.fillColor = it.color; s.polygonElement?.setAttribute('fill', it.color); }
@@ -862,6 +863,7 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
             const count = {};
             currentStores.filter(s => s.bookId && s.name).forEach(s => { count[s.name] = (count[s.name] || 0) + 1; });
             Object.keys(count).filter(n => count[n] > 1).forEach(n => lines.push(`「${n}」: 같은 이름 도형이 ${count[n]}개입니다`));
+            if (typeof utilLineProblems === 'function') lines.push(...utilLineProblems());
             return lines;
         }
 

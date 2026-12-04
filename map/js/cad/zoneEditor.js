@@ -501,7 +501,7 @@ function bringZoneLayersToFront() {
                     }
                 }
                 if (isHvac) {
-                    snapInfo = wallSnap(currentMouseSvgX, currentMouseSvgY, hvacWallOutlines());
+                    snapInfo = wallSnap(currentMouseSvgX, currentMouseSvgY, hvacSnapOutlines());
                     if (snapInfo) { targetX = snapInfo.x; targetY = snapInfo.y; }
                 }
                 if (!isHvac && (!snapInfo || !snapInfo.isSnapped) && !(isWall && window.isShiftKeyPressed) && typeof snapToGrid === 'function') {
@@ -525,7 +525,7 @@ function bringZoneLayersToFront() {
                 // 2. 마우스 커서로 이어지는 실시간 러버밴드 가이드 선
                 if (drawingZonePoints.length > 0) {
                     const lastPt = drawingZonePoints[drawingZonePoints.length - 1];
-                    const via = (isWall || isHvac) && snapInfo && snapInfo.key ? wallTraceBetween(lastWallSnap, snapInfo) : [];   // 같은 테두리면 따라감
+                    const via = (isWall || isHvac) && snapInfo && snapInfo.key ? (isHvac ? hvacTrace : wallTraceBetween)(lastWallSnap, snapInfo) : [];   // 같은 테두리면 따라감
                     const line = document.createElementNS('http://www.w3.org/2000/svg', via.length ? 'polyline' : 'line');
                     if (via.length) { line.setAttribute('points', [lastPt].concat(via, [{ x: targetX, y: targetY }]).map(p => `${p.x},${p.y}`).join(' ')); line.setAttribute('fill', 'none'); line.setAttribute('stroke-dasharray', '6 4'); }   // 따라갈 길 미리 보기 (결정 320)
                     line.setAttribute('x1', lastPt.x);
@@ -771,6 +771,7 @@ function bringZoneLayersToFront() {
         }
 
         function handleZoneCancelOrEsc() {
+            if (hvacEditId) return hvacEditStop();
             // 외벽 수정 모드 중이면 외벽 선택 해제
             if (activeEditingWallZone) {
                 deselectWallZone();
@@ -799,6 +800,7 @@ function bringZoneLayersToFront() {
         }
 
         function finishDrawingZone() {
+            if (hvacEditId) return hvacEditStop();
             if (typeof fclActive === 'function' && fclActive()) { finishCenterlineFloor(); return; }   // 복도 중심선 → 띠 만들고 합치기 (결정 260)
             const minPts = currentZoneGeometry === 'polygon' ? 3 : 2;
             if (drawingZonePoints.length < minPts) {
@@ -1298,7 +1300,7 @@ function bringZoneLayersToFront() {
         }
 
         // 고치는 동안만 보이는 표시: 저장하지 않고, 이미 저장돼 버린 것은 열 때 지움 (11-28 1층 남은 크기 조절 틀)
-        var MAP_TEMP_SEL = '#shape-edit-handles, #temp-symbol-preview, #temp-util-drawing-polyline, #scale-measure-temp-layer';
+        var MAP_TEMP_SEL = '#shape-edit-handles, #hvac-edit-handles, #temp-symbol-preview, #temp-util-drawing-polyline, #scale-measure-temp-layer';
         function syncSvgCache() {
             const floor = FLOORS[currentFloorIdx];
             const svgEl = mapContainer.querySelector('svg');

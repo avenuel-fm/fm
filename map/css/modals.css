@@ -536,7 +536,7 @@ svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !i
 
 /* 공조존 (결정 426) */
 #hvac-zones-layer, #hvac-zones-layer * { pointer-events: none; }
-body.zone-cat-hvac #hvac-zones-layer .hvac-label, body.zone-cat-hvac #hvac-zones-layer .hvac-label * { pointer-events: auto; cursor: pointer; }
+#hvac-zones-layer .hvac-label, #hvac-zones-layer .hvac-label * { pointer-events: auto; cursor: move; touch-action: none; }
 #hvac-dialog { position: fixed; inset: 0; z-index: 3000; }
 .hvac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .hvac-row select, .hvac-row input[type="text"] { height: 32px; width: 80px; margin: 0; padding: 0 8px; border: 1px solid var(--border-light); border-radius: var(--radius); font: inherit; }
@@ -548,3 +548,18 @@ body.zone-cat-hvac #hvac-zones-layer .hvac-label, body.zone-cat-hvac #hvac-zones
 #hvac-dialog .hvac-color.on { border-color: #18202B; }
 #status-hvac-line { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
 #btn-status-connect-util[aria-pressed="false"] { opacity: .75; }
+/* 공조존: 숨쉬듯 깜빡임 · 점선이 시계방향으로 · 색 안내표 (결정 432) */
+.hvac-zone.pulse > polygon { animation: hvac-breath 2.4s ease-in-out infinite, hvac-march 1s linear infinite; stroke-dasharray: 14 9; stroke-width: 4; }
+@keyframes hvac-breath { 0%, 100% { fill-opacity: .25; } 50% { fill-opacity: .65; } }
+@keyframes hvac-march { from { stroke-dashoffset: 23; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .hvac-zone.pulse > polygon { animation: none; } }
+#hvac-edit-handles * { touch-action: none; }
+#hvac-legend { position: absolute; left: 16px; bottom: 80px; z-index: 40; max-width: min(360px, calc(100% - 32px)); max-height: 45%; overflow: auto; background: #fff; border: 1px solid #D8DDE5; border-radius: 2px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(30,58,95,.18); color: #18202B; font-size: 13px; cursor: default; }
+#hvac-legend .hvl-title { font-weight: 700; color: #1E3A5F; margin-bottom: 6px; }
+#hvac-legend table { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
+#hvac-legend th, #hvac-legend td { border-bottom: 1px solid #EDF0F3; padding: 3px 6px; text-align: left; }
+#hvac-legend i { display: block; width: 14px; height: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#hvac-legend .hvl-none { color: #5F6B7A; margin-bottom: 8px; }
+@media print { #hvac-legend button { display: none; } }
+.map-btn-hvac { position: relative; top: auto; right: auto; min-width: 82px; justify-content: center; white-space: nowrap; }
+body.map-full .map-btn-hvac { display: none !important; }
