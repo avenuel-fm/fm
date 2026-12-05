@@ -142,13 +142,13 @@ function bringZoneLayersToFront() {
     if (!svgEl) return;
     ensureFloorLayer(svgEl);
     liftVendorStores(svgEl);
-    const corridorLayer = typeof corridorPlace === 'function' ? corridorPlace(svgEl) : null;   // 후방복도: 맨 아래 (결정 380)
+    const corridorLayer = typeof corridorPlace === 'function' ? corridorPlace(svgEl) : null;   // 후방복도: 바닥 바로 위 (결정 380)
     ensureSvgLayer(svgEl, 'eraser-layer');
     ensureSvgLayer(svgEl, 'floor-outline-layer');
     // 인포 레이어 (엘리베이터·화장실 등 업체 도면 그림): 직접 그린 매장보다 위 (결정 160)
     const infoLayer = typeof collectInfoLayer === 'function' ? collectInfoLayer(svgEl) : null;
-    // 아래 → 위. 후방복도 < 바닥 < 매장·기능실 < 격자 < 배관 < 구역 < 인포 < 심벌 < 지우개 < 그리는 중 (결정 216·380)
-    [corridorLayer, svgEl.querySelector('#floor-layer'), svgEl.querySelector('#vendor-stores-layer'), svgEl.querySelector('#custom-stores-top-layer'),
+    // 아래 → 위. 바닥 < 후방복도(삭제한 매장의 흰 바닥이 안 덮게) < 매장·기능실 < 격자 < 배관 < 구역 < 인포 < 심벌 < 지우개 < 그리는 중 (결정 216·380)
+    [svgEl.querySelector('#floor-layer'), corridorLayer, svgEl.querySelector('#vendor-stores-layer'), svgEl.querySelector('#custom-stores-top-layer'),
         svgEl.querySelector('#cad-floor-grid-rect'), svgEl.querySelector('#utility-lines-layer'), svgEl.querySelector('#safety-zones-layer'),
         infoLayer, svgEl.querySelector('#map-symbols-layer'), svgEl.querySelector('#eraser-layer'), svgEl.querySelector('#floor-outline-layer'),
         svgEl.querySelector('#hvac-zones-layer'),   // 공조존: 맨 위 50% (결정 426)

@@ -1,5 +1,5 @@
 // ================= 후방복도 (결정 380) =================
-// 업체 도면의 회색 후방 구역(Staff area)을 매장 도형(종류 「후방복도」, 매장 목록·수에는 안 넣음, 결정 426)으로 만듦. 맨 아래 층(#corridor-layer)에 두고,
+// 업체 도면의 회색 후방 구역(Staff area)을 매장 도형(종류 「후방복도」, 매장 목록·수에는 안 넣음, 결정 426)으로 만듦. 바닥 바로 위 층(#corridor-layer)에 두고,
 // 저장할 때마다 깎기 전 모양(cs.base)에서 외벽 밖과 매장·기능실 자리(둘레 1px)를 빼서 다시 그림 (cs.pathData = 깎은 모양)
 var CORRIDOR_KIND = '후방복도', CORRIDOR_COLOR = '#b4bfcc', CORRIDOR_GAP = 1, CORRIDOR_MIN_AREA = 900;
 var corridorSig = {};   // 층마다 마지막으로 깎은 조건 — 같으면 다시 안 깎음
@@ -123,7 +123,7 @@ function corridorRefit(force) {
 // 지도에는 이름 글자를 안 씀 — 좁은 복도에서 기능실 글자와 겹치고 기울어짐 (결정 380 보충). 이름은 자료·현황 창에 그대로
 function corridorLabel(svgEl, g) { const t = g.querySelector('text'); if (t && t.textContent) t.textContent = ''; }
 
-// 후방복도 묶음은 맨 아래 층으로, 아니게 된 것은 직접 그린 매장 층으로
+// 후방복도 묶음은 후방복도 층으로, 아니게 된 것은 직접 그린 매장 층으로
 function corridorPlace(svgEl) {
     const layer = ensureSvgLayer(svgEl, 'corridor-layer');
     svgEl.querySelectorAll('#custom-stores-top-layer > g.store-group[data-util-kind="후방복도"]').forEach(g => layer.appendChild(g));
