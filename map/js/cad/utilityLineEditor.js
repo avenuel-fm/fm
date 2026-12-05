@@ -14,10 +14,10 @@ var activeSelectedUtilLineId = null;// 현재 선택된 설비 선분 ID (삭제
 
 // 상단 레이어 필터 상태 (전기, 수도, 가스, 배수 개별 표시 제어)
 var utilLineFilterState = {
-    power: true, // 전기
-    water: true, // 수도
-    gas: true,   // 가스
-    drain: true  // 배수
+    power: false, // 전기
+    water: false, // 수도
+    gas: false,   // 가스
+    drain: false  // 배수
 };
 
 // 설비 4종 스펙 정의 (라디오버튼 연동)
@@ -75,6 +75,8 @@ function hasAnyUtilityStores() {
 }
 
 // 레이어 필터 체크박스 제어
+function utilLineLayerOn(g) { return !!utilLineFilterState[(g._line && g._line.subType) || 'power']; }
+
 function onUtilLineCheckboxChange(type, isChecked) {
     if (type in utilLineFilterState) {
         utilLineFilterState[type] = isChecked;
@@ -159,7 +161,7 @@ function renderFloorUtilityLines() {
 
         // 레이어 필터 가시성 확인
         const sub = line.subType || 'power';
-        if (sub in utilLineFilterState && !utilLineFilterState[sub]) return;
+        const layerOn = !!utilLineFilterState[sub];   // 켠 종류는 늘 보임 · 꺼도 누른 곳 연결선은 보임 (결정 448)
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('class', 'util-line-item-group');
@@ -249,12 +251,12 @@ function renderFloorUtilityLines() {
                 if (labelGroup) labelGroup.style.display = 'block';
             } else {
                 polyline.classList.add('inactive');
-                g.style.display = isSelected ? '' : 'none';   // 연결 안 된 선은 안 보임 (결정 254)
+                g.style.display = isSelected ? '' : 'none';   // 누른 곳과 연결 안 된 선은 안 보임 (결정 254)
                 if (labelGroup) labelGroup.style.display = 'none';
             }
         } else {
             polyline.style.opacity = '1';
-            g.style.display = isSelected ? '' : 'none';   // 평소에는 선이 안 보임. 매장·기능실을 누르면 연결선만 보임
+            g.style.display = isSelected || layerOn ? '' : 'none';   // 평소에는 레이어를 켠 종류만. 매장·기능실을 누르면 연결선만
             if (labelGroup) labelGroup.style.display = isSelected ? 'block' : 'none';
         }
 
@@ -565,7 +567,7 @@ function clearUtilityLineHighlight() {
             line.classList.remove('highlighted', 'inactive');
             line.style.opacity = '1';
         }
-        g.style.display = (activeSelectedUtilLineId && g.getAttribute('data-id') === activeSelectedUtilLineId) ? '' : 'none';   // 평소엔 안 보임
+        g.style.display = utilLineLayerOn(g) || (activeSelectedUtilLineId && g.getAttribute('data-id') === activeSelectedUtilLineId) ? '' : 'none';   // 평소엔 켠 레이어만
         if (badge) badge.style.display = 'none';
     });
     layoutUtilLabels();

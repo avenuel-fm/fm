@@ -55,7 +55,7 @@ function ebTargets() {
     const lines = getFloorUtilityLines(floor.code);
     mapContainer.querySelectorAll('#utility-lines-layer .util-line-item-group').forEach(g => {
         const pl = g.querySelector('.util-feeder-line'), line = lines.find(l => l.id === g.getAttribute('data-id'));
-        if (!pl || !line || (typeof isLayerLocked === 'function' && isLayerLocked(line.subType || 'power'))) return;
+        if (!pl || !line || g.style.display === 'none' || (typeof isLayerLocked === 'function' && isLayerLocked(line.subType || 'power'))) return;
         const pts = ebScreenPts(pl, Array.from(pl.points || []).map(q => ({ x: q.x, y: q.y })));
         if (pts.length >= 2) out.push({ key: 'l:' + line.id, kind: 'line', line, el: pl, pts, label: `${line.sourceName || '매장'} → ${line.targetName || '기능실'} (${line.subTypeLabel || '설비'})` });
     });
@@ -118,7 +118,7 @@ function ebSync() {
     document.body.classList.toggle('eraser-brush', on);
     const layer = mapContainer?.querySelector('#utility-lines-layer');
     if (on && layer) layer.querySelectorAll('.util-line-item-group').forEach(g => {
-        g.style.display = '';
+        g.style.display = utilLineLayerOn(g) ? '' : 'none';   // 끈 레이어는 안 지워짐
         const b = g.querySelector('.util-spec-badge-group'); if (b) b.style.display = 'none';
     });
     else if (!on && layer && document.body.dataset.ebLines && typeof clearUtilityLineHighlight === 'function') clearUtilityLineHighlight();

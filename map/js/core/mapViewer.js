@@ -628,13 +628,15 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
             });
             layer.style.pointerEvents = 'none';   // 그림을 눌러도 매장 그리기·선택을 막지 않음
             layer.style.display = infoLayerOn() ? '' : 'none';
+            const chk = document.getElementById('chk-info-layer');
+            if (chk) chk.checked = infoLayerOn();
             return layer;
         }
         function infoLayerOn() {
-            try { return localStorage.getItem('map_info_layer') !== 'off'; } catch (e) { return true; }
+            try { return localStorage.getItem('map_info_layer2') === 'on'; } catch (e) { return false; }
         }
         function onInfoLayerChange(on) {
-            try { localStorage.setItem('map_info_layer', on ? 'on' : 'off'); } catch (e) { /* 이 기기만 기억 */ }
+            try { localStorage.setItem('map_info_layer2', on ? 'on' : 'off'); } catch (e) { /* 이 기기만 기억 */ }
             const layer = mapContainer.querySelector('#info-layer');
             if (layer) layer.style.display = on ? '' : 'none';
         }

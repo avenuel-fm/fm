@@ -1,7 +1,7 @@
 // ================= 후방복도 (결정 380) =================
 // 업체 도면의 회색 후방 구역(Staff area)을 매장 도형(종류 「후방복도」, 매장 목록·수에는 안 넣음, 결정 426)으로 만듦. 바닥 바로 위 층(#corridor-layer)에 두고,
-// 저장할 때마다 깎기 전 모양(cs.base)에서 외벽 밖과 매장·기능실 자리(둘레 1px)를 빼서 다시 그림 (cs.pathData = 깎은 모양)
-var CORRIDOR_KIND = '후방복도', CORRIDOR_COLOR = '#b4bfcc', CORRIDOR_GAP = 1, CORRIDOR_MIN_AREA = 900;
+// 저장할 때마다 깎기 전 모양(cs.base)에서 외벽 밖과 매장·기능실 자리(틈 없이, 결정 448)를 빼서 다시 그림 (cs.pathData = 깎은 모양)
+var CORRIDOR_KIND = '후방복도', CORRIDOR_COLOR = '#b4bfcc', CORRIDOR_MIN_AREA = 900;
 var corridorSig = {};   // 층마다 마지막으로 깎은 조건 — 같으면 다시 안 깎음
 
 function corridorFlagKey(code) { return `lotte_corridor_init_${code}${typeof getBuildingStorageSuffix === 'function' ? getBuildingStorageSuffix() : ''}`; }
@@ -74,7 +74,7 @@ function corridorInit(floor) {
     mapStore.setItem(corridorFlagKey(floor.code), '1');
 }
 
-// 깎기: base ∩ 외벽 안 − (매장·기능실 + 둘레 1px). 외벽에 닿는 변은 외벽선에 딱 붙음
+// 깎기: base ∩ 외벽 안 − 매장·기능실. 외벽에 닿는 변은 외벽선에 딱 붙음
 function corridorRefit(force) {
     if (typeof polygonClipping === 'undefined' || typeof currentStores === 'undefined') return false;
     const svgEl = mapContainer && mapContainer.querySelector('svg');
@@ -101,10 +101,10 @@ function corridorRefit(force) {
         let res = [[bp.map(q => [q.x, q.y])]];
         try {
             if (area) res = polygonClipping.intersection(res, area);
-            const cut = [], gp = CORRIDOR_GAP;
+            const cut = [];
             others.forEach(c => {
-                if (c.x1 < x0 - gp || c.x0 > x1 + gp || c.y1 < y0 - gp || c.y0 > y1 + gp) return;
-                cut.push([c.pts.map(q => [q.x, q.y])], ...edgeBands(c.pts, gp));
+                if (c.x1 < x0 || c.x0 > x1 || c.y1 < y0 || c.y0 > y1) return;
+                cut.push([c.pts.map(q => [q.x, q.y])]);
             });
             if (cut.length && res.length) res = polygonClipping.difference(res, ...cut);
         } catch (err) { console.warn('후방복도 깎기 실패', err); return; }

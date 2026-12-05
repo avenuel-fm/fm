@@ -61,12 +61,12 @@
                     </label>
                     <div style="font-size:12px; font-weight:700; color:var(--text-main); margin:6px 0 4px; border-top:1px solid var(--border-light); padding-top:6px;">구역 레이어 표시 <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(🔑 = 잠금)</span></div>
                     <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-zone-filter-fire" checked onchange="onZoneCheckboxChange('fire', this.checked)"><input type="checkbox" class="chk-lock" data-lock="fire" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('fire', this.checked)">
+                        <input type="checkbox" id="chk-zone-filter-fire" onchange="onZoneCheckboxChange('fire', this.checked)"><input type="checkbox" class="chk-lock" data-lock="fire" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('fire', this.checked)">
                         <span class="symbol-badge-dot" style="background:#dc2626; color:#ffffff;">🔥</span>
                         <span>방화구역</span>
                     </label>
                     <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-zone-filter-smoke" checked onchange="onZoneCheckboxChange('smoke', this.checked)"><input type="checkbox" class="chk-lock" data-lock="smoke" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('smoke', this.checked)">
+                        <input type="checkbox" id="chk-zone-filter-smoke" onchange="onZoneCheckboxChange('smoke', this.checked)"><input type="checkbox" class="chk-lock" data-lock="smoke" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('smoke', this.checked)">
                         <span class="symbol-badge-dot" style="background:#0284c7; color:#ffffff;">💨</span>
                         <span>제연구획</span>
                     </label>
@@ -92,7 +92,7 @@
                         <span>후방복도</span>
                     </label>
                     <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-info-layer" checked onchange="onInfoLayerChange(this.checked)"><input type="checkbox" class="chk-lock" data-lock="info" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('info', this.checked)">
+                        <input type="checkbox" id="chk-info-layer" onchange="onInfoLayerChange(this.checked)"><input type="checkbox" class="chk-lock" data-lock="info" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('info', this.checked)">
                         <span class="symbol-badge-dot" style="background:#1f3a5f; color:#ffffff; font-size:12px; font-weight:700;">i</span>
                         <span>인포</span>
                     </label>
@@ -103,22 +103,22 @@
                     </label>
                     <div style="font-size:12px; font-weight:700; color:var(--text-main); margin:6px 0 4px; border-top:1px solid var(--border-light); padding-top:6px;">설비 배관/간선 레이어</div>
                     <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-util-power" checked onchange="onUtilLineCheckboxChange('power', this.checked)"><input type="checkbox" class="chk-lock" data-lock="power" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('power', this.checked)">
+                        <input type="checkbox" id="chk-util-power" onchange="onUtilLineCheckboxChange('power', this.checked)"><input type="checkbox" class="chk-lock" data-lock="power" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('power', this.checked)">
                         <span class="symbol-badge-dot" style="background:#dc2626; color:#ffffff;">⚡</span>
                         <span>전기 (EPS)</span>
                     </label>
                     <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-util-water" checked onchange="onUtilLineCheckboxChange('water', this.checked)"><input type="checkbox" class="chk-lock" data-lock="water" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('water', this.checked)">
+                        <input type="checkbox" id="chk-util-water" onchange="onUtilLineCheckboxChange('water', this.checked)"><input type="checkbox" class="chk-lock" data-lock="water" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('water', this.checked)">
                         <span class="symbol-badge-dot" style="background:#0284c7; color:#ffffff;">💧</span>
                         <span>급수 (PS/PD)</span>
                     </label>
                     <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-util-gas" checked onchange="onUtilLineCheckboxChange('gas', this.checked)"><input type="checkbox" class="chk-lock" data-lock="gas" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('gas', this.checked)">
+                        <input type="checkbox" id="chk-util-gas" onchange="onUtilLineCheckboxChange('gas', this.checked)"><input type="checkbox" class="chk-lock" data-lock="gas" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('gas', this.checked)">
                         <span class="symbol-badge-dot" style="background:#eab308; color:#ffffff;">🔥</span>
                         <span>가스</span>
                     </label>
                     <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-util-drain" checked onchange="onUtilLineCheckboxChange('drain', this.checked)"><input type="checkbox" class="chk-lock" data-lock="drain" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('drain', this.checked)">
+                        <input type="checkbox" id="chk-util-drain" onchange="onUtilLineCheckboxChange('drain', this.checked)"><input type="checkbox" class="chk-lock" data-lock="drain" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('drain', this.checked)">
                         <span class="symbol-badge-dot" style="background:#0f172a; color:#ffffff;">🚰</span>
                         <span>배수/오수 (PS/PD)</span>
                     </label>
@@ -694,7 +694,7 @@
     <script src="js/core/geometry.js?v=0.26.103"></script>
     <script src="js/core/grid.js?v=0.26.72"></script>
     <script src="js/core/panZoom.js?v=0.26.72"></script>
-    <script src="js/core/mapViewer.js?v=0.26.100"></script>
+    <script src="js/core/mapViewer.js?v=0.26.108"></script>
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
@@ -703,16 +703,16 @@
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>
     <script src="js/cad/hvacZone.js?v=0.26.105"></script>
-    <script src="js/cad/zoneEditor.js?v=0.26.106"></script>
+    <script src="js/cad/zoneEditor.js?v=0.26.108"></script>
     <script src="js/cad/wallTools.js?v=0.26.98"></script>
     <script src="js/cad/floorEdit.js?v=0.26.72"></script>
-    <script src="js/cad/eraserBrush.js?v=0.26.72"></script>
+    <script src="js/cad/eraserBrush.js?v=0.26.108"></script>
     <script src="js/cad/floorFill.js?v=0.26.72"></script>
     <script src="js/cad/symbolEditor.js?v=0.26.100"></script>
-    <script src="js/cad/edgeFix.js?v=0.26.105"></script>
-    <script src="js/cad/utilityLineEditor.js?v=0.26.103"></script>
+    <script src="js/cad/edgeFix.js?v=0.26.108"></script>
+    <script src="js/cad/utilityLineEditor.js?v=0.26.108"></script>
     <script src="js/cad/routeFinder.js?v=0.26.76"></script>
-    <script src="js/cad/corridor.js?v=0.26.106"></script>
+    <script src="js/cad/corridor.js?v=0.26.108"></script>
     <script src="js/freehand/freehandLayer.js?v=0.26.72"></script>
 
     <!-- 6. 메인 애플리케이션 엔트리 및 부트스트랩 -->

@@ -10,14 +10,17 @@ var tempZoneDrawingGroup = null;
 var activeSelectedZone = null;
 
 var zoneFilterState = {
-    fire: true,
-    smoke: true,
+    fire: false,   // 처음엔 꺼짐 (결정 448)
+    smoke: false,
     wall: true,
     floor: false,  // 바닥은 평소 흰색이라 안 보임. 켜면 검은 점선 (결정 216)
     hvac: false    // 공조존은 평소 숨김 · 공조실을 누르면 그 번호만 (결정 426)
 };
 
+var zoneAutoOn = new Set();   // 그리려고 저절로 켠 레이어 — 구역 그리기를 끝내면 다시 끔
+
 function onZoneCheckboxChange(category, isChecked) {
+    zoneAutoOn.delete(category);
     zoneFilterState[category] = isChecked;
     if (category === 'hvac') return hvacSync();
     if (category === 'floor') {   // 바닥: 도형은 늘 그려져 있고, 켜면 검은 점선 테두리만 보임
@@ -166,6 +169,12 @@ function bringZoneLayersToFront() {
                 drawingZonePoints = []; lastWallSnap = null;
                 showToast('그리던 선은 지웠습니다.', 1500);
             }
+            if (isZoneDrawingMode && (cat === 'fire' || cat === 'smoke') && !zoneFilterState[cat]) {   // 그리는 종류의 레이어는 켬
+                const chk = document.getElementById('chk-zone-filter-' + cat);
+                if (chk) chk.checked = true;
+                onZoneCheckboxChange(cat, true);
+                zoneAutoOn.add(cat);
+            }
             currentZoneCategory = cat;   // 'fire' | 'smoke' | 'wall' | 'floor' | 'erase'
             const isErase = cat === 'erase';
             ['fire', 'smoke', 'wall', 'floor', 'hvac'].forEach(c => {
@@ -263,6 +272,7 @@ function bringZoneLayersToFront() {
 
         function exitAddZoneMode() {
             isZoneDrawingMode = false;
+            zoneAutoOn.forEach(c => { const chk = document.getElementById('chk-zone-filter-' + c); if (chk) chk.checked = false; onZoneCheckboxChange(c, false); });
             if (currentZoneCategory === 'erase') currentZoneCategory = zoneCatBeforeEraser || 'fire';   // 지우개는 한 번 쓰면 꺼짐
             if (typeof ebSync === 'function') ebSync();
             deselectWallZone();
