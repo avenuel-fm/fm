@@ -1118,6 +1118,17 @@ var lastCreatedStoreId = null;
 
             pushUndoState('매장 추가');
 
+            // 있던 매장·기능실을 넘겨 그리면 겹친 폭의 가운데가 경계 — 양쪽을 고침 (결정 450). 대부분 안에 든 것은 그린 대로
+            currentStores.forEach(s => {
+                if (!s.polygonElement || isCorridorEl(s.polygonElement) || isImmutableStore(s.name) || !edgeMovable(s)) return;
+                const dense = wallDensePts(s.polygonElement), r = edgeSplit(dense || shapePts(s.polygonElement), drawingPoints);
+                if (!r || r === 'inside') return;
+                s.polygonElement.setAttribute('d', pointsToPathD(dense ? wallSimplify(r.a, 0.3) : r.a));
+                persistCustomShape(s.polygonElement);
+                shapeRelabel(s, true);
+                drawingPoints = rawPts = r.b;
+            });
+
             const svgEl = mapContainer.querySelector('svg');
             if (!svgEl) return;
 

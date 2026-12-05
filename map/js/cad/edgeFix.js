@@ -1,15 +1,16 @@
 /* ==========================================================================
-   edgeFix.js - 이미 그린 도형의 맞닿는 면 맞추기 (결정 438)
-   좁은 틈·겹침(고른 값 이하)만. 매장은 두고 기능실을 맞춤, 매장끼리면 직접 그린 쪽.
-   공조존은 공조존끼리만: 먼저 그린 존은 두고 나중 존을 맞춤 (결정 440). 층마다 미리보기 → 「이 층 적용」
-   후방복도는 깎기 전 모양(base)을 옆 매장에 맞춤. 외벽에 닿는 점은 안 옮기고, 모양 차이 EDGE_THIN_TOL 안에서 점만 줄임 (결정 448)
-   shortcut: 곡선이 있는 도형과 <polygon> 은 안 움직임(맞춰지는 상대는 됨) — 남는 곳이 나오면 그때 다룸
+   edgeFix.js - 이미 그린 도형 정리 (결정 438·448·450). 층마다 미리보기 → 「이 층 적용」
+   「도형 맞춤 정리」: 곧은 변의 점을 직선으로(거의 수직·수평은 정확히) → 겹친 곳은 가운데에서 나눔 → 좁은 틈 붙임.
+     한쪽이 대부분(절반 넘게) 안에 든 겹침은 안 나눔. 공조존은 공조존끼리(먼저 그린 존 고정).
+   「외벽 맞춤 정리」: 외벽 가까운 점을 외벽선에 붙이고, 모양 차이 EDGE_THIN_TOL 안에서 점을 줄임.
+   후방복도는 깎기 전 모양(base)을 고침. 잠긴 레이어는 안 건드림.
+   shortcut: <polygon> 도형은 안 움직임(맞춰지는 상대는 됨) — 남는 곳이 나오면 그때 다룸
    ========================================================================== */
 var EDGE_FIX_TOL = 8;
-var EDGE_WALL_NEAR = 4, EDGE_THIN_TOL = 1;   // 외벽에서 이 안이면 외벽에 닿은 점 · 줄여도 되는 모양 차이
+var EDGE_WALL_NEAR = 6, EDGE_THIN_TOL = 1, EDGE_STRAIGHT_TOL = 3;   // 외벽에 닿은 점 거리 · 외벽 점 줄이기 차이 · 직선으로 볼 어긋남
 var edgeFixState = null;   // { list: [{ name, pts, d, el | zone, next }], at, undo: [{ el, d } | { zone, next }] }
 
-// 외벽에 닿은 점인지 (외벽을 안 그린 층은 늘 아님)
+// 외벽에 닿은 점이면 외벽선 위 가장 가까운 자리, 아니면 null (외벽을 안 그린 층은 늘 null)
 function edgeFixOnWall() {
     const segs = [];
     wallZonesOf(wallFloorCode()).forEach(z => {
@@ -17,11 +18,89 @@ function edgeFixOnWall() {
         for (let i = 1; i < P.length; i++) segs.push([P[i - 1], P[i]]);
         if (z.geometry === 'polygon' && P.length >= 3) segs.push([P[P.length - 1], P[0]]);
     });
-    return p => segs.some(([a, b]) => { const q = projectPointToSegment(p, a, b); return Math.hypot(p.x - q.x, p.y - q.y) <= EDGE_WALL_NEAR; });
+    return p => {
+        let best = null, bd = EDGE_WALL_NEAR;
+        segs.forEach(([a, b]) => { const q = projectPointToSegment(p, a, b), d = Math.hypot(p.x - q.x, p.y - q.y); if (d <= bd) { bd = d; best = q; } });
+        return best;
+    };
 }
+const edgeNear = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const edgeRound = pts => pts.map(p => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 })).filter((p, i, l) => edgeNear(p, l[(i + l.length - 1) % l.length]) > 0.15);
+const edgeChanged = (a, b) => a.length !== b.length || a.some((p, i) => edgeNear(p, b[i]) > 0.15);
+
+// 곧은 변의 점 없애기(어긋남 tol 안) + 거의 수직·수평인 변은 정확히. fixed(p) 인 점(외벽)은 그대로
+function edgeStraighten(pts, fixed, tol) {
+    const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    let from = 0;
+    pts.forEach((p, i) => { if (Math.hypot(p.x - cx, p.y - cy) > Math.hypot(pts[from].x - cx, pts[from].y - cy)) from = i; });   // 가장 먼 모서리에서 시작
+    const ring = pts.slice(from).concat(pts.slice(0, from + 1)), out = [];
+    let i = 0;
+    for (let j = 1; j < ring.length; j++) {
+        if (j < ring.length - 1 && !(fixed && fixed(ring[j]))) continue;
+        out.push(...wallSimplify(ring.slice(i, j + 1), tol).slice(0, -1));
+        i = j;
+    }
+    const q = out.map(p => ({ x: p.x, y: p.y, w: !!(fixed && fixed(p)) }));
+    q.forEach((a, k) => {
+        const b = q[(k + 1) % q.length], dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y);
+        if (a.w || b.w) return;
+        if (dx && dx <= tol && dy >= dx * 8) a.x = b.x = (a.x + b.x) / 2;
+        else if (dy && dy <= tol && dx >= dy * 8) a.y = b.y = (a.y + b.y) / 2;
+    });
+    const res = edgeRound(q);
+    return res.length >= 3 ? res : pts;
+}
+
+// 겹친 두 도형을 겹친 폭의 가운데에서 나눔 → { a, b } · 안 겹치면 null · 대부분 안에 들었거나 두 조각이 나면 'inside'
+function edgeSplit(a, b, thin) {   // thin 이하로 얇은 겹침은 안 나눔 (틈 붙이기가 한 줄로 만듦)
+    if (typeof polygonClipping === 'undefined') return null;
+    const R = l => [l.map(p => [p.x, p.y])], area = polys => polys.reduce((t, p) => t + ringArea(p[0]), 0);
+    const box = l => [Math.min(...l.map(p => p.x)), Math.min(...l.map(p => p.y)), Math.max(...l.map(p => p.x)), Math.max(...l.map(p => p.y))];
+    const A = box(a), B = box(b);
+    if (A[0] >= B[2] || B[0] >= A[2] || A[1] >= B[3] || B[1] >= A[3]) return null;
+    try {
+        const inter = polygonClipping.intersection(R(a), R(b)).filter(p => ringArea(p[0]) > 5);
+        if (!inter.length) return null;
+        const aa = ringArea(R(a)[0]), ab = ringArea(R(b)[0]);
+        if (area(inter) > 0.5 * Math.min(aa, ab)) return 'inside';
+        const mid = l => ({ x: l.reduce((t, p) => t + p.x, 0) / l.length, y: l.reduce((t, p) => t + p.y, 0) / l.length });
+        const ca = mid(a), cb = mid(b), dl = edgeNear(ca, cb) || 1, d = { x: (ca.x - cb.x) / dl, y: (ca.y - cb.y) / dl };
+        const cutA = [], cutB = [];
+        inter.forEach(poly => {
+            const r = poly[0];
+            let u = null, best = 0;   // 두 도형을 잇는 방향에 가로놓인 가장 긴 변 = 경계 방향
+            for (let i = 1; i < r.length; i++) {
+                const ex = r[i][0] - r[i - 1][0], ey = r[i][1] - r[i - 1][1], v = Math.abs(ex * d.y - ey * d.x), L = Math.hypot(ex, ey);
+                if (L && v > best) { best = v; u = { x: ex / L, y: ey / L }; }
+            }
+            if (!u) return;
+            let n = { x: -u.y, y: u.x };
+            if (n.x * d.x + n.y * d.y < 0) n = { x: -n.x, y: -n.y };   // n 은 b → a 쪽
+            const t = r.map(q => q[0] * n.x + q[1] * n.y), m = (Math.min(...t) + Math.max(...t)) / 2;
+            if (Math.max(...t) - Math.min(...t) <= (thin || 0)) return;
+            const o = { x: r[0][0] + n.x * (m - t[0]), y: r[0][1] + n.y * (m - t[0]) }, H = 1e5;
+            const half = s => [[[o.x - u.x * H, o.y - u.y * H], [o.x + u.x * H, o.y + u.y * H], [o.x + u.x * H + n.x * H * s, o.y + u.y * H + n.y * H * s], [o.x - u.x * H + n.x * H * s, o.y - u.y * H + n.y * H * s]]];
+            cutA.push(...polygonClipping.intersection(poly, half(-1)));
+            cutB.push(...polygonClipping.intersection(poly, half(1)));
+        });
+        if (!cutA.length && !cutB.length) return null;
+        const take = (src, cut) => {
+            if (!cut.length) return src;
+            const rs = outerRings(polygonClipping.difference(R(src), ...cut)).sort((x, y) => ringArea(y) - ringArea(x));
+            if (!rs.length || (rs[1] && ringArea(rs[1]) > 0.1 * ringArea(rs[0]))) return null;
+            const ring = rs[0].map(q => ({ x: q[0], y: q[1] }));
+            if (ring.length > 1 && edgeNear(ring[0], ring[ring.length - 1]) < 0.01) ring.pop();
+            const res = edgeRound(ring);
+            return res.length >= 3 ? res : null;
+        };
+        const na = take(a, cutA), nb = take(b, cutB);
+        return na && nb ? { a: na, b: nb } : 'inside';
+    } catch (err) { console.warn('겹침 나누기 실패', err); return null; }
+}
+
 // 외벽에 이어 닿은 점 묶음만 줄임 (묶음의 양 끝 점은 남김) → 줄어든 점 목록 또는 null
 function edgeFixThin(pts, onWall) {
-    const wall = pts.map(onWall), from = Math.max(0, wall.indexOf(false));   // 외벽 아닌 점에서 시작해 묶음이 안 끊기게
+    const wall = pts.map(p => !!onWall(p)), from = Math.max(0, wall.indexOf(false));   // 외벽 아닌 점에서 시작해 묶음이 안 끊기게
     const ring = pts.slice(from).concat(pts.slice(0, from)), on = wall.slice(from).concat(wall.slice(0, from));
     const out = [];
     for (let i = 0; i < ring.length;) {
@@ -61,37 +140,58 @@ function edgeFixPoints(pts, fixed, tol, keep) {   // keep(p) 인 점은 안 옮�
     return moved ? out : null;
 }
 
-// 이 층에서 맞출 도형 목록. 순서: 원래 매장 → 그린 매장 → 원래 기능실 → 그린 기능실 (뒤의 것이 앞의 것에 맞춤)
-function edgeFixPlan(tol) {
-    const rank = s => (s.type === 'utility' ? 2 : 0) + (s.isCustom ? 1 : 0);
-    const stores = currentStores.filter(s => s.polygonElement && !isCorridorEl(s.polygonElement) && !isImmutableStore(s.name))
-        .sort((a, b) => rank(a) - rank(b));
-    const done = [], list = [], onWall = edgeFixOnWall();
-    const nearBy = (pts) => {
-        const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min(...xs) - tol, x1 = Math.max(...xs) + tol, y0 = Math.min(...ys) - tol, y1 = Math.max(...ys) + tol;
-        return done.filter(f => f.some((p, i) => { const q = f[(i + 1) % f.length]; return Math.max(p.x, q.x) >= x0 && Math.min(p.x, q.x) <= x1 && Math.max(p.y, q.y) >= y0 && Math.min(p.y, q.y) <= y1; }));
-    };
-    stores.forEach(s => {
-        const el = s.polygonElement;
-        let pts = shapePts(el);
-        if (pts.length < 3) return;
-        const movable = el.tagName.toLowerCase() === 'path' && !/[CcSsQqTtAa]/.test(el.getAttribute('d'));
-        if (movable) {
-            const fixed = nearBy(pts), snapped = fixed.length && edgeFixPoints(pts, fixed, tol, onWall);
-            const next = edgeFixThin(snapped || pts, onWall) || snapped;
-            if (next) { list.push({ name: StoreBook.show(s.name), el, pts, d: pointsToPathD(next) }); pts = next; }
-        }
-        done.push(pts);
-    });
-    const locked = k => typeof isLayerLocked === 'function' && isLayerLocked(k);
+// 움직일 수 있는 도형인지 (<path> · 지울 수 있는 매장 · 안 잠긴 레이어)
+function edgeMovable(s) {
+    const locked = typeof isLayerLocked === 'function' && isLayerLocked(s.type === 'utility' ? 'utility' : 'store');
+    return !locked && s.polygonElement.tagName.toLowerCase() === 'path';
+}
+// 이 층에서 고칠 도형 목록. mode 'shape' | 'wall'. 순서: 원래 매장 → 그린 매장 → 원래 기능실 → 그린 기능실 (틈은 뒤의 것이 앞의 것에 맞춤)
+// 돌려주는 목록의 inside = 한쪽이 안에 들어 못 나눈 겹침(점 목록들)
+function edgeFixPlan(tol, mode) {
+    const rank = s => (s.type === 'utility' ? 2 : 0) + (s.isCustom ? 1 : 0), locked = k => typeof isLayerLocked === 'function' && isLayerLocked(k);
+    const onWall = edgeFixOnWall(), wallSnapAll = pts => edgeRound(pts.map(p => onWall(p) || p));
+    const wallFix = pts => { const q = wallSnapAll(pts); return edgeFixThin(q, onWall) || q; };
+    const shapes = currentStores.filter(s => s.polygonElement && !isCorridorEl(s.polygonElement) && !isImmutableStore(s.name))
+        .sort((a, b) => rank(a) - rank(b)).map(s => {
+            const el = s.polygonElement, dense = wallDensePts(el), orig = dense ? edgeRound(dense) : shapePts(el);
+            return { name: StoreBook.show(s.name), el, orig, curve: !!dense, movable: edgeMovable(s), pts: orig, touched: false };
+        }).filter(o => o.orig.length >= 3);
     if (!locked('corridor')) getCustomStores(wallFloorCode()).filter(c => c.kind === CORRIDOR_KIND && c.base).forEach(c => {
-        const pts = parseSvgPathPoints(c.base);
-        if (pts.length < 3) return;
-        const fixed = nearBy(pts), snapped = fixed.length && edgeFixPoints(pts, fixed, tol, onWall);
-        const next = edgeFixThin(snapped || pts, onWall) || snapped;
-        if (next) list.push({ name: c.name, cor: c.id, pts, base: c.base, d: pointsToPathD(next) });
+        const orig = parseSvgPathPoints(c.base);
+        if (orig.length >= 3) shapes.push({ name: c.name, cor: c.id, base: c.base, orig, movable: true, pts: orig, touched: false });
     });
-    if (locked('hvac')) return list;
+    const inside = [];
+    if (mode === 'wall') {
+        shapes.forEach(o => {
+            if (!o.movable || !o.orig.some(p => onWall(p))) return;
+            const next = wallFix(o.curve ? wallSimplify(o.orig, 0.3) : o.orig);
+            if (next.length >= 3 && edgeChanged(o.orig, next)) { o.pts = next; o.touched = true; }
+        });
+    } else {
+        const set = (o, next) => { if (edgeChanged(o.pts, next)) { o.pts = next; o.touched = true; } };
+        shapes.forEach(o => { if (o.movable && !o.curve) set(o, edgeStraighten(o.orig, onWall, EDGE_STRAIGHT_TOL)); });
+        const real = shapes.filter(o => o.cor === undefined);   // 후방복도는 저절로 깎이므로 안 나눔
+        real.forEach((o, i) => real.slice(i + 1).forEach(p => {
+            if (!o.movable || !p.movable) return;
+            const r = edgeSplit(o.pts, p.pts, EDGE_STRAIGHT_TOL);
+            if (r === 'inside') inside.push(ringArea(o.pts.map(q => [q.x, q.y])) < ringArea(p.pts.map(q => [q.x, q.y])) ? o.pts : p.pts);
+            else if (r) { set(o, r.a); set(p, r.b); }
+        }));
+        const done = [];
+        shapes.forEach(o => {
+            const xs = o.pts.map(p => p.x), ys = o.pts.map(p => p.y), x0 = Math.min(...xs) - tol, x1 = Math.max(...xs) + tol, y0 = Math.min(...ys) - tol, y1 = Math.max(...ys) + tol;
+            const fixed = done.filter(f => f.some((p, i) => { const q = f[(i + 1) % f.length]; return Math.max(p.x, q.x) >= x0 && Math.min(p.x, q.x) <= x1 && Math.max(p.y, q.y) >= y0 && Math.min(p.y, q.y) <= y1; }));
+            const next = o.movable && fixed.length && edgeFixPoints(o.pts, fixed, tol, onWall);
+            if (next) set(o, next);
+            done.push(o.pts);
+        });
+    }
+    const list = shapes.filter(o => o.touched).map(o => {
+        const pts = o.curve ? wallSimplify(o.pts, 0.3) : o.pts;
+        return o.cor === undefined ? { name: o.name, el: o.el, pts: o.orig, d: pointsToPathD(pts) } : { name: o.name, cor: o.cor, base: o.base, pts: o.orig, d: pointsToPathD(pts) };
+    });
+    list.inside = inside;
+    if (mode === 'wall' || locked('hvac')) return list;
     const zones = [];
     hvacZonesOf(wallFloorCode()).forEach(z => {
         let pts = z.points;
@@ -102,11 +202,14 @@ function edgeFixPlan(tol) {
     return list;
 }
 
-function openEdgeFix() {
+function openEdgeFix(mode) {
     if (mapStore.readOnly()) return;
+    mode = mode === 'wall' ? 'wall' : 'shape';
+    if (mode === 'wall' && !wallZonesOf(wallFloorCode()).length) { showToast('이 층에는 그려 둔 외벽이 없습니다.', 2000); return; }
+    if (edgeFixState) closeEdgeFix();
     if (isDrawingMode) exitAddStoreMode();
     closeAllPopovers();
-    edgeFixState = { list: [], at: -1, undo: null };
+    edgeFixState = { mode, list: [], at: -1, undo: null };
     hvacSync();   // 정리 중에는 공조존도 보임
     edgeFixRefresh();
 }
@@ -119,7 +222,7 @@ function closeEdgeFix() {
 function edgeFixRefresh(tol) {
     if (!edgeFixState) return;
     if (tol) EDGE_FIX_TOL = tol;
-    edgeFixState.list = edgeFixPlan(EDGE_FIX_TOL);
+    edgeFixState.list = edgeFixPlan(EDGE_FIX_TOL, edgeFixState.mode);
     edgeFixState.at = -1;
     edgeFixDraw();
 }
@@ -134,13 +237,19 @@ function edgeFixDraw() {
         p.setAttribute('d', it.d);
         Object.entries({ fill: 'rgba(220,38,38,.18)', stroke: '#dc2626', 'stroke-width': '2', 'vector-effect': 'non-scaling-stroke' }).forEach(([n, v]) => p.setAttribute(n, v));
     });
+    (st.list.inside || []).forEach(pts => {
+        const p = g.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+        p.setAttribute('d', pointsToPathD(pts));
+        Object.entries({ fill: 'none', stroke: '#dc2626', 'stroke-width': '2', 'stroke-dasharray': '5 4', 'vector-effect': 'non-scaling-stroke' }).forEach(([n, v]) => p.setAttribute(n, v));
+    });
     let bar = document.getElementById('edge-fix-bar');
     if (!bar) { bar = document.createElement('div'); bar.id = 'edge-fix-bar'; bar.className = 'drawing-guide-banner'; document.getElementById('viewport').appendChild(bar); }
     const n = st.list.length;
     bar.style.display = 'flex';
-    bar.innerHTML = `<div class="guide-content" style="flex-wrap:wrap; gap:8px;"><strong>도형 맞춤 정리</strong>
+    bar.innerHTML = `<div class="guide-content" style="flex-wrap:wrap; gap:8px;"><strong>${st.mode === 'wall' ? '외벽' : '도형'} 맞춤 정리</strong>
         <span id="edge-fix-count">${n ? `이 층에서 맞출 도형 ${n}개 (빨간 표시)${st.at >= 0 ? ` · ${st.at + 1}번째 「${escapeHtml(st.list[st.at].name)}」` : ''}` : '이 층에서 맞출 도형이 없습니다'}</span>
-        <label>맞출 틈·겹침 <select id="edge-fix-tol">${[4, 8, 16, 30].map(v => `<option value="${v}" ${v === EDGE_FIX_TOL ? 'selected' : ''}>${v}</option>`).join('')}</select> 이하</label></div>
+        ${(st.list.inside || []).length ? `<span>안에 든 겹침 ${st.list.inside.length}곳(점선)은 그대로</span>` : ''}
+        <label ${st.mode === 'wall' ? 'hidden' : ''}>맞출 틈 <select id="edge-fix-tol">${[4, 8, 16, 30].map(v => `<option value="${v}" ${v === EDGE_FIX_TOL ? 'selected' : ''}>${v}</option>`).join('')}</select> 이하</label></div>
         <div style="display:flex; gap:6px;">
         <button type="button" class="btn-guide-close" id="edge-fix-prev" ${n ? '' : 'disabled'}>◀ 이전</button>
         <button type="button" class="btn-guide-close" id="edge-fix-next" ${n ? '' : 'disabled'}>다음 ▶</button>
