@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.103"></script>
-<script>window.WS_VERSION = '0.26.103';</script>
-<script src="offline.js?v=0.26.103"></script>
-<script src="ws-api.js?v=0.26.103"></script>
+<script src="config.js?v=0.26.104"></script>
+<script>window.WS_VERSION = '0.26.104';</script>
+<script src="offline.js?v=0.26.104"></script>
+<script src="ws-api.js?v=0.26.104"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,7 +195,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ttl{display:flex;flex-direction:column;flex:1 1 150px;min-width:0}
 .ttl small{font-size:var(--size-s);color:var(--muted);white-space:nowrap}
 .ttl b{font-size:var(--size-l)}.ttl .ttlv{margin-left:var(--sp-1);font-size:var(--size-s);font-weight:400;opacity:.7;white-space:nowrap}
-.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap}
+.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap}.me,.me~.btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}
 .grid6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 @media(min-width:700px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{background:var(--white);border:1px solid var(--line2);border-radius:var(--radius);padding:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-1);min-height:104px;cursor:pointer;text-align:left}
@@ -861,7 +861,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.103' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.104' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
