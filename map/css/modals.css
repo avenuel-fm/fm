@@ -552,6 +552,8 @@ svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !i
 .hvac-zone.pulse > polygon { animation: hvac-breath 2.4s ease-in-out infinite, hvac-march 1s linear infinite; stroke-dasharray: 14 9; stroke-width: 4; }
 @keyframes hvac-breath { 0%, 100% { fill-opacity: .25; } 50% { fill-opacity: .65; } }
 @keyframes hvac-march { from { stroke-dashoffset: 23; } to { stroke-dashoffset: 0; } }
+/* 휴대폰·태블릿: 깜빡임·흐르는 점선 멈춤 (결정 438) */
+@media (pointer: coarse) { .hvac-zone.pulse > polygon { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .hvac-zone.pulse > polygon { animation: none; } }
 #hvac-edit-handles * { touch-action: none; }
 #hvac-legend { position: absolute; left: 16px; bottom: 80px; z-index: 40; max-width: min(360px, calc(100% - 32px)); max-height: 45%; overflow: auto; background: #fff; border: 1px solid #D8DDE5; border-radius: 2px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(30,58,95,.18); color: #18202B; font-size: 13px; cursor: default; }

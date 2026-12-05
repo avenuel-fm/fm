@@ -1304,7 +1304,7 @@ function bringZoneLayersToFront() {
         }
 
         // 고치는 동안만 보이는 표시: 저장하지 않고, 이미 저장돼 버린 것은 열 때 지움 (11-28 1층 남은 크기 조절 틀)
-        var MAP_TEMP_SEL = '#shape-edit-handles, #hvac-edit-handles, #temp-symbol-preview, #temp-util-drawing-polyline, #scale-measure-temp-layer';
+        var MAP_TEMP_SEL = '#shape-edit-handles, #hvac-edit-handles, #temp-symbol-preview, #temp-util-drawing-polyline, #scale-measure-temp-layer, #edge-fix-layer';
         function syncSvgCache() {
             const floor = FLOORS[currentFloorIdx];
             const svgEl = mapContainer.querySelector('svg');

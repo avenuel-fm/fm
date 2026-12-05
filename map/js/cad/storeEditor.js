@@ -1112,7 +1112,7 @@ var lastCreatedStoreId = null;
                 const snapped = utilityShapeFor(drawingPoints, null);   // 옆 도형에 1px 띄워 붙음, 겹친 곳은 그린 대로 (결정 380)
                 if (snapped.length >= 3 && snapped.some((q, i) => !drawingPoints[i] || Math.hypot(q.x - drawingPoints[i].x, q.y - drawingPoints[i].y) > 0.05)) {
                     drawingPoints = snapped;
-                    showToast('옆 도형에 1px 띄워 붙였습니다.', 1500);
+                    showToast('옆 도형에 맞닿게 붙였습니다.', 1500);
                 }
             } catch (err) { console.warn('매장 피하기 실패, 그린 그대로', err); }
 

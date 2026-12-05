@@ -195,13 +195,12 @@
             return outerRings(polygonClipping.difference(rings.map(r => [r]), ...cut));
         }
 
-        // 매장·기능실 자석 (결정 380, 전: 결정 316): 다른 도형 변 가까이(화면 12px) 꼭짓점을 그 변에서 1px 띄워 붙임.
+        // 매장·기능실 자석 (결정 438, 전: 380 의 1px 띄움): 다른 도형 모서리(먼저)·변 가까이(화면 12px) 꼭짓점을 틈 없이 붙임.
         // 이미 겹친(침범한) 도형은 자르지 않고 그린 대로 — 보이는 순서(기능실이 매장 위)로 가림
-        var SHAPE_GAP = 1, UTIL_STORE_GAP = SHAPE_GAP;
-        function isCorridorEl(el) { return !!(el && el.closest && el.closest('[data-util-kind="후방복도"]')); }
+                function isCorridorEl(el) { return !!(el && el.closest && el.closest('[data-util-kind="후방복도"]')); }
         function utilityShapeFor(raw, skipEl) {
             if (typeof polygonClipping === 'undefined' || raw.length < 3) return raw;
-            const R = SHAPE_SNAP_PX / (typeof scale !== 'undefined' && scale ? scale : 1), g = SHAPE_GAP;
+            const R = SHAPE_SNAP_PX / (typeof scale !== 'undefined' && scale ? scale : 1);
             const ring = raw.map(p => [p.x, p.y]);
             const sq = c => [c.pts.map(p => [p.x, p.y])];
             const near = shapeSnapPolys().filter(c => c.el !== skipEl && c.pts.length >= 3
@@ -209,20 +208,16 @@
                 && !polygonClipping.intersection([ring], sq(c)).some(p => ringArea(p[0]) > 1));
             if (!near.length) return raw;
             let pts = raw.map(p => {
-                let best = null;
-                near.forEach(c => c.pts.forEach((a, i) => {
-                    const b = c.pts[(i + 1) % c.pts.length], q = projectPointToSegment(p, a, b), d = Math.hypot(q.x - p.x, q.y - p.y);
-                    if (d > R || (best && d >= best.d)) return;
-                    const L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-                    let nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L;
-                    if (isPointInsidePolygon({ x: q.x + nx, y: q.y + ny }, c.pts)) { nx = -nx; ny = -ny; }   // 그 도형 밖 쪽으로
-                    best = { d, x: q.x + nx * g, y: q.y + ny * g };
+                let best = null, bd = R;
+                near.forEach(c => c.pts.forEach(q => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d <= bd) { bd = d; best = q; } }));
+                if (!best) near.forEach(c => c.pts.forEach((a, i) => {
+                    const q = projectPointToSegment(p, a, c.pts[(i + 1) % c.pts.length]), d = Math.hypot(q.x - p.x, q.y - p.y);
+                    if (d <= bd) { bd = d; best = q; }
                 }));
                 return best ? { x: best.x, y: best.y } : p;
             });
-            // 모서리 어긋남 정리: 붙은 도형 둘레 1px 안은 비움
-            const cut = []; near.forEach(c => cut.push(sq(c), ...edgeBands(c.pts, g - 0.01)));
-            const rs = outerRings(polygonClipping.difference([pts.map(p => [p.x, p.y])], ...cut));
+            // 모서리 어긋남 정리: 붙은 도형과 겹친 자리는 뺌
+            const rs = outerRings(polygonClipping.difference([pts.map(p => [p.x, p.y])], ...near.map(sq)));
             if (rs.length) pts = rs.reduce((a, r) => ringArea(r) > ringArea(a) ? r : a).map(q => ({ x: q[0], y: q[1] }));
             return pts.map(q => ({ x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }));
         }

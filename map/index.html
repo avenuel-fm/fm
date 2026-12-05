@@ -7,7 +7,7 @@
         <!-- 모듈형 스타일시트 -->
     <link rel="stylesheet" href="css/common.css?v=0.26.72">
     <link rel="stylesheet" href="css/layout.css?v=0.26.77">
-    <link rel="stylesheet" href="css/modals.css?v=0.26.100">
+    <link rel="stylesheet" href="css/modals.css?v=0.26.103">
     <link rel="stylesheet" href="css/cad-tools.css?v=0.26.102">
 </head>
 <body>
@@ -260,6 +260,7 @@
                     <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     <span><strong>다각형 드로잉 모드:</strong> 도면 클릭 꼭짓점 연결 (Enter: 완성, ESC: 취소)</span><button type="button" class="zone-toggle-btn btn-toggle-ortho" onclick="toggleGlobalOrthoMode()" title="직각 스냅 (단축키: Shift)">📐 직각 (Shift)</button>
                 </div>
+                <button type="button" class="btn-guide-close" id="btn-edge-fix" onclick="openEdgeFix()">도형 맞춤 정리</button>
                 <button class="btn-guide-close" onclick="exitAddStoreMode()">드로잉 완료</button>
             </div>
 
@@ -690,25 +691,26 @@
     <script src="js/storage/undoManager.js?v=0.26.72"></script>
 
     <!-- 4. 코어 기하학 연산, 바닥 그리드, 줌/팬, 도면 뷰어 -->
-    <script src="js/core/geometry.js?v=0.26.72"></script>
+    <script src="js/core/geometry.js?v=0.26.103"></script>
     <script src="js/core/grid.js?v=0.26.72"></script>
     <script src="js/core/panZoom.js?v=0.26.72"></script>
     <script src="js/core/mapViewer.js?v=0.26.100"></script>
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
-    <script src="js/cad/storeEditor.js?v=0.26.100"></script>
+    <script src="js/cad/storeEditor.js?v=0.26.103"></script>
     <script src="js/cad/storeExcel.js?v=0.26.98"></script>
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>
     <script src="js/cad/hvacZone.js?v=0.26.102"></script>
-    <script src="js/cad/zoneEditor.js?v=0.26.102"></script>
+    <script src="js/cad/zoneEditor.js?v=0.26.103"></script>
     <script src="js/cad/wallTools.js?v=0.26.98"></script>
     <script src="js/cad/floorEdit.js?v=0.26.72"></script>
     <script src="js/cad/eraserBrush.js?v=0.26.72"></script>
     <script src="js/cad/floorFill.js?v=0.26.72"></script>
     <script src="js/cad/symbolEditor.js?v=0.26.100"></script>
-    <script src="js/cad/utilityLineEditor.js?v=0.26.100"></script>
+    <script src="js/cad/edgeFix.js?v=0.26.103"></script>
+    <script src="js/cad/utilityLineEditor.js?v=0.26.103"></script>
     <script src="js/cad/routeFinder.js?v=0.26.76"></script>
     <script src="js/cad/corridor.js?v=0.26.98"></script>
     <script src="js/freehand/freehandLayer.js?v=0.26.72"></script>

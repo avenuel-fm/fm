@@ -341,7 +341,9 @@ function layoutUtilLabels() {
 var UTIL_LABEL_LINE = 14;
 function utilDefaultLabel(line) {
     const base = line.specText ? `${line.subTypeLabel || ''} (${line.specText})` : (line.subTypeLabel || '설비');
-    return line.originName ? `${base}/${line.originName}` : base;   // 다른 층에서 시작한 선은 「/1층 3번 EPS」 (결정 366)
+    if (!line.originName) return base;
+    const floor = line.originFloor && typeof floorLabel === 'function' ? floorLabel(line.originFloor) + ' ' : '';
+    return `${base}/${floor}${floor ? stripFloorName(line.originName) : line.originName}`;   // 몇 층에서 왔는지 (결정 438)   // 다른 층에서 시작한 선은 「/1층 3번 EPS」 (결정 366)
 }
 function utilLabelLines(line) { return (line.labelText || utilDefaultLabel(line)).split('\n'); }
 function utilTextWidth(t) {
@@ -480,13 +482,15 @@ window.addEventListener('keydown', (e) => {
 // ---- 연결선의 양 끝이 어느 도형인지 (결정 434) ----
 // 도형의 id(…StoreId)는 목록 순번이라 매장을 지우거나 새로 그리면 밀려 엉뚱한 매장에 붙음 → 쓰지 않음.
 // 매장 고유번호(…Book) → 이름(같은 이름이 여럿이면 선 끝에 가까운 것) → 이름이 바뀌었으면 선 끝에 닿은 도형
-function utilEndDistance(pt, store) {
-    const b = store.polygonElement.getBBox();
-    return Math.hypot(Math.max(b.x - pt.x, 0, pt.x - b.x - b.width), Math.max(b.y - pt.y, 0, pt.y - b.y - b.height));
+function utilEndDistance(pt, store) {      // 도형 안이면 0, 밖이면 가장 가까운 변까지 (네모 범위로 재면 ㄱ자 도형이 잘못 잡힘)
+    const pts = shapePts(store.polygonElement);
+    if (pts.length < 3) return Infinity;
+    if (isPointInsidePolygon(pt, pts)) return 0;
+    return Math.min(...pts.map((a, i) => { const q = projectPointToSegment(pt, a, pts[(i + 1) % pts.length]); return Math.hypot(q.x - pt.x, q.y - pt.y); }));
 }
 function utilLineEnd(line, end) {     // end: 'source'(매장) | 'target'(기능실)
     const pts = line.points || [], pt = end === 'target' ? pts[0] : pts[pts.length - 1];
-    const stores = currentStores.filter(s => s.polygonElement);
+    const stores = currentStores.filter(s => s.polygonElement && !isCorridorEl(s.polygonElement));   // 후방복도는 연결선 끝이 될 수 없음
     const byBook = line[end + 'Book'] && stores.find(s => s.bookId === line[end + 'Book']);
     if (byBook || !pt) return byBook || null;
     const named = stores.filter(s => s.name === line[end + 'Name']);
@@ -495,6 +499,7 @@ function utilLineEnd(line, end) {     // end: 'source'(매장) | 'target'(기능
     return near && (named.length || near.d <= 20) ? near.s : null;
 }
 function utilLineTouches(line, store) {
+    if (isCorridorEl(store.polygonElement)) return false;
     return ['source', 'target'].some(end => {
         const s = utilLineEnd(line, end);
         if (!s) return !!store.name && line[end + 'Name'] === store.name;   // 도형을 못 찾은 끝은 이름으로만
