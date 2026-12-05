@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <title>소화전·공기호흡기 점검 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -116,6 +117,7 @@ function toggleTheme() { var t = themeDark() ? 'light' : 'dark'; document.docume
 function themeLabel() { return themeDark() ? '밝게' : '어둡게'; }
 </script>
 
+<script>document.documentElement.removeAttribute("data-theme"); /* QR 점검 화면은 휴대폰 테마와 상관없이 항상 밝게 (결정 444) */</script>
 <style>
 body{min-height:100vh;word-break:keep-all;overflow-wrap:anywhere}
 b,strong,h1,h2,h3{font-weight:600}

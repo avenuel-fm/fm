@@ -6,6 +6,7 @@
 <title>소화기 점검 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -115,6 +116,7 @@ function toggleTheme() { var t = themeDark() ? 'light' : 'dark'; document.docume
 function themeLabel() { return themeDark() ? '밝게' : '어둡게'; }
 </script>
 
+<script>document.documentElement.removeAttribute("data-theme"); /* QR 점검 화면은 휴대폰 테마와 상관없이 항상 밝게 (결정 444) */</script>
 <style>
 body{min-height:100vh;word-break:keep-all;overflow-wrap:anywhere}
 b,strong,h1,h2,h3{font-weight:600}
@@ -148,6 +150,15 @@ b,strong,h1,h2,h3{font-weight:600}
 .send:disabled{background:var(--tint);border-color:var(--line);color:var(--text-sub);cursor:default}
 .minp{width:100%;min-height:52px;border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--sp-3);font-size:var(--size-l);background:var(--white);color:var(--ink)}
 .minp::placeholder{color:#A8B0BC}
+.t{width:100%;border-collapse:collapse;font-size:var(--size-s)}
+.t th{background:var(--tint);color:var(--text-sub);font-weight:600;text-align:center;padding:var(--sp-2) 4px;border:1px solid var(--line)}
+.t td{padding:var(--sp-2) 4px;border:1px solid var(--line);text-align:center;vertical-align:middle}
+.t td.m,.t td.tx{text-align:left;padding-left:var(--sp-2)}
+.t td.m b{display:block;font-size:var(--size-m)}
+.t td.m small{color:var(--text-sub)}
+.cv{display:inline-block;min-width:36px;padding:2px 4px;border-radius:2px;border:1px solid var(--navy);color:var(--navy);background:var(--white);font-weight:600;white-space:nowrap}
+.cv.bad{background:var(--navy);color:var(--white)}
+.cv.no{border-color:var(--line);color:var(--text-sub);font-weight:400}
 .mark{width:64px;height:64px;border-radius:var(--radius);border:2px solid var(--navy);color:var(--navy);display:flex;align-items:center;justify-content:center}
 .mark.bad{background:var(--navy);color:var(--white)}
 .cam{position:fixed;inset:0;z-index:60;background:#0E131A;color:#fff;display:flex;flex-direction:column}
@@ -204,6 +215,7 @@ b,strong,h1,h2,h3{font-weight:600}
   var chip = document.createElement('button'); chip.className = 'btn sm offchip'; chip.style.cssText = 'display:none;position:fixed;top:6px;right:8px;z-index:5;background:transparent;color:#fff;border-color:#fff'; chip.onclick = function () { WS_OFFLINE.open(); }; document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(chip); WS_OFFLINE.ready.then(function () { chip.textContent = '저장 대기 ' + WS_OFFLINE.count() + '건'; chip.style.display = WS_OFFLINE.count() ? '' : 'none'; }); });
   window.FM_CHECK = {
     init: function (q) { return rpc('ws_check_init', { p_qr: q }); },
+    past: function (q) { return rpc('ws_check_past', { p_qr: q }); },
     submit: function (q, d) {
       // 사진·손글씨 올릴 경로는 입력할 때 한 번만 정함 → 끊겨도 같은 경로로 이어 올림 (결정 220)
       var OFF = window.WS_OFFLINE, ym = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7), files = [];
@@ -239,8 +251,36 @@ function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&'
 
 /* ── 시작 ── */
 if (!QR) showError('QR 주소가 올바르지 않습니다.');
-else API.init(QR).then(r => { if (r.expired) showExpired(r); else if (!r.ok) showError(r.error); else { S.init = r; renderForm(); } })
+else API.init(QR).then(r => { if (r.expired) showExpired(r); else if (!r.ok) showError(r.error); else { S.init = r; return start(); } })
   .catch(e => showError('연결 오류: ' + (e.message || e) + '\n신호를 확인하고 다시 열어 주세요.'));
+
+/* 이번 달 점검이 끝난 QR을 로그인 안 한 사람이 열면 지난 점검 내용 먼저 (결정 446). 못 불러오면 입력 화면 */
+function loggedIn() {
+  try { const p = (localStorage.getItem('ws_token') || '').split('.'); return p.length === 3 && Number(p[1]) > Date.now(); } catch (e) { return false; }
+}
+function start() {
+  if (!S.init.exists || !API.past || loggedIn()) return renderForm();
+  return API.past(QR).then(p => p && p.ok ? renderPast(p.rows) : renderForm(), () => renderForm());
+}
+function renderPast(rows) {
+  const r = S.init;
+  const body = rows.map(x => {
+    const done = x.state === 'ok' || x.state === 'bad';
+    return '<tr><td class="m"><b>' + h(x.ym) + '</b><small>' + (done ? h(x.day) + ' 입력' + (x.late ? ' · 기한 후' : '') : x.state === 'wait' ? '점검 전' : '미입력') + '</small></td><td>' +
+      (!done ? '<span class="cv no">—</span>' : x.state === 'bad' ? '<span class="cv bad">이상 있음</span>' : '<span class="cv">이상 없음</span>') + '</td><td class="tx">' + h(x.text) + '</td></tr>';
+  }).join('');
+  $('page').innerHTML = '<div class="bar">잠실점 에비뉴엘 · 소화기 월 점검</div><div class="hd"><h1>' + h(r.fe.name) + '</h1><span>' + h(r.fe.floor) + ' · 소화기</span></div>' +
+    '<div class="main"><div class="note" style="display:flex;flex-direction:column;gap:var(--sp-2)"><span><b>' + h(r.monthLabel) + ' 점검이 완료</b>되었습니다.</span>' +
+    '<button class="send" id="redo" onclick="askRedo()">재입력</button><span style="color:var(--text-sub)">잘못 입력했을 때만 누르세요.</span></div>' +
+    '<section><span class="lbl">지난 점검 내용 <small>최근 12개월</small></span><table class="t"><tr><th style="width:96px">점검월</th><th style="width:76px">상태</th><th>상태입력</th></tr>' + body + '</table>' +
+    '<small style="font-size:var(--size-s);color:var(--text-sub)">사진과 서명은 앱의 점검 현황에서만 볼 수 있습니다.</small></section></div>';
+}
+function askRedo() {
+  $('layer').innerHTML = '<div class="dialog-back" style="align-items:center;padding:var(--sp-4)"><div class="dialog" role="dialog" aria-modal="true" style="border-radius:var(--radius)"><h2 style="margin:0 0 var(--sp-3);font-size:var(--size-l)">재입력</h2>' +
+    '<p style="margin:0 0 var(--sp-3);font-size:var(--size-m);line-height:1.7"><b>' + h(S.init.monthLabel) + ' 점검</b>을 새로 입력합니다.<br>새 내용을 <b>전송하면</b> 기존 내용은 지워지고 새 내용으로 바뀝니다.</p>' +
+    '<div style="display:flex;gap:var(--sp-2)"><button class="btn big" style="flex:1" onclick="$(\'layer\').innerHTML=\'\'">취소</button><button class="btn big pri" style="flex:2" onclick="redo()">새로 입력</button></div></div></div>';
+}
+function redo() { S.redo = true; $('layer').innerHTML = ''; renderForm(); window.scrollTo(0, 0); }
 
 function showError(msg) {
   $('page').innerHTML = '<div class="bar">잠실점 에비뉴엘 · 소화기 월 점검</div><div class="hd"><h1>열 수 없습니다</h1></div><div class="main"><div class="note" style="font-size:var(--size-m)">' + h(msg) + '</div></div>';
@@ -444,6 +484,7 @@ function toJpeg(src, sw, sh) {
 function submit(overwrite) {
   update();
   if ($('send').disabled) return;
+  overwrite = overwrite || S.redo;   // [재입력]에서 이미 확인함
   if (S.init.exists && !overwrite) {
     $('layer').innerHTML = '<div class="dialog-back"><div class="dialog" role="dialog" aria-modal="true"><h2 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">이번 달 입력이 이미 있습니다</h2><p style="margin:0 0 var(--sp-3);font-size:var(--size-m);color:var(--sub);line-height:1.6">새로 보낸 내용으로 바꿀까요?</p><div style="display:flex;gap:var(--sp-2)"><button class="btn big" style="flex:1" onclick="$(\'layer\').innerHTML=\'\'">취소</button><button class="btn big pri" style="flex:2" onclick="$(\'layer\').innerHTML=\'\';submit(true)">바꾸기</button></div></div></div>';
     return;
