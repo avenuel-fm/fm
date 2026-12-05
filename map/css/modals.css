@@ -538,6 +538,7 @@ svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !i
 #hvac-zones-layer, #hvac-zones-layer * { pointer-events: none; }
 #hvac-zones-layer .hvac-label, #hvac-zones-layer .hvac-label * { pointer-events: auto; cursor: move; touch-action: none; }
 #hvac-dialog { position: fixed; inset: 0; z-index: 3000; }
+#hvac-ahu-group[hidden] { display: none; }   /* .form-group 의 flex 가 숨김을 덮어 모든 도형에 보였음 (결정 440) */
 .hvac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .hvac-row select, .hvac-row input[type="text"] { height: 32px; width: 80px; margin: 0; padding: 0 8px; border: 1px solid var(--border-light); border-radius: var(--radius); font: inherit; }
 #hvac-dialog .hvac-row input { width: 80px; }

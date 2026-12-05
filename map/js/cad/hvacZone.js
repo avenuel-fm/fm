@@ -106,7 +106,7 @@ function hvacSync() {
     const drawing = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode && currentZoneCategory === 'hvac';
     document.body.classList.toggle('zone-cat-hvac', drawing);
     mapContainer.querySelectorAll('#hvac-zones-layer .hvac-zone').forEach(g => {
-        const on = drawing || zoneFilterState.hvac || (hvacRoomShown && hvacRoomShown.includes(g.getAttribute('data-ahu')));
+        const on = drawing || zoneFilterState.hvac || (typeof edgeFixState !== 'undefined' && !!edgeFixState) || (hvacRoomShown && hvacRoomShown.includes(g.getAttribute('data-ahu')));
         g.style.display = on ? 'inline' : 'none';
         g.classList.toggle('pulse', !drawing && !!hvacRoomShown && hvacRoomShown.includes(g.getAttribute('data-ahu')));   // 공조실을 누른 존: 숨쉬듯 깜빡임
     });

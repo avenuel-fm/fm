@@ -1,10 +1,11 @@
 /* ==========================================================================
    edgeFix.js - 이미 그린 도형의 맞닿는 면 맞추기 (결정 438)
-   좁은 틈·겹침(고른 값 이하)만. 매장은 두고 기능실을 맞춤, 매장끼리면 직접 그린 쪽. 층마다 미리보기 → 「이 층 적용」
+   좁은 틈·겹침(고른 값 이하)만. 매장은 두고 기능실을 맞춤, 매장끼리면 직접 그린 쪽.
+   공조존은 공조존끼리만: 먼저 그린 존은 두고 나중 존을 맞춤 (결정 440). 층마다 미리보기 → 「이 층 적용」
    shortcut: 곡선이 있는 도형과 <polygon> 은 안 움직임(맞춰지는 상대는 됨) — 남는 곳이 나오면 그때 다룸
    ========================================================================== */
 var EDGE_FIX_TOL = 8;
-var edgeFixState = null;   // { list: [{ store, d }], at, undo: [{ el, d }] }
+var edgeFixState = null;   // { list: [{ name, pts, d, el | zone, next }], at, undo: [{ el, d } | { zone, next }] }
 
 // pts 를 fixed(점 목록들)에 맞춤: 꼭짓점은 가까운 모서리(먼저)·변으로, 내 변 가까이 있는 상대 모서리는 점으로 넣음 → 바뀐 점 목록 또는 null
 function edgeFixPoints(pts, fixed, tol) {
@@ -48,9 +49,17 @@ function edgeFixPlan(tol) {
             const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min(...xs) - tol, x1 = Math.max(...xs) + tol, y0 = Math.min(...ys) - tol, y1 = Math.max(...ys) + tol;
             const fixed = done.filter(f => f.some((p, i) => { const q = f[(i + 1) % f.length]; return Math.max(p.x, q.x) >= x0 && Math.min(p.x, q.x) <= x1 && Math.max(p.y, q.y) >= y0 && Math.min(p.y, q.y) <= y1; }));
             const next = fixed.length && edgeFixPoints(pts, fixed, tol);
-            if (next) { list.push({ store: s, d: pointsToPathD(next) }); pts = next; }
+            if (next) { list.push({ name: StoreBook.show(s.name), el, pts, d: pointsToPathD(next) }); pts = next; }
         }
         done.push(pts);
+    });
+    if (typeof isLayerLocked === 'function' && isLayerLocked('hvac')) return list;
+    const zones = [];
+    hvacZonesOf(wallFloorCode()).forEach(z => {
+        let pts = z.points;
+        const next = zones.length && edgeFixPoints(pts, zones, tol);
+        if (next) { list.push({ name: z.name, zone: z.id, pts, next, d: pointsToPathD(next) }); pts = next; }
+        zones.push(pts);
     });
     return list;
 }
@@ -60,12 +69,14 @@ function openEdgeFix() {
     if (isDrawingMode) exitAddStoreMode();
     closeAllPopovers();
     edgeFixState = { list: [], at: -1, undo: null };
+    hvacSync();   // 정리 중에는 공조존도 보임
     edgeFixRefresh();
 }
 function closeEdgeFix() {
     edgeFixState = null;
     document.getElementById('edge-fix-bar')?.remove();
     mapContainer.querySelector('#edge-fix-layer')?.remove();
+    hvacSync();
 }
 function edgeFixRefresh(tol) {
     if (!edgeFixState) return;
@@ -90,7 +101,7 @@ function edgeFixDraw() {
     const n = st.list.length;
     bar.style.display = 'flex';
     bar.innerHTML = `<div class="guide-content" style="flex-wrap:wrap; gap:8px;"><strong>도형 맞춤 정리</strong>
-        <span id="edge-fix-count">${n ? `이 층에서 맞출 도형 ${n}개 (빨간 표시)${st.at >= 0 ? ` · ${st.at + 1}번째 「${escapeHtml(StoreBook.show(st.list[st.at].store.name))}」` : ''}` : '이 층에서 맞출 도형이 없습니다'}</span>
+        <span id="edge-fix-count">${n ? `이 층에서 맞출 도형 ${n}개 (빨간 표시)${st.at >= 0 ? ` · ${st.at + 1}번째 「${escapeHtml(st.list[st.at].name)}」` : ''}` : '이 층에서 맞출 도형이 없습니다'}</span>
         <label>맞출 틈·겹침 <select id="edge-fix-tol">${[4, 8, 16, 30].map(v => `<option value="${v}" ${v === EDGE_FIX_TOL ? 'selected' : ''}>${v}</option>`).join('')}</select> 이하</label></div>
         <div style="display:flex; gap:6px;">
         <button type="button" class="btn-guide-close" id="edge-fix-prev" ${n ? '' : 'disabled'}>◀ 이전</button>
@@ -110,27 +121,31 @@ function edgeFixStep(dir) {
     const st = edgeFixState, n = st.list.length;
     st.at = st.at < 0 ? (dir > 0 ? 0 : n - 1) : (st.at + dir + n) % n;
     edgeFixDraw();
-    const pts = shapePts(st.list[st.at].store.polygonElement);
+    const pts = st.list[st.at].pts;
     focusStoreAt(pts.reduce((a, p) => a + p.x, 0) / pts.length, pts.reduce((a, p) => a + p.y, 0) / pts.length);
 }
-function edgeFixSet(el, d) {
-    el.setAttribute('d', d);
-    persistCustomShape(el);   // 직접 그린 도형은 자료에도 (원래 도면 도형은 저장 도면에 남음)
+// items: { el, d } 매장·기능실 도형 · { zone, next } 공조존 점
+function edgeFixSet(items) {
+    items.filter(u => u.el).forEach(u => {
+        u.el.setAttribute('d', u.d);
+        persistCustomShape(u.el);   // 직접 그린 도형은 자료에도 (원래 도면 도형은 저장 도면에 남음)
+    });
+    const zones = new Map(items.filter(u => u.zone).map(u => [u.zone, u.next])), code = wallFloorCode();
+    if (zones.size) { saveFloorZones(code, getFloorZones(code).map(z => zones.has(z.id) ? Object.assign({}, z, { points: zones.get(z.id) }) : z)); hvacRender(code); }
+    syncSvgCache();
 }
 function edgeFixApply() {
     const st = edgeFixState;
     if (!st || !st.list.length || !confirm(`이 층의 도형 ${st.list.length}개를 맞춥니다. 적용할까요?`)) return;
-    st.undo = st.list.map(it => ({ el: it.store.polygonElement, d: it.store.polygonElement.getAttribute('d') }));
-    st.list.forEach(it => edgeFixSet(it.store.polygonElement, it.d));
-    syncSvgCache();
+    st.undo = st.list.map(it => it.el ? { el: it.el, d: it.el.getAttribute('d') } : { zone: it.zone, next: it.pts });
+    edgeFixSet(st.list);
     edgeFixRefresh();
     showToast(`도형 ${st.undo.length}개를 맞췄습니다.`, 2000);
 }
 function edgeFixRevert() {
     const st = edgeFixState;
-    st.undo.forEach(u => edgeFixSet(u.el, u.d));
+    edgeFixSet(st.undo);
     st.undo = null;
-    syncSvgCache();
     edgeFixRefresh();
 }
 window.addEventListener('keydown', e => { if (edgeFixState && e.key === 'Escape') { e.stopImmediatePropagation(); closeEdgeFix(); } }, true);
