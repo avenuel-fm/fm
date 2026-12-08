@@ -459,6 +459,7 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                     newText.setAttribute('y', (cs.y + 6).toFixed(2));
                     newText.classList.add('editable-store-name');
                     newText.setAttribute('data-store-id', cs.id);
+                    if (cs.lblV) newText.dataset.lblV = '1';
                     if (cs.lblDx || cs.lblDy) { newText.dataset.lblDx = cs.lblDx || 0; newText.dataset.lblDy = cs.lblDy || 0; }   // 끌어 옮긴 매장명 자리 (결정 374)
 
                     const newTspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
@@ -761,6 +762,23 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
             try { bb = pathEl && pathEl.getBBox(); } catch (e) { /* 화면에 없으면 그대로 한 줄 */ }
             if (!bb || !bb.width) return;
             const width = t => { one.textContent = t; return one.getComputedTextLength(); };
+            if (textEl.dataset.lblV) {   // 세로 이름: 한 글자씩 위에서 아래로, 띄어쓰기는 빈 칸. 도형은 안 키움 (결정 452)
+                const chars = Array.from(name), box = storeLabelBox(pathEl, STORE_LABEL_SIZE + STORE_LABEL_PAD * 2, chars.length * STORE_LABEL_LINE);
+                const x = (box.x + box.w / 2 + (+textEl.dataset.lblDx || 0)).toFixed(2);
+                const top = box.y + box.h / 2 + (+textEl.dataset.lblDy || 0) - (chars.length - 1) * STORE_LABEL_LINE / 2 + STORE_LABEL_SIZE / 3;
+                textEl.dataset.lblName = name;
+                textEl.setAttribute('x', x);
+                textEl.setAttribute('y', top.toFixed(2));
+                textEl.textContent = '';
+                chars.forEach((c, i) => {
+                    if (!c.trim()) return;
+                    const t = textEl.appendChild(document.createElementNS(ns, 'tspan'));
+                    t.setAttribute('x', x);
+                    t.setAttribute('y', (top + i * STORE_LABEL_LINE).toFixed(2));
+                    t.textContent = c;
+                });
+                return;
+            }
             // 기운 도형: 글자도 긴 변 따라 기울여 한 줄로 가운데. 넘치면 가운데·기울기 그대로 도형을 키움 (결정 308)
             const pts = typeof rtPathPoints === 'function' ? rtPathPoints(pathEl) : parseSvgPathPoints(pathEl.getAttribute('d'));
             const tilt = storeTilt(pts);

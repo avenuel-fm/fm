@@ -167,6 +167,9 @@ function ensureSymbolsLayer(svgEl) {
 
 function escSymbolText(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
+// 지도를 누르거나 확대·축소하면 이름 풍선을 바로 없앰 (화면에 고정돼 따라오는 것처럼 보임)
+['pointerdown', 'wheel'].forEach(t => document.addEventListener(t, () => { const b = document.getElementById('symbol-name-bubble'); if (b) b.style.display = 'none'; }, { capture: true, passive: true }));
+
 function showSymbolBubble(text, cx, cy) {
     let b = document.getElementById('symbol-name-bubble');
     if (!b) {

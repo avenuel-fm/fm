@@ -224,7 +224,7 @@
             transition: stroke 0.15s ease, stroke-width 0.15s ease, fill 0.15s ease;
         }
         /* 호버 시 부드러운 블루 하이라이트 */
-        .store-polygon:hover {
+        .store-polygon:hover:not(#corridor-layer *) {   /* 후방복도는 올려도 그대로, 누를 때만 (결정 452) */
             stroke: var(--navy) !important;
             stroke-width: 2.5px !important;
             fill: var(--white) !important;

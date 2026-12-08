@@ -1,6 +1,6 @@
 /* ==========================================================================
    edgeFix.js - 이미 그린 도형 정리 (결정 438·448·450). 층마다 미리보기 → 「이 층 적용」
-   「도형 맞춤 정리」: 곧은 변의 점을 직선으로(거의 수직·수평은 정확히) → 겹친 곳은 가운데에서 나눔 → 좁은 틈 붙임.
+   「도형 맞춤 정리」: 곧은 변의 점을 직선으로(거의 수직·수평은 정확히) → 좁은 틈 붙임 → 남은 겹친 곳은 가운데에서 나눔.
      한쪽이 대부분(절반 넘게) 안에 든 겹침은 안 나눔. 공조존은 공조존끼리(먼저 그린 존 고정).
    「외벽 맞춤 정리」: 외벽 가까운 점을 외벽선에 붙이고, 모양 차이 EDGE_THIN_TOL 안에서 점을 줄임.
    후방복도는 깎기 전 모양(base)을 고침. 잠긴 레이어는 안 건드림.
@@ -52,7 +52,7 @@ function edgeStraighten(pts, fixed, tol) {
 }
 
 // 겹친 두 도형을 겹친 폭의 가운데에서 나눔 → { a, b } · 안 겹치면 null · 대부분 안에 들었거나 두 조각이 나면 'inside'
-function edgeSplit(a, b, thin) {   // thin 이하로 얇은 겹침은 안 나눔 (틈 붙이기가 한 줄로 만듦)
+function edgeSplit(a, b) {
     if (typeof polygonClipping === 'undefined') return null;
     const R = l => [l.map(p => [p.x, p.y])], area = polys => polys.reduce((t, p) => t + ringArea(p[0]), 0);
     const box = l => [Math.min(...l.map(p => p.x)), Math.min(...l.map(p => p.y)), Math.max(...l.map(p => p.x)), Math.max(...l.map(p => p.y))];
@@ -77,7 +77,6 @@ function edgeSplit(a, b, thin) {   // thin 이하로 얇은 겹침은 안 나눔
             let n = { x: -u.y, y: u.x };
             if (n.x * d.x + n.y * d.y < 0) n = { x: -n.x, y: -n.y };   // n 은 b → a 쪽
             const t = r.map(q => q[0] * n.x + q[1] * n.y), m = (Math.min(...t) + Math.max(...t)) / 2;
-            if (Math.max(...t) - Math.min(...t) <= (thin || 0)) return;
             const o = { x: r[0][0] + n.x * (m - t[0]), y: r[0][1] + n.y * (m - t[0]) }, H = 1e5;
             const half = s => [[[o.x - u.x * H, o.y - u.y * H], [o.x + u.x * H, o.y + u.y * H], [o.x + u.x * H + n.x * H * s, o.y + u.y * H + n.y * H * s], [o.x - u.x * H + n.x * H * s, o.y - u.y * H + n.y * H * s]]];
             cutA.push(...polygonClipping.intersection(poly, half(-1)));
@@ -170,13 +169,6 @@ function edgeFixPlan(tol, mode) {
     } else {
         const set = (o, next) => { if (edgeChanged(o.pts, next)) { o.pts = next; o.touched = true; } };
         shapes.forEach(o => { if (o.movable && !o.curve) set(o, edgeStraighten(o.orig, onWall, EDGE_STRAIGHT_TOL)); });
-        const real = shapes.filter(o => o.cor === undefined);   // 후방복도는 저절로 깎이므로 안 나눔
-        real.forEach((o, i) => real.slice(i + 1).forEach(p => {
-            if (!o.movable || !p.movable) return;
-            const r = edgeSplit(o.pts, p.pts, EDGE_STRAIGHT_TOL);
-            if (r === 'inside') inside.push(ringArea(o.pts.map(q => [q.x, q.y])) < ringArea(p.pts.map(q => [q.x, q.y])) ? o.pts : p.pts);
-            else if (r) { set(o, r.a); set(p, r.b); }
-        }));
         const done = [];
         shapes.forEach(o => {
             const xs = o.pts.map(p => p.x), ys = o.pts.map(p => p.y), x0 = Math.min(...xs) - tol, x1 = Math.max(...xs) + tol, y0 = Math.min(...ys) - tol, y1 = Math.max(...ys) + tol;
@@ -185,6 +177,13 @@ function edgeFixPlan(tol, mode) {
             if (next) set(o, next);
             done.push(o.pts);
         });
+        const real = shapes.filter(o => o.cor === undefined);   // 붙이고 남은 겹침은 얇아도 모두 나눔 · 후방복도는 저절로 깎이므로 안 나눔
+        real.forEach((o, i) => real.slice(i + 1).forEach(p => {
+            if (!o.movable || !p.movable) return;
+            const r = edgeSplit(o.pts, p.pts);
+            if (r === 'inside') inside.push(ringArea(o.pts.map(q => [q.x, q.y])) < ringArea(p.pts.map(q => [q.x, q.y])) ? o.pts : p.pts);
+            else if (r) { set(o, r.a); set(p, r.b); }
+        }));
     }
     const list = shapes.filter(o => o.touched).map(o => {
         const pts = o.curve ? wallSimplify(o.pts, 0.3) : o.pts;

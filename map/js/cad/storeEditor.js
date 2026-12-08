@@ -326,6 +326,7 @@ var lastCreatedStoreId = null;
             setEditType(type);
 
             if (editNameInput) editNameInput.value = store.name || '';
+            document.getElementById('edit-vertical').checked = !!store.textElement?.dataset.lblV;
 
             let currentColor = store.fillColor || store.polygonElement?.getAttribute('fill') || (type === 'utility' ? '#cbdbe9' : '#e6f0fc');
             if (type !== 'utility' && currentColor.toLowerCase() === '#cbdbe9') currentColor = '#e6f0fc';   // 매장명 탭 기본은 첫 번째 색 (결정 314)
@@ -497,6 +498,12 @@ var lastCreatedStoreId = null;
 
             // SVG DOM 업데이트
             if (activeSelectedStore.textElement) {
+                const t = activeSelectedStore.textElement, vertical = document.getElementById('edit-vertical').checked;   // 세로 이름 (결정 452)
+                if (vertical !== !!t.dataset.lblV) {
+                    delete t.dataset.lblOrig; delete t.dataset.lblName;
+                    if (vertical) t.dataset.lblV = '1'; else delete t.dataset.lblV;
+                    if (!activeSelectedStore.isCustom) t.dataset.lblFree = '1';
+                }
                 if (activeSelectedStore.isCustom || activeSelectedStore.textElement.dataset.lblFree) layoutStoreLabel(activeSelectedStore.textElement, StoreBook.show(newName), activeSelectedStore.polygonElement);
                 else fitOrigLabel(activeSelectedStore.textElement, StoreBook.show(newName), activeSelectedStore.polygonElement);
             }
@@ -514,6 +521,7 @@ var lastCreatedStoreId = null;
                 const targetCs = customStores.find(cs => cs.id === activeSelectedStore.id);
                 if (targetCs) {
                     targetCs.name = newName;
+                    targetCs.lblV = document.getElementById('edit-vertical').checked ? 1 : 0;
                     targetCs.type = currentEditType;
                     targetCs.fillColor = currentEditColor;
                     if (kindVal === CORRIDOR_KIND) { targetCs.kind = CORRIDOR_KIND; if (!targetCs.base) targetCs.base = targetCs.pathData; }   // 후방복도로 바꿈 (결정 380)
@@ -692,7 +700,7 @@ var lastCreatedStoreId = null;
             const mk = (tag, at) => { const e = document.createElementNS(ns, tag); Object.entries(at).forEach(([n, v]) => e.setAttribute(n, v)); g.appendChild(e); return e; };
             mk('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: 'none', stroke: '#2563eb', 'stroke-width': 1.5 * k, 'stroke-dasharray': `${6 * k} ${4 * k}`, 'pointer-events': 'none' });
             const H = 10 * k, p0 = shapeEdit.store.polygonElement;
-            if (!/[CcSsQqTtAa]/.test(p0.getAttribute('d') || '')) {   // 꼭짓점마다 동그란 점: 하나씩 끌어 모양 바꿈 · 다른 도형 꼭짓점과 가로·세로로 나란하면 자석 (11-30)
+            if (!/[CcSsQqTtAa]/.test(p0.getAttribute('d') || '')) {   // 꼭짓점마다 동그란 점: 하나씩 끌어 모양 바꿈 · 다른 꼭짓점(자기 것 포함)과 가로·세로로 나란하면 자석 (11-30)
                 const gd = shapeEdit.guide;
                 if (gd) {
                     const gl = (x1_, y1_, x2_, y2_) => mk('line', { x1: x1_, y1: y1_, x2: x2_, y2: y2_, stroke: '#2563eb', 'stroke-width': k, 'stroke-dasharray': `${5 * k} ${4 * k}`, 'pointer-events': 'none' });
@@ -705,6 +713,7 @@ var lastCreatedStoreId = null;
                     let nx = pts0[i].x + dx, ny = pts0[i].y + dy, gx = null, gy = null, hit = null;
                     const thr = SHAPE_SNAP_PX * k, tg = [];
                     shapeSnapPolys().forEach(c => { if (c.el !== p0) c.pts.forEach(t => tg.push(t)); });
+                    pts0.forEach((t, j) => { if (j !== i) tg.push(t); });   // 자기 도형의 다른 점과도 가로·세로 자석
                     let bx = thr, by = thr;
                     tg.forEach(t => { if (Math.abs(t.x - nx) < bx) { bx = Math.abs(t.x - nx); gx = t.x; } if (Math.abs(t.y - ny) < by) { by = Math.abs(t.y - ny); gy = t.y; } });
                     const ahuWall = hvacFormOn() ? wallSnap(pts0[i].x + dx, pts0[i].y + dy, hvacWallOutlines()) : null;   // 공조실은 외벽이 먼저 (결정 432)

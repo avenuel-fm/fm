@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/common.css?v=0.26.72">
     <link rel="stylesheet" href="css/layout.css?v=0.26.77">
     <link rel="stylesheet" href="css/modals.css?v=0.26.105">
-    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.102">
+    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.110">
 </head>
 <body>
     <header>
@@ -575,7 +575,10 @@
                 <!-- 명칭 입력 -->
                 <div class="form-group">
                     <label for="edit-name" id="edit-name-label">매장명</label>
-                    <input type="text" id="edit-name" placeholder="매장명을 입력하세요" oninput="hvacFormSync()">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="text" id="edit-name" placeholder="매장명을 입력하세요" oninput="hvacFormSync()" style="flex:1; min-width:0;">
+                        <label style="display:flex; align-items:center; gap:4px; margin:0; white-space:nowrap; cursor:pointer;" title="지도에 이름을 위에서 아래로"><input type="checkbox" id="edit-vertical">세로</label>
+                    </div>
                     <p class="store-form-note" id="store-name-note" hidden>이름을 바꾸거나 지워도 고유번호와 상세내역은 이 도형에 그대로 남습니다.</p>
                     <label class="util-radio-chip" id="corridor-check-group" style="display:none; margin-top:8px;"><input type="checkbox" id="edit-corridor" onchange="onCorridorToggle(this.checked)"><span>후방복도</span></label>
                     <!-- 기능실 선택 시 표시되는 주요 기능실 간편 선택 라디오 그룹 -->
@@ -695,11 +698,11 @@
     <script src="js/core/geometry.js?v=0.26.103"></script>
     <script src="js/core/grid.js?v=0.26.72"></script>
     <script src="js/core/panZoom.js?v=0.26.72"></script>
-    <script src="js/core/mapViewer.js?v=0.26.108"></script>
+    <script src="js/core/mapViewer.js?v=0.26.110"></script>
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
-    <script src="js/cad/storeEditor.js?v=0.26.109"></script>
+    <script src="js/cad/storeEditor.js?v=0.26.110"></script>
     <script src="js/cad/storeExcel.js?v=0.26.98"></script>
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>
@@ -709,8 +712,8 @@
     <script src="js/cad/floorEdit.js?v=0.26.72"></script>
     <script src="js/cad/eraserBrush.js?v=0.26.108"></script>
     <script src="js/cad/floorFill.js?v=0.26.72"></script>
-    <script src="js/cad/symbolEditor.js?v=0.26.100"></script>
-    <script src="js/cad/edgeFix.js?v=0.26.109"></script>
+    <script src="js/cad/symbolEditor.js?v=0.26.110"></script>
+    <script src="js/cad/edgeFix.js?v=0.26.110"></script>
     <script src="js/cad/utilityLineEditor.js?v=0.26.108"></script>
     <script src="js/cad/routeFinder.js?v=0.26.76"></script>
     <script src="js/cad/corridor.js?v=0.26.108"></script>
