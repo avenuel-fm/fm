@@ -1,0 +1,9 @@
+{
+  "version": "99.10",
+  "updated": "2026-12-09",
+  "minRequired": "99.10",
+  "installDir": "C:\\thermal",
+  "installerUrl": "https://avenuel-fm.github.io/fm/ws/thermal_setup.bat",
+  "registerUrl": "https://avenuel-fm.github.io/fm/ws/thermal_register.bat",
+  "zipUrl": "https://github.com/avenuel-fm/avenuel-fm-apps/releases/download/thermal-v99.10/avenuel_thermal_v99.10.zip"
+}

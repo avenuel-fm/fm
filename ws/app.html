@@ -2678,35 +2678,132 @@ function renderInspect() {
     '</div>';
 }
 
-/* ── 열화상점검 (결정 262): 업무지원 안에서 만들지 않고, PC 에 둔 오프라인 단독 프로그램을 실행한다. 모바일은 안내만 ──
-   브라우저는 .bat 을 직접 못 돌리므로 윈도우에 한 번 등록한 연결(avenuel-thermal://, apps/ws/tools/열화상_실행_등록.bat)로 부른다 */
+/* ── 열화상점검 (결정 262 + 설치/버전 확인): PC 에 둔 오프라인 단독 프로그램(C:\thermal)을 실행하고, 미설치·구버전 시 재설치 안내를 띄운다 ──
+   브라우저는 .bat 을 직접 못 돌리므로 윈도우에 등록한 연결(avenuel-thermal://, fm/ws/thermal_register.bat)과 설치기(fm/ws/thermal_setup.bat)를 사용한다 */
 const thCanOpen = () => !!S.user;
-const TH_REG_URL = 'https://avenuel-fm.github.io/fm/ws/thermal_register.bat';   // 등록 파일(apps/ws/tools/열화상_실행_등록.bat 와 같은 내용)
+const TH_REQ_VER = '99.10';
+const TH_META_URL = 'https://avenuel-fm.github.io/fm/ws/thermal_version.json';
+const TH_SETUP_URL = 'https://avenuel-fm.github.io/fm/ws/thermal_setup.bat';
+const TH_REG_URL = 'https://avenuel-fm.github.io/fm/ws/thermal_register.bat';
+const TH_ZIP_URL = 'https://github.com/avenuel-fm/avenuel-fm-apps/releases/download/thermal-v99.10/avenuel_thermal_v99.10.zip';
+function thVerCmp(a, b) {
+  const pa = String(a || '0').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
+  const pb = String(b || '0').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+async function thFetchTargetMeta() {
+  const fallback = { version: TH_REQ_VER, installerUrl: TH_SETUP_URL, zipUrl: TH_ZIP_URL };
+  try {
+    const c = new AbortController();
+    const tid = setTimeout(() => c.abort(), 1500);
+    const r = await fetch(TH_META_URL + '?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+    clearTimeout(tid);
+    if (!r.ok) return fallback;
+    const j = await r.json();
+    return {
+      version: (j && j.version) ? String(j.version) : TH_REQ_VER,
+      installerUrl: (j && j.installerUrl) ? String(j.installerUrl) : TH_SETUP_URL,
+      zipUrl: (j && j.zipUrl) ? String(j.zipUrl) : TH_ZIP_URL
+    };
+  } catch (e) { return fallback; }
+}
+async function thProbeLocal() {
+  try {
+    const c = new AbortController();
+    const tid = setTimeout(() => c.abort(), 900);
+    const r = await fetch('http://localhost:8080/version.json?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.version) return { running: true, version: String(j.version) };
+    }
+  } catch (e) {}
+  try {
+    const c2 = new AbortController();
+    const tid2 = setTimeout(() => c2.abort(), 700);
+    const r2 = await fetch('http://localhost:8080/index.html?t=' + Date.now(), { cache: 'no-store', signal: c2.signal });
+    clearTimeout(tid2);
+    if (r2.ok) {
+      const txt = await r2.text();
+      const m = txt.match(/v(99\.\d+)/);
+      return { running: true, version: m ? m[1] : '99.0' };
+    }
+  } catch (e2) {}
+  return { running: false, version: '' };
+}
 function thermalLaunch() {
   toast('열화상 리포트를 실행합니다');
   location.href = 'avenuel-thermal://run';
 }
 function thermalGuideClose() { const e = document.getElementById('thguide'); if (e) e.remove(); }
-function thermalGo() { store('ws_thermal_reg', '1'); thermalGuideClose(); thermalLaunch(); }
-function thermalGuide() {
+function thermalGo(ver) {
+  store('ws_thermal_reg', '1');
+  if (ver) store('ws_thermal_ver', String(ver));
   thermalGuideClose();
+  thermalLaunch();
+}
+function thermalGuide(mode, localVer, meta) {
+  thermalGuideClose();
+  const m = meta || { version: TH_REQ_VER, installerUrl: TH_SETUP_URL, zipUrl: TH_ZIP_URL };
+  const tv = h(m.version || TH_REQ_VER);
+  const setupUrl = h(m.installerUrl || TH_SETUP_URL);
+  const zipUrl = h(m.zipUrl || TH_ZIP_URL);
+  const isOutdated = mode === 'outdated';
+  const isLaunched = mode === 'launched';
+  const title = isOutdated
+    ? '열화상 프로그램 구버전 안내 (v' + h(localVer) + ' → v' + tv + ')'
+    : isLaunched
+      ? '열화상 프로그램 실행 중 · 설치/재설치 안내'
+      : '열화상 프로그램 설치 및 업데이트 (C:\\thermal)';
+  const lead = isOutdated
+    ? '현재 이 PC(<code>C:\\thermal</code>)에 예전 버전(<b>v' + h(localVer) + '</b>)이 설치되어 있어 최신 버전(<b>v' + tv + '</b>)으로 재설치가 필요합니다.'
+    : isLaunched
+      ? '열화상 실행을 요청했습니다. 만약 프로그램이 열리지 않거나 <code>C:\\thermal</code> 폴더가 없는 PC라면 아래 버튼으로 최신 설치 파일을 내려받아 실행해 주세요.'
+      : '기본 설치 폴더는 <code>C:\\thermal</code>입니다. 폴더가 없거나 예전 버전이 들어 있는 PC에서는 아래 설치 파일을 내려받아 실행하면 자동으로 최신 버전(<b>v' + tv + '</b>)을 설치하고 연결합니다.';
+  const steps = isLaunched ? '' :
+    '<ol style="margin:0 0 var(--sp-3);padding-left:1.3em">' +
+    '<li>아래 <b>최신 설치·업데이트 파일 받기</b>를 눌러 <code>thermal_setup.bat</code>를 저장합니다.</li>' +
+    '<li>받은 파일을 <b>두 번 눌러 실행</b>하면 <code>C:\\thermal</code> 폴더 유무와 버전을 자동 확인해 설치·덮어쓰기합니다.</li>' +
+    '<li>설치가 끝나면 <b>설치 완료 · 열화상 실행</b>을 누릅니다. (브라우저가 열기 허용을 물으면 허용)</li></ol>';
   const d = document.createElement('div');
   d.id = 'thguide'; d.className = 'spsheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
   d.onclick = e => { if (e.target === d) thermalGuideClose(); };
-  d.innerHTML = '<div class="card" style="max-width:460px;width:100%;padding:var(--sp-4);line-height:1.7">' +
-    '<h3 style="margin:0 0 var(--sp-2);font-size:var(--size-m)">열화상 프로그램 연결 등록</h3>' +
-    '<div style="margin-bottom:var(--sp-3)">이 PC에서 <b>처음 한 번만</b> 하면 됩니다. 등록하면 다음부터는 단추만 누르면 열화상 프로그램이 열립니다.</div>' +
-    '<ol style="margin:0 0 var(--sp-3);padding-left:1.3em"><li>아래 <b>등록 파일 받기</b>를 누릅니다.</li><li>받은 파일을 <b>두 번 눌러 실행</b>하고 <b>[완료]</b>가 나오면 닫습니다.</li><li><b>등록했어요 · 열화상 실행</b>을 누릅니다. (브라우저가 열기 허용을 물으면 허용)</li></ol>' +
+  d.innerHTML = '<div class="card" style="max-width:480px;width:100%;padding:var(--sp-4);line-height:1.7">' +
+    '<h3 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">' + title + '</h3>' +
+    '<div style="margin-bottom:var(--sp-3)">' + lead + '</div>' +
+    steps +
     '<div style="display:flex;gap:var(--sp-2);flex-wrap:wrap">' +
-    '<a class="btn" id="thdl" href="' + TH_REG_URL + '" download="thermal_register.bat">등록 파일 받기</a>' +
-    '<button class="btn" id="thgo" onclick="thermalGo()">등록했어요 · 열화상 실행</button>' +
+    '<a class="btn pri" id="thsetup" href="' + setupUrl + '" download="thermal_setup.bat">' + (isOutdated ? '최신 설치 파일 받기 (v' + tv + ')' : '최신 설치·업데이트 파일 받기') + '</a>' +
+    '<a class="btn" id="thzip" href="' + zipUrl + '">전체 압축파일 받기 (.zip)</a>' +
+    (isLaunched ? '' : '<a class="btn" id="thdl" href="' + TH_REG_URL + '" download="thermal_register.bat">연결만 등록</a>') +
+    (isLaunched ? '' : '<button class="btn" id="thgo" onclick="thermalGo(\'' + tv + '\')">설치 완료 · 열화상 실행</button>') +
     '<button class="btn" id="thx" onclick="thermalGuideClose()">닫기</button></div></div>';
   document.body.appendChild(d);
 }
-function openThermal() {
+async function openThermal() {
   if (!thCanOpen()) return;
   if (!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)) { toast('PC에서만 작업 가능합니다'); return; }
-  if (store('ws_thermal_reg') === '1') thermalLaunch(); else thermalGuide();   // 등록 전이면 안내 팝업
+  const [local, meta] = await Promise.all([thProbeLocal(), thFetchTargetMeta()]);
+  if (local.running) {
+    if (thVerCmp(local.version, meta.version) < 0) {
+      thermalGuide('outdated', local.version, meta);
+      return;
+    }
+    store('ws_thermal_reg', '1');
+    store('ws_thermal_ver', meta.version);
+    thermalLaunch();
+    return;
+  }
+  if (store('ws_thermal_reg') === '1' && thVerCmp(store('ws_thermal_ver') || '0', meta.version) >= 0) {
+    thermalLaunch();
+    thermalGuide('launched', '', meta);
+    return;
+  }
+  thermalGuide('install', '', meta);
 }
 
 /* ── CAD (WS_CAD.md): 변환된 도면(DXF) 뷰어 fm/cad 를 화면 안 창으로. 자료는 18_cad.sql 함수만 · 파일은 ws-files/cad + 구글 드라이브 사본 ── */
