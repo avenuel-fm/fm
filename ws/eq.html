@@ -312,12 +312,12 @@ function renderForm() {
     '<span>점검자 <b>' + h(r.me) + '</b> · 로그인 이름 자동</span></div>' +
     '<div class="main"><div class="note">로그인한 직원 <b>' + h(r.me) + '</b> 님으로 열렸습니다.' + (r.late ? ' 입력 기간이 지났지만 지금 입력할 수 있고, 「기한 후 입력」으로 표시됩니다.' : '') + '</div>' +
     (r.exists ? '<div class="note">이번 달 입력이 이미 있습니다. 다시 보내면 새 내용으로 바뀝니다.</div>' : '') +
-    r.spec.map((s, i) => '<section><span class="lbl">' + (i + 1) + '. ' + h(s.label) + (s.gauge ? ' <small>압력계 사진</small>' : '') + (s.photoOnly ? ' <small>사진만 찍으면 됩니다</small>' : '') + '</span>' +
+    r.spec.map((s, i) => '<section><span class="lbl">' + (i + 1) + '. ' + h(s.label) + (s.gauge && !/압력계/.test(s.label) ? ' <small>압력계 사진</small>' : '') + (s.photoOnly ? ' <small>사진만 찍으면 됩니다</small>' : '') + '</span>' +
       (s.photoOnly ? '' : '<div class="seg"><button id="ok_' + s.k + '" class="on" aria-pressed="true" onclick="setBad(\'' + s.k + '\',false)">' + h(s.ok) + '</button><button id="bad_' + s.k + '" aria-pressed="false" onclick="setBad(\'' + s.k + '\',true)">' + h(s.bad) + '</button></div>' +
       '<div id="memoBox_' + s.k + '" class="hide"><input class="minp" id="memo_' + s.k + '" maxlength="60" placeholder="이상 내용 한 줄 (적지 않아도 됩니다)" aria-label="' + h(s.label) + ' 이상 내용" oninput="S.memo[\'' + s.k + '\']=this.value"></div>') +
-      '<div id="shot_' + s.k + '"></div></section>').join('') +
+      (s.noPhoto ? '' : '<div id="shot_' + s.k + '"></div>') + '</section>').join('') +
     '</div><div class="foot"><div class="miss" id="miss" role="alert"></div><button class="send" id="send" onclick="submit()" disabled>저장하기</button></div>';
-  r.spec.forEach(s => renderShot(s.k));
+  r.spec.forEach(s => { if (!s.noPhoto) renderShot(s.k); });
   update();
 }
 function spec(k) { return S.init.spec.find(s => s.k === k); }
@@ -339,8 +339,8 @@ function setBad(k, b) {
 }
 function update() {
   if (!S.init || S.done) return;
-  const miss = S.init.spec.filter(s => !S.photo[s.k]).map(s => s.label);
-  $('miss').textContent = miss.length ? miss.join(', ') + ' 사진을 찍어 주세요' : '';
+  const miss = S.init.spec.filter(s => !s.noPhoto && !S.photo[s.k]).map(s => s.label);
+  $('miss').textContent = miss.length ? miss.map(x => x.replace(/ 사진$/, '')).join(', ') + ' 사진을 찍어 주세요' : '';
   $('send').disabled = miss.length > 0 || S.sending;
 }
 

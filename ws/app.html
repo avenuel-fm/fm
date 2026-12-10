@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.112"></script>
-<script>window.WS_VERSION = '0.26.112';</script>
-<script src="offline.js?v=0.26.112"></script>
-<script src="ws-api.js?v=0.26.112"></script>
+<script src="config.js?v=0.26.113"></script>
+<script>window.WS_VERSION = '0.26.113';</script>
+<script src="offline.js?v=0.26.113"></script>
+<script src="ws-api.js?v=0.26.113"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -861,9 +861,9 @@ select.lgin{text-align:center;padding:0}
 <div id="layer"></div>
 <script>
 const EXEC_URL = '';
-const FLOORS = ['B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
+const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.112' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.113' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2876,11 +2876,11 @@ function renderFire() {
 }
 /* ── ③ 층별 소화전/공기호흡기 점검 현황 (결정 224 · 230, supabase/23_fire_equip.sql) ──
    앱에서는 조회만. 점검 입력은 붙어 있는 QR을 휴대폰으로 찍어 여는 eq.html 에서만 함 */
-const EQ_KIND = { hyd: '소화전', air: '공기호흡기' };
+const EQ_KIND = { hyd: '소화전', com: '공용부 소화기', air: '공기호흡기' };
 async function openHyd(ym) { go('hyd'); await loadHyd(ym || ''); }
 async function loadHyd(ym) { S.hq = null; render(); S.hq = await call('eqStatus', ym); S.hym = S.hq.ym; render(); }
 function renderHyd() {
-  const st = S.hq, T = topbar('소화기/소화전/공기호흡기 점검 ›', '층별 소화전/공기호흡기 점검 현황');
+  const st = S.hq, T = topbar('소화기/소화전/공기호흡기 점검 ›', '층별 소화전/소화기/공기호흡기 점검 현황');
   if (!st) return T + '<div class="wrap"><div class="banner b-gray">불러오는 중…</div></div>';
   const c = st.counts, idx = st.months.indexOf(st.ym);
   const prev = idx > 0 ? st.months[idx - 1] : '';
@@ -2892,7 +2892,7 @@ function renderHyd() {
     const fc = counts(it);
     const p = n => Math.round(n / fc.total * 100) + '%';
     return '<button class="floor" onclick="openHydFloor(\'' + fl + '\')"><span class="elbow"></span><b style="min-width:34px;font-size:var(--size-m)">' + fl + '</b>' +
-      '<span class="fname" style="gap:var(--sp-1)"><span class="bar"><span style="width:' + p(fc.ok) + ';background:var(--green)"></span><span style="width:' + p(fc.bad) + ';background:var(--orange)"></span><span style="width:' + p(fc.miss) + ';background:var(--navy)"></span></span><small>소화전 ' + nk(it, 'hyd') + ' · 공기호흡기 ' + nk(it, 'air') + '</small></span>' +
+      '<span class="fname" style="gap:var(--sp-1)"><span class="bar"><span style="width:' + p(fc.ok) + ';background:var(--green)"></span><span style="width:' + p(fc.bad) + ';background:var(--orange)"></span><span style="width:' + p(fc.miss) + ';background:var(--navy)"></span></span><small>소화전 ' + nk(it, 'hyd') + ' · 소화기 ' + nk(it, 'com') + ' · 공기호흡기 ' + nk(it, 'air') + '</small></span>' +
       (fc.miss ? '<span class="chip c-miss">미입력 ' + fc.miss + '</span>' : '') + (fc.bad ? '<span class="chip c-bad">이상 ' + fc.bad + '</span>' : '') +
       '<b style="font-size:var(--size-s);color:var(--green)">' + (fc.ok + fc.bad) + '/' + fc.total + '</b>' + ICON.chev + '</button>';
   }).join('');
@@ -2901,9 +2901,9 @@ function renderHyd() {
     '<div class="mnav"><button class="btn" aria-label="이전 달" ' + (prev ? 'onclick="loadHyd(\'' + prev + '\')"' : 'disabled') + '>‹</button><div><b style="font-size:var(--size-l)">' + ymLabel(st.ym) + '</b><small style="color:var(--muted)">입력 기간 ' + m + '/' + st.window.start + ' ~ ' + m + '/' + st.window.end + '</small></div><button class="btn" aria-label="다음 달" ' + (next ? 'onclick="loadHyd(\'' + next + '\')"' : 'disabled') + '>›</button></div>' +
     periodBanner(st, c, '곳') +
     '<div class="card legend"><span><span class="dot" style="background:var(--green)"></span>점검완료 <b>' + c.ok + '</b></span><span><span class="dot" style="background:var(--orange)"></span>이상 있음 <b>' + c.bad + '</b></span><span><span class="dot" style="background:var(--line)"></span>점검 전 <b>' + c.wait + '</b></span><span><span class="dot" style="background:var(--navy)"></span>미입력 <b>' + c.miss + '</b></span></div>' +
-    '<div class="card tree"><div class="tree-root">' + ymLabel(st.ym) + ' · 전체 ' + c.total + '곳 (소화전 ' + nk(st.items, 'hyd') + ' · 공기호흡기 ' + nk(st.items, 'air') + ')</div>' +
-    (floors || '<div style="padding:var(--sp-3) 0;color:var(--muted);font-size:var(--size-m)">이 달에 등록된 소화전·공기호흡기가 없습니다. ① QR 관리에서 등록해 주세요.</div>') + '</div>' +
-    '<small style="text-align:center;color:var(--muted)">이 화면은 조회만 됩니다. 점검 입력은 소화전·공기호흡기에 붙어 있는 QR을 휴대폰으로 찍어서 합니다.</small>' +
+    '<div class="card tree"><div class="tree-root">' + ymLabel(st.ym) + ' · 전체 ' + c.total + '곳 (소화전 ' + nk(st.items, 'hyd') + ' · 소화기 ' + nk(st.items, 'com') + ' · 공기호흡기 ' + nk(st.items, 'air') + ')</div>' +
+    (floors || '<div style="padding:var(--sp-3) 0;color:var(--muted);font-size:var(--size-m)">이 달에 등록된 소화전·소화기·공기호흡기가 없습니다. ① QR 관리에서 등록해 주세요.</div>') + '</div>' +
+    '<small style="text-align:center;color:var(--muted)">이 화면은 조회만 됩니다. 점검 입력은 소화전·공용부 소화기·공기호흡기에 붙어 있는 QR을 휴대폰으로 찍어서 합니다.</small>' +
     '<button class="btn" onclick="loadHyd(\'' + st.ym + '\')">새로고침</button></div>';
 }
 function openHydFloor(fl) { S.hdel = false; S.hsel = {}; S.hfloor = fl; go('hydfl'); }
@@ -2933,7 +2933,7 @@ function hdelIds() { return Object.keys(S.hsel || {}).filter(k => S.hsel[k]); }
 function hdelPick(id) { S.hsel[id] = !S.hsel[id]; render(); }
 function hdelAsk() {
   const pick = S.hq.items.filter(i => i.checkId && S.hsel[i.checkId]);
-  if (pick.length) ckDelAsk(pick, S.hq.ym, '소화전·공기호흡기', 'hdelGo');
+  if (pick.length) ckDelAsk(pick, S.hq.ym, '소화전·소화기·공기호흡기', 'hdelGo');
 }
 async function hdelGo() {
   await ckDelRun('eqCheckDelete', hdelIds()); S.hdel = false; S.hsel = {};
@@ -2957,11 +2957,11 @@ function renderHydFloor() {
           (i.late ? '<span class="chip c-wait">기한 후</span>' : '') + '<span class="chip ' + STATE[i.state][1] + '">' + STATE[i.state][0] + '</span></button>';
       }).join('') + '</div>';
   };
-  return topbar('층별 점검 현황 › ' + ymLabel(st.ym) + ' ›', S.hfloor + ' · 소화전 ' + it.filter(i => i.kind === 'hyd').length + ' · 공기호흡기 ' + it.filter(i => i.kind === 'air').length) + '<div class="wrap list">' +
+  return topbar('층별 점검 현황 › ' + ymLabel(st.ym) + ' ›', S.hfloor + ' · 소화전 ' + it.filter(i => i.kind === 'hyd').length + ' · 소화기 ' + it.filter(i => i.kind === 'com').length + ' · 공기호흡기 ' + it.filter(i => i.kind === 'air').length) + '<div class="wrap list">' +
     '<div style="display:flex;gap:var(--sp-1);overflow-x:auto;padding-bottom:var(--sp-1)">' + chips + '</div>' +
     (del ? ckDelBanner + '<div style="display:flex;gap:var(--sp-2)"><button class="btn big" style="flex:1" onclick="hdelOff()">취소</button><button class="btn big delpri" style="flex:2" ' + (n ? '' : 'disabled ') + 'onclick="hdelAsk()">선택 ' + n + '개 삭제</button></div>'
       : eqDelCan() && it.some(i => i.checkId) ? '<button class="btn del" style="min-height:52px" onclick="hdelOn()">점검 삭제</button>' : '') +
-    (it.length ? sect('hyd') + sect('air') : '<div class="banner b-gray">' + S.hfloor + '에 등록된 소화전·공기호흡기가 없습니다.</div>') +
+    (it.length ? sect('hyd') + sect('com') + sect('air') : '<div class="banner b-gray">' + S.hfloor + '에 등록된 소화전·소화기·공기호흡기가 없습니다.</div>') +
     '<small style="text-align:center;color:var(--muted)">점검완료 · 이상 있음을 누르면 입력한 사진과 내용을 봅니다 (입력은 QR로)' + (eqDelCan() ? '' : '<br>점검 삭제는 소장 · 부소장 · 파트장만 할 수 있습니다') + '</small></div>';
 }
 async function hydDetail(id) {
@@ -2971,7 +2971,7 @@ async function hydDetail(id) {
     if (!r.ok) { closeDialog(); toast(r.error); return; }
     detSheet(r, r.items.map((i, k) => '<div style="display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) 0;' + (k ? 'border-top:1px solid var(--line)' : '') + '"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:var(--size-m)">' + h(i.label) + '</b><span class="chip ' + (i.bad ? 'c-bad' : 'c-ok') + '">' + h(i.text) + '</span></div>' +
       (i.memo ? '<div style="font-size:var(--size-m)">' + h(i.memo) + '</div>' : '') +
-      '<div class="ph43">' + (i.photo ? '<img src="' + h(i.photo) + '" alt="' + h(i.label) + ' 사진">' : '<small>사진 없음</small>') + '</div></div>').join(''), 'eq', id);
+      (i.noPhoto ? '' : '<div class="ph43">' + (i.photo ? '<img src="' + h(i.photo) + '" alt="' + h(i.label) + ' 사진">' : '<small>사진 없음</small>') + '</div>') + '</div>').join(''), 'eq', id);
   } catch (e) { closeDialog(); }
 }
 /* 현황 화면을 열어 두면 1분마다, 다른 화면에서 돌아오면 바로 다시 읽음 (QR로 입력한 점검이 곧 보임) */
@@ -2994,13 +2994,15 @@ function eqNotice() {
   if (!e || !e.counts || !e.counts.total) return '';
   const c = e.counts, d = e.day, w = e.window, done = c.ok + c.bad, m = Number(e.ym.slice(5, 7));
   let msg = '';
-  if (c.miss > 0) msg = '<div class="banner b-red"><b>소화전·공기호흡기 기한 지남</b> · 미입력 <b>' + c.miss + '곳</b> · 지금 입력해도 받고 「기한 후」로 표시합니다</div>';
-  else if (c.wait > 0 && d <= w.end && w.end - d <= 1) msg = '<div class="banner b-warn"><b>소화전·공기호흡기 마감 임박</b> · ' + m + '월 ' + w.end + '일까지 · 점검 전 <b>' + c.wait + '곳</b></div>';
-  return '<div class="card" style="padding:var(--sp-3) var(--sp-4);display:flex;justify-content:space-between;font-size:var(--size-m)"><span style="color:var(--muted)">이번 달 소화전·공기호흡기</span><span><b style="color:var(--green)">' + done + '</b> / ' + c.total + '곳</span></div>' + msg;
+  if (c.miss > 0) msg = '<div class="banner b-red"><b>소화전·소화기·공기호흡기 기한 지남</b> · 미입력 <b>' + c.miss + '곳</b> · 지금 입력해도 받고 「기한 후」로 표시합니다</div>';
+  else if (c.wait > 0 && d <= w.end && w.end - d <= 1) msg = '<div class="banner b-warn"><b>소화전·소화기·공기호흡기 마감 임박</b> · ' + m + '월 ' + w.end + '일까지 · 점검 전 <b>' + c.wait + '곳</b></div>';
+  return '<div class="card" style="padding:var(--sp-3) var(--sp-4);display:flex;justify-content:space-between;font-size:var(--size-m)"><span style="color:var(--muted)">이번 달 소화전·소화기·공기호흡기</span><span><b style="color:var(--green)">' + done + '</b> / ' + c.total + '곳</span></div>' + msg;
 }
 
 /* ── ① QR 관리 ── */
-const QR_KIND = { fe: '소화기', hyd: '소화전', air: '공기호흡기' };
+const QR_KIND = { fe: '소화기', com: '공용부 소화기', hyd: '소화전', air: '공기호흡기' };
+const COM_FLOORS = ['B4', 'B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F'];   // 공용부 소화기 층 (결정 458)
+const qrUnit = k => (k === 'fe' || k === 'com') ? '대' : '개';
 const KSEP = '<';   // 열림·선택 키 구분 글자 (위치 이름에는 < > 가 못 들어감)
 async function openQr() { S.qrKind = 'fe'; S.qr = null; S.qrOpen = {}; S.qrSc = {}; S.q = ''; go('qr'); await loadQr(); }
 async function loadQr() {
@@ -3040,7 +3042,7 @@ function qrIdsOf(key) { const p = key.split(KSEP); return S.qr.items.filter(i =>
 function qrSelKey(key, on) { qrIdsOf(key).forEach(id => { S.sel[id] = on; }); render(); }
 function qrMarkPartial() { document.querySelectorAll('.ac-h > input[data-part]').forEach(e => { e.indeterminate = true; }); }
 function renderQr() {
-  const r = S.qr, kind = S.qrKind || 'fe', kn = QR_KIND[kind], unit = kind === 'fe' ? '대' : '개';
+  const r = S.qr, kind = S.qrKind || 'fe', kn = QR_KIND[kind], unit = qrUnit(kind);
   const selN = Object.keys(S.sel).filter(k => S.sel[k]).length;
   const chev = '<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="#5B6573" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
   let body = '<div class="banner b-gray">불러오는 중…</div>', expandBar = '';
@@ -3050,7 +3052,7 @@ function renderQr() {
     (kind === 'air' ? '<button class="btn sm" data-id="' + h(i.id) + '" onclick="eqInfoDlg(this.dataset.id)">정보</button>' : '') + '</div>';
   const head = (key, label, cnt, items, big) => {
     const ids = items.map(i => i.id), n = ids.filter(id => S.sel[id]).length, open = qrIsOpen(key), unp = items.filter(i => i.printed === false).length;
-    return '<div class="ac-h' + (open ? ' open' : '') + '"><input type="checkbox" data-k="' + h(key) + '" ' + (n === ids.length ? 'checked' : '') + (n && n < ids.length ? ' data-part="1"' : '') + ' onchange="qrSelKey(this.dataset.k,this.checked)" aria-label="' + h(label) + ' 전체 고르기">' +
+    return '<div class="ac-h' + (open ? ' open' : '') + '"><input type="checkbox" data-k="' + h(key) + '" ' + (ids.length && n === ids.length ? 'checked' : '') + (n && n < ids.length ? ' data-part="1"' : '') + ' onchange="qrSelKey(this.dataset.k,this.checked)" aria-label="' + h(label) + ' 전체 고르기">' +
       '<button class="ac-t' + (big ? ' big' : '') + '" data-k="' + h(key) + '" aria-expanded="' + open + '" onclick="qrTog(this.dataset.k)">' + chev + '<span class="ac-n">' + h(label) + '</span><span class="cnt">' + cnt + (unp ? ' · <span class="unp">미인쇄 ' + unp + '</span>' : '') + '</span></button></div>';
   };
   if (r) {
@@ -3058,6 +3060,7 @@ function renderQr() {
     const items = r.items.filter(i => !q || (i.store + i.name + i.floor).toLowerCase().replace(/\s+/g, '').indexOf(q) !== -1);
     const groups = qrGroups(items);
     if (kind === 'fe' && !q && !groups.some(g => g.fl === 'POPUP')) groups.push({ fl: 'POPUP', locs: [], items: [] });
+    if (kind === 'com' && !q) { COM_FLOORS.forEach((fl, k) => { if (!groups.some(g => g.fl === fl)) groups.splice(k, 0, { fl, locs: [], items: [] }); }); groups.sort((a, b) => COM_FLOORS.indexOf(a.fl) - COM_FLOORS.indexOf(b.fl)); }
     if (!groups.length) body = '<div class="banner b-gray">' + (r.items.length ? '검색 결과가 없습니다.' : '등록된 ' + kn + '이(가) 없습니다. [엑셀 올리기]로 등록하세요.') + '</div>';
     else {
       expandBar = '<div style="display:flex;gap:var(--sp-2);justify-content:flex-end"><button class="btn sm" onclick="qrOpenAll(true)">모두 펼치기</button><button class="btn sm" onclick="qrOpenAll(false)">모두 접기</button></div>';
@@ -3065,21 +3068,22 @@ function renderQr() {
         const fk = [kind, g.fl].join(KSEP), fo = qrIsOpen(fk);
         return '<div class="ac">' + head(fk, g.fl, '위치 ' + g.locs.length + '곳 · ' + kn + ' ' + g.items.length + unit, g.items, true) +
           (fo && kind === 'fe' ? qrStoreBtns(g.fl) : '') +   // 매장추가·매장삭제 (결정 418)
+          (fo && kind === 'com' ? '<div style="display:flex;gap:var(--sp-2);padding:0 var(--sp-3) var(--sp-3)"><button class="btn sm pri" style="flex:1" data-f="' + h(g.fl) + '" onclick="storeAddDlg(this.dataset.f)">+ 위치추가</button></div>' : '') +   // 공용부 소화기 (결정 458)
           (fo ? '<div class="ac-b">' + g.locs.map(l => {
             const lk = [kind, g.fl, l.place].join(KSEP), lo = qrIsOpen(lk);
             return '<div class="ac">' + head(lk, l.place, kn + ' ' + l.items.length + unit, l.items, false) +
               (kind === 'fe' && g.fl === 'POPUP' ? '<small style="display:block;padding:0 var(--sp-3) var(--sp-2) 44px;color:var(--blue);font-weight:600">' + h(periodText(l.items[0])) + '</small>' : '') +
-              (lo ? '<div class="ac-b"><div class="ac-act"><button class="btn sm" data-k="' + h(lk) + '" onclick="qrMore(this.dataset.k)">+ 1' + unit + ' 추가</button><button class="btn sm" data-k="' + h(lk) + '" onclick="qrRenameDlg(this.dataset.k)">이름 고치기</button>' + (kind === 'fe' && g.fl === 'POPUP' ? '<button class="btn sm" data-k="' + h(l.place) + '" onclick="periodDlg(this.dataset.k)">' + (l.items[0].to ? '기간 변경' : '기간 입력') + '</button>' : '') + '</div>' + l.items.map(row).join('') + '</div>' : '') + '</div>';
+              (lo ? '<div class="ac-b"><div class="ac-act"><button class="btn sm" data-k="' + h(lk) + '" onclick="qrMore(this.dataset.k)">+ 1' + unit + ' 추가</button><button class="btn sm warn" data-k="' + h(lk) + '" onclick="qrDelHere(this.dataset.k)" ' + (qrIdsOf(lk).some(id => S.sel[id]) ? '' : 'disabled') + '>- 삭제' + (qrIdsOf(lk).filter(id => S.sel[id]).length ? ' (' + qrIdsOf(lk).filter(id => S.sel[id]).length + ')' : '') + '</button><button class="btn sm" data-k="' + h(lk) + '" onclick="qrRenameDlg(this.dataset.k)">이름 고치기</button>' + (kind === 'fe' && g.fl === 'POPUP' ? '<button class="btn sm" data-k="' + h(l.place) + '" onclick="periodDlg(this.dataset.k)">' + (l.items[0].to ? '기간 변경' : '기간 입력') + '</button>' : '') + '</div>' + l.items.map(row).join('') + '</div>' : '') + '</div>';
           }).join('') + '</div>' : '') + '</div>';
       }).join('');
     }
   }
-  const tabs = '<div class="seg" role="group" aria-label="종류">' + ['fe', 'hyd', 'air'].map(k => '<button class="' + (k === kind ? 'on' : '') + '" aria-pressed="' + (k === kind) + '" onclick="qrTab(\'' + k + '\')">' + QR_KIND[k] + '</button>').join('') + '</div>';
+  const tabs = '<div class="seg" role="group" aria-label="종류">' + ['fe', 'com', 'hyd', 'air'].map(k => '<button class="' + (k === kind ? 'on' : '') + '" aria-pressed="' + (k === kind) + '" onclick="qrTab(\'' + k + '\')">' + QR_KIND[k] + '</button>').join('') + '</div>';
   return topbar('소화기/소화전/공기호흡기 점검 ›', '소화기/소화전/공기호흡기 QR 관리') + '<div class="wrap list">' + tabs +
     '<div class="tools"><input class="inp" type="search" placeholder="위치 · 이름 · 층 검색" aria-label="검색" value="' + h(S.q) + '" oninput="S.q=this.value;S.qrSc={};renderKeepFocus(this)">' +
     (CAN_PRINT ? '<button class="btn" onclick="printLabels()" ' + (selN ? '' : 'disabled') + '>' + ICON.print + ' 출력 (' + selN + ')</button>' : '') +
-    '<button class="btn warn" onclick="delDialog()" ' + (selN ? '' : 'disabled') + '>삭제 (' + selN + ')</button></div>' +
-    (kind === 'fe' ? xlBtns('') : eqXlBtns(kind)) +   // 엑셀 올리기·내려받기 (결정 296, 전: ② 현황)
+    '<button class="btn warn" onclick="delDialog(true)" ' + (selN ? '' : 'disabled') + '>삭제 (' + selN + ')</button></div>' +
+    (kind === 'fe' || kind === 'com' ? xlBtns('') : eqXlBtns(kind)) +   // 엑셀 올리기·내려받기 (결정 296, 전: ② 현황)
     (CAN_PRINT ? '' : '<div class="banner b-gray">QR 출력은 PC 화면에서 합니다. 휴대폰에서는 등록과 삭제만 됩니다.</div>') +
     expandBar + body + '</div>';
 }
@@ -3110,20 +3114,23 @@ function qrFormFoot(label, fn) {
 }
 function storeAddDlg(fl) {
   S.sf = fl;
-  dialog('<h2 style="margin:0 0 var(--sp-3);font-size:var(--size-l)">' + h(fl) + ' 매장추가</h2>' +
-    '<label style="' + QR_LAB + '">매장 이름<input id="sName" class="inp" maxlength="30"></label>' +
-    '<label style="' + QR_LAB + '">소화기 대수<input id="sCount" class="inp" type="number" min="1" max="20" value="1" inputmode="numeric"></label>' +
-    (fl === 'POPUP' ? periodInputs('', '') : '') + qrFormFoot('추가', 'doStoreAdd()'));
+  const com = S.qrKind === 'com';
+  dialog('<h2 style="margin:0 0 var(--sp-3);font-size:var(--size-l)">' + h(fl) + (com ? ' 위치추가' : ' 매장추가') + '</h2>' +
+    '<label style="' + QR_LAB + '">' + (com ? '위치 이름' : '매장 이름') + '<input id="sName" class="inp" maxlength="30"></label>' +
+    '<label style="' + QR_LAB + '">' + (com ? '공용부 소화기' : '소화기') + ' 대수<input id="sCount" class="inp" type="number" min="1" max="20" value="1" inputmode="numeric"></label>' +
+    (fl === 'POPUP' && !com ? periodInputs('', '') : '') + qrFormFoot('추가', 'doStoreAdd()'));
 }
 async function doStoreAdd() {
   const fl = S.sf, store = $('sName').value.trim().replace(/\s+/g, ' '), count = $('sCount').value, msg = $('sMsg');
-  if (!store) { msg.textContent = '매장 이름을 적어 주세요.'; return; }
-  if (S.qr.items.some(i => i.floor === fl && i.store === store)) { msg.textContent = '이 층에 같은 이름의 매장이 있습니다. 매장을 펼쳐 [+ 1대 추가]를 쓰세요.'; return; }
+  const com = S.qrKind === 'com';
+  if (!store) { msg.textContent = (com ? '위치' : '매장') + ' 이름을 적어 주세요.'; return; }
+  if (S.qr.items.some(i => i.floor === fl && i.store === store)) { msg.textContent = '이 층에 같은 이름의 ' + (com ? '위치' : '매장') + '가 있습니다. 펼쳐서 [+ 1대 추가]를 쓰세요.'; return; }
   const d = { floor: fl, store, count };
-  if (fl === 'POPUP') { d.from = $('sFrom').value; d.to = $('sTo').value; if (!d.from || !d.to) { msg.textContent = '배치기간(시작일·종료일)을 넣어 주세요.'; return; } }
+  if (com) { d.kind = 'com'; d.place = store; delete d.store; }
+  else if (fl === 'POPUP') { d.from = $('sFrom').value; d.to = $('sTo').value; if (!d.from || !d.to) { msg.textContent = '배치기간(시작일·종료일)을 넣어 주세요.'; return; } }
   $('sBtn').disabled = true;
   try {
-    const r = await call(fl === 'POPUP' ? 'fePopupAdd' : 'feAdd', d);
+    const r = com ? await call('eqAdd', d) : await call(fl === 'POPUP' ? 'fePopupAdd' : 'feAdd', d);
     if (!r.ok) { msg.textContent = r.error; $('sBtn').disabled = false; return; }
     closeDialog(); toast(r.added.join(', ') + ' 등록'); S.qrNew = r.added; loadQr();
   } catch (e) { $('sBtn').disabled = false; }
@@ -3191,7 +3198,7 @@ function addDialog() {
   dialog('<h2 style="margin:0 0 var(--sp-3);font-size:var(--size-l)">등록</h2>' +
     '<div style="font-size:var(--size-s);color:var(--sub);margin-bottom:var(--sp-1)">종류 (여러 개 골라도 됩니다)</div>' +
     '<div class="ck" style="margin-bottom:var(--sp-3)">' + ['fe', 'hyd', 'air'].map(k => '<label class="ckl' + (k === cur ? ' on' : '') + '"><input type="checkbox" id="ak_' + k + '"' + (k === cur ? ' checked' : '') + ' onchange="addPre()">' + QR_KIND[k] + '</label>').join('') + '</div>' +
-    '<label style="' + lab + '">층<select id="aFloor" class="inp">' + FLOORS.map(f => '<option' + (f === S.floor ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></label>' +
+    '<label style="' + lab + '">층<select id="aFloor" class="inp">' + FLOORS.filter(f => f !== 'B4').map(f => '<option' + (f === S.floor ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></label>' +
     '<label style="' + lab + '">위치<input id="aStore" class="inp" maxlength="30" placeholder="예: 동측 계단 앞" oninput="addPre()"></label>' +
     '<label style="' + lab + ';margin-bottom:var(--sp-2)">몇 대를 추가할까요? (종류마다 같은 대수)<input id="aCount" class="inp" type="number" min="1" max="20" value="1" inputmode="numeric" oninput="addPre()"></label>' +
     '<small style="color:var(--muted)">이름은 「위치-소화기1」처럼 이어서 붙습니다. 같은 위치에 이미 있으면 번호가 이어집니다.</small>' +
@@ -3266,21 +3273,24 @@ async function doRename() {
     if (!r.ok) { $('rnMsg').textContent = r.error; $('rnBtn').disabled = false; return; }
     const nk = [R.k, R.fl, nv.trim().replace(/\s+/g, ' ')].join(KSEP);
     if (S.qrOpen[R.key] !== undefined) { S.qrOpen[nk] = S.qrOpen[R.key]; delete S.qrOpen[R.key]; }   // 열어 둔 상태를 새 이름으로 옮김
-    closeDialog(); toast(r.count + (R.k === 'fe' ? '대' : '개') + ' 이름을 고쳤습니다');
+    closeDialog(); toast(r.count + qrUnit(R.k) + ' 이름을 고쳤습니다');
     if ((S.qrKind || 'fe') === R.k) { S.qr = r; S.sel = {}; render(); }
   } catch (e) { $('rnBtn').disabled = false; }
 }
-function delDialog() {
-  const kind = S.qrKind || 'fe', kn = QR_KIND[kind], ids = Object.keys(S.sel).filter(k => S.sel[k]);
+/** 위치 안의 [- 삭제]: 그 위치에서 체크한 것만 (아래 [삭제]는 체크한 전부) */
+function qrDelHere(key) { S.delIds = qrIdsOf(key).filter(id => S.sel[id]); if (S.delIds.length) delDialog(); }
+function delDialog(all) {
+  if (all) S.delIds = null;
+  const kind = S.qrKind || 'fe', kn = QR_KIND[kind], ids = S.delIds || Object.keys(S.sel).filter(k => S.sel[k]);
   const names = S.qr.items.filter(i => ids.indexOf(i.id) !== -1).map(i => i.name);
-  dialog('<h2 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">' + kn + ' ' + ids.length + (kind === 'fe' ? '대' : '개') + ' 삭제</h2><p style="margin:0 0 var(--sp-2);font-size:var(--size-m);line-height:1.6">' + names.map(h).join('<br>') + '</p>' +
+  dialog('<h2 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">' + kn + ' ' + ids.length + qrUnit(kind) + ' 삭제</h2><p style="margin:0 0 var(--sp-2);font-size:var(--size-m);line-height:1.6">' + names.map(h).join('<br>') + '</p>' +
     '<p style="margin:0 0 var(--sp-3);font-size:var(--size-s);color:var(--muted)">목록과 현황에서 빠지고, 붙어 있는 QR을 찍으면 「삭제된 QR」로 나옵니다. 지난달까지의 점검 기록은 남습니다.</p>' +
     '<div style="display:flex;gap:var(--sp-2)"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="dBtn" class="btn big warn" style="flex:2" onclick="doDel()">삭제</button></div>');
 }
 async function doDel() {
-  const kind = S.qrKind || 'fe', ids = Object.keys(S.sel).filter(k => S.sel[k]);
+  const kind = S.qrKind || 'fe', ids = S.delIds || Object.keys(S.sel).filter(k => S.sel[k]);
   $('dBtn').disabled = true;
-  try { const r = kind === 'fe' ? await call('feDelete', ids) : await call('eqDelete', ids, kind); closeDialog(); toast(r.count + (kind === 'fe' ? '대' : '개') + ' 삭제'); S.qr = r; S.sel = {}; render(); } catch (e) { $('dBtn').disabled = false; }
+  try { const r = kind === 'fe' ? await call('feDelete', ids) : await call('eqDelete', ids, kind); closeDialog(); toast(r.count + qrUnit(kind) + ' 삭제'); S.delIds = null; S.qr = r; S.sel = {}; render(); } catch (e) { $('dBtn').disabled = false; }
 }
 const LABEL_PRESETS = [[50, 50], [40, 40], [30, 34], [50, 30]];
 // 라벨 프린터: BIXOLON SLP-TX400 (203dpi = 8점/mm). QR 한 칸이 프린터 점(dot) 정수 배가 되게 그려 흐림 없이 찍히게 함
@@ -3413,7 +3423,8 @@ function xlBtns(fl) {
   return '<div style="display:flex;gap:var(--sp-2)"><label class="btn" style="flex:1;min-height:52px;position:relative">' + ICON.clip + ' ' + (fl ? fl + ' ' : '') + '엑셀 올리기<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="xlFile(this,\'' + (fl || '') + '\')" style="position:absolute;width:1px;height:1px;opacity:0"></label>' +
     '<button class="btn" style="flex:1;min-height:52px" onclick="xlDown(\'' + (fl || '') + '\')">⬇ ' + (fl ? fl + ' ' : '') + '엑셀 내려받기</button></div>';
 }
-function xlFloor(n) { const s = String(n).trim().toUpperCase().replace(/층$/, ''), m = /^(B[1-3])F?$|^(10|[1-9])F$/.exec(s); return m ? (m[1] || m[2] + 'F') : (s === 'POPUP' || s === '팝업' ? 'POPUP' : ''); }
+const xlCom = () => S.view === 'qr' && S.qrKind === 'com';   // 엑셀 올리기·내려받기가 공용부 소화기 것인지
+function xlFloor(n) { const s = String(n).trim().toUpperCase().replace(/층$/, ''), m = (xlCom() ? /^(B[1-4])F?$|^(10|[1-9])F$/ : /^(B[1-3])F?$|^(10|[1-9])F$/).exec(s); return m ? (m[1] || m[2] + 'F') : (s === 'POPUP' || s === '팝업' ? 'POPUP' : ''); }
 const xlKey = s => String(s).replace(/\s+/g, '');
 /** 시트 표(줄×칸 글자) → [{store, n}] — 「브랜드명」·「개수」 제목 줄이 있으면 그 칸, 없으면 2·3번째 칸. 「계」 줄·수량 없는 줄은 건너뜀 */
 function xlRows(aoa) {
@@ -3441,7 +3452,8 @@ async function xlFile(el, only) {
       if (fl && (!only || fl === only)) sheets.push([fl, tbl(wb.SheetNames[0])]);
     }
     if (!sheets.length) { dialog('<h2 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">엑셀 올리기</h2><div class="banner b-red">' + (only ? only + ' 시트를 찾지 못했습니다. 시트 이름을 「' + only + '」로 해 주세요.' : '층 이름(B3~10F)으로 된 시트를 찾지 못했습니다. 시트 이름을 「5F」처럼 층으로 해 주세요.') + '</div><div style="margin-top:var(--sp-3)"><button class="btn big" style="width:100%" onclick="closeDialog()">닫기</button></div>'); return; }
-    const cur = await call('feList'), plan = [];
+    const cur = xlCom() ? await call('eqList', 'com') : await call('feList'), plan = [];
+    S.xlCom = xlCom();
     sheets.forEach(([fl, aoa]) => xlRows(aoa).forEach(x => {
       const have = cur.items.filter(i => i.floor === fl && xlKey(i.store) === xlKey(x.store));
       plan.push({ floor: fl, store: have.length ? have[0].store : x.store, xl: x.n, cur: have.length, isNew: !have.length });
@@ -3478,7 +3490,7 @@ async function xlSave() {
     for (const p of todo) {
       for (let left = p.xl - p.cur; left > 0; left -= 20) {   // 한 번에 20대까지
         if (b) b.textContent = '등록 중… ' + done + '대';
-        const r = await call('feAdd', { floor: p.floor, store: p.store, count: Math.min(left, 20) });
+        const r = S.xlCom ? await call('eqAdd', { kind: 'com', floor: p.floor, place: p.store, count: Math.min(left, 20) }) : await call('feAdd', { floor: p.floor, store: p.store, count: Math.min(left, 20) });
         if (!r.ok) throw new Error(r.error || '등록하지 못했습니다');
         done += Math.min(left, 20);
       }
@@ -3491,16 +3503,16 @@ async function xlSave() {
 async function xlDown(fl) {
   try {
     await loadXlsx();
-    const r = await call('feList'), wb = XLSX.utils.book_new();
-    (fl ? [fl] : FLOORS.filter(f => r.items.some(i => i.floor === f))).forEach(f => {
+    const com = xlCom(), r = com ? await call('eqList', 'com') : await call('feList'), wb = XLSX.utils.book_new();
+    (fl ? [fl] : (com ? COM_FLOORS : FLOORS).filter(f => r.items.some(i => i.floor === f))).forEach(f => {
       const by = {}; r.items.filter(i => i.floor === f).forEach(i => { by[i.store] = (by[i.store] || 0) + 1; });
-      const aoa = [[], ['NO.', '브랜드명', '소화기 개수']]; Object.keys(by).forEach((s, k) => aoa.push([k + 1, s, by[s]]));
+      const aoa = [[], ['NO.', com ? '위치' : '브랜드명', '소화기 개수']]; Object.keys(by).forEach((s, k) => aoa.push([k + 1, s, by[s]]));
       aoa.push(['', '계', { t: 'n', f: 'SUM(C3:C' + aoa.length + ')', v: Object.values(by).reduce((a, b) => a + b, 0) }]);
       const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 6 }, { wch: 26 }, { wch: 12 }];
       XLSX.utils.book_append_sheet(wb, ws, f);
     });
     if (!wb.SheetNames.length) { toast((fl ? fl + '에 ' : '') + '등록된 소화기가 없습니다'); return; }
-    XLSX.writeFile(wb, '소화기 현황_' + (fl || '전체') + '.xlsx');
+    XLSX.writeFile(wb, (com ? '공용부 소화기 현황_' : '소화기 현황_') + (fl || '전체') + '.xlsx');
   } catch (e) { toast(e && e.message ? e.message : '엑셀을 만들지 못했습니다'); }
 }
 /* ── 소화전·공기호흡기 개수 엑셀 올리기·내려받기 (QR 관리 › 소화전·공기호흡기 탭, 결정 296)
