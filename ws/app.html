@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.118"></script>
-<script>window.WS_VERSION = '0.26.118';</script>
-<script src="offline.js?v=0.26.118"></script>
-<script src="ws-api.js?v=0.26.118"></script>
+<script src="config.js?v=0.26.119"></script>
+<script>window.WS_VERSION = '0.26.119';</script>
+<script src="offline.js?v=0.26.119"></script>
+<script src="ws-api.js?v=0.26.119"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,7 +197,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ttl b{font-size:var(--size-l)}.ttl .ttlv{margin-left:var(--sp-1);font-size:var(--size-s);font-weight:400;opacity:.7;white-space:nowrap}
 /* 좁은 휴대폰: 날짜는 윗줄 전체, 앱 이름·판 번호와 버튼은 아랫줄에 나란히 (겹침 수정) */
 .top-in{row-gap:var(--sp-1)}.top .ttl{display:contents}.top .ttl small{flex:0 0 100%}.top .ttl b{flex:1 1 0;min-width:90px}
-.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap}.me,.me~.btn.sm,.lo-wrap .btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}.lo-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px}.idle-t{font-size:11px;line-height:1.1;color:var(--white);font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
+.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap;align-self:flex-end}.me,.me~.btn.sm,.lo-wrap .btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}.lo-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px;align-self:flex-end}.idle-t{font-size:11px;line-height:1.1;color:var(--white);font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
 /* 매장명 비교·수정 (점검 메뉴 맨 아래, PC 전용) */
 .scmp-wrap{max-width:1160px;display:flex;flex-direction:column;gap:var(--sp-4)}
 .scmp-sec{border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
@@ -988,7 +988,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.118' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.119' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1180,7 +1180,7 @@ function logout(expired) { idleStop(); store('ws_token', null); store('ws_main',
 /* ── PC 10분 무입력 자동 로그아웃 (결정 482) — 마우스 PC 화면에서만 동작, 휴대폰·태블릿은 미적용 ── */
 const IDLE_DEFAULT_MS = 10 * 60 * 1000;
 let idleAt = 0, idleTick = null, idleLastTouch = 0;
-function isPcIdleTarget() { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 769; }
+function isPcIdleTarget() { return typeof window !== 'undefined' && !/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 769; }
 function idleLimitMs() { return (typeof window !== 'undefined' && Number(window.__WS_IDLE_MS) > 0) ? Number(window.__WS_IDLE_MS) : IDLE_DEFAULT_MS; }
 function idleFmt(ms) { const s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 function idleText() { return idleAt ? idleFmt(idleAt - Date.now()) : idleFmt(idleLimitMs()); }

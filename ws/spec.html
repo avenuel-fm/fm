@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.118"></script>
+<script src="config.js?v=0.26.119"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -190,7 +190,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ttl b{font-size:var(--size-l)}.ttl .ttlv{margin-left:var(--sp-1);font-size:var(--size-s);font-weight:400;opacity:.7;white-space:nowrap}
 /* 좁은 휴대폰: 날짜는 윗줄 전체, 앱 이름·판 번호와 버튼은 아랫줄에 나란히 (겹침 수정) */
 .top-in{row-gap:var(--sp-1)}.top .ttl{display:contents}.top .ttl small{flex:0 0 100%}.top .ttl b{flex:1 1 0;min-width:90px}
-.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap}.me,.me~.btn.sm,.lo-wrap .btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}.lo-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px}.idle-t{font-size:11px;line-height:1.1;color:var(--white);font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
+.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap;align-self:flex-end}.me,.me~.btn.sm,.lo-wrap .btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}.lo-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px;align-self:flex-end}.idle-t{font-size:11px;line-height:1.1;color:var(--white);font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
 /* 매장명 비교·수정 (점검 메뉴 맨 아래, PC 전용) */
 .scmp-wrap{max-width:1160px;display:flex;flex-direction:column;gap:var(--sp-4)}
 .scmp-sec{border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
