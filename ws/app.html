@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.116"></script>
-<script>window.WS_VERSION = '0.26.116';</script>
-<script src="offline.js?v=0.26.116"></script>
-<script src="ws-api.js?v=0.26.116"></script>
+<script src="config.js?v=0.26.117"></script>
+<script>window.WS_VERSION = '0.26.117';</script>
+<script src="offline.js?v=0.26.117"></script>
+<script src="ws-api.js?v=0.26.117"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,7 +197,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ttl b{font-size:var(--size-l)}.ttl .ttlv{margin-left:var(--sp-1);font-size:var(--size-s);font-weight:400;opacity:.7;white-space:nowrap}
 /* 좁은 휴대폰: 날짜는 윗줄 전체, 앱 이름·판 번호와 버튼은 아랫줄에 나란히 (겹침 수정) */
 .top-in{row-gap:var(--sp-1)}.top .ttl{display:contents}.top .ttl small{flex:0 0 100%}.top .ttl b{flex:1 1 0;min-width:90px}
-.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap}.me,.me~.btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}
+.me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap}.me,.me~.btn.sm,.lo-wrap .btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}.lo-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px}.idle-t{font-size:11px;line-height:1.1;color:var(--white);font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
 .grid6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 @media(min-width:700px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{background:var(--white);border:1px solid var(--line2);border-radius:var(--radius);padding:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-1);min-height:104px;cursor:pointer;text-align:left}
@@ -954,7 +954,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.116' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.117' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1091,11 +1091,13 @@ function back() { if (S.view === 'pdf') return go((S.pdf && S.pdf.from) || 'main
 
 function topbar(sub, title) {
   const u = S.user || {}, ver = window.WS_VERSION || S.ver;   // 메뉴 이름 오른쪽 판 번호 (사용자 11-27): 바로가기 화면 파일 번호, 없으면 서버 번호
+  const idleHtml = (typeof isPcIdleTarget === 'function' && isPcIdleTarget() && S.token && S.user)
+    ? '<span class="idle-t" id="idleTime" aria-label="자동 로그아웃 남은 시간">' + idleText() + '</span>' : '';
   return '<header class="top"><div class="top-in">' +
     '<div class="ttl"><small>' + h(sub) + '</small><b>' + h(title) + (ver ? '<span class="ttlv">v' + h(ver) + '</span>' : '') + '</b></div>' +
     '<span class="me">' + h(u.name) + ' · ' + h(u.part) + '</span>' +
     (window.WS_OFFLINE ? WS_OFFLINE.chip() : '') +   // 「저장 대기 n건」 (오프라인 임시 저장, 결정 222) — 없으면 숨김
-    '<button class="btn sm" onclick="logoutAsk()">로그아웃</button>' +
+    '<span class="lo-wrap">' + idleHtml + '<button class="btn sm" onclick="logoutAsk()">로그아웃</button></span>' +
     '</div></header>';
 }
 
@@ -1135,11 +1137,31 @@ function afterLogin() {
   try { const u = new URL(a, location.href); if (u.origin === location.origin && /\/eq\.html$/.test(u.pathname) && /^[2-9a-km-np-z]{12}$/.test(u.searchParams.get('eq') || '')) { location.href = u.href; return true; } } catch (e) {}
   return false;
 }
-function loggedIn(r) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; S.pin = ''; S.sign = null; }
+function loggedIn(r) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; S.pin = ''; S.sign = null; idleStart(); }
 const OFFMSG = '이 기기에 저장했습니다. 신호가 잡히면 자동으로 보냅니다';   // 서버에 들어가기 전에는 「저장되었습니다」라고 하지 않음 (결정 222)
 function logoutAsk() { if (window.WS_OFFLINE && WS_OFFLINE.count() && !confirm('아직 전송되지 않은 저장 대기 ' + WS_OFFLINE.count() + '건이 있습니다. 로그아웃해도 이 기기에 남아 있다가, 본인이 다시 로그인하면 보냅니다. 로그아웃할까요?')) return; logout(); }
 if (window.WS_OFFLINE) { WS_OFFLINE.tokenFn = () => S.token; WS_OFFLINE.onSent = n => toast('저장 대기 ' + n + '건을 전송했습니다'); }
-function logout(expired) { store('ws_token', null); store('ws_main', null); SHELL.set(''); bootSeq++; S.token = ''; S.user = null; S.sign = null; S.pin = ''; S.view = 'login'; histReset(); render(); if (expired === true) toast('다시 로그인해 주세요.'); }
+function logout(expired) { idleStop(); store('ws_token', null); store('ws_main', null); SHELL.set(''); bootSeq++; S.token = ''; S.user = null; S.sign = null; S.pin = ''; S.view = 'login'; histReset(); render(); if (expired === 'idle') { const m = '10분간 입력이 없어 자동 로그아웃되었습니다.'; if ($('pinMsg')) $('pinMsg').textContent = m; toast(m); } else if (expired === true) toast('다시 로그인해 주세요.'); }
+
+/* ── PC 10분 무입력 자동 로그아웃 (결정 482) — 마우스 PC 화면에서만 동작, 휴대폰·태블릿은 미적용 ── */
+const IDLE_DEFAULT_MS = 10 * 60 * 1000;
+let idleAt = 0, idleTick = null, idleLastTouch = 0;
+function isPcIdleTarget() { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 769; }
+function idleLimitMs() { return (typeof window !== 'undefined' && Number(window.__WS_IDLE_MS) > 0) ? Number(window.__WS_IDLE_MS) : IDLE_DEFAULT_MS; }
+function idleFmt(ms) { const s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function idleText() { return idleAt ? idleFmt(idleAt - Date.now()) : idleFmt(idleLimitMs()); }
+function idleDraw() { const el = $('idleTime'); if (el) el.textContent = idleText(); }
+function idleReset() { if (!isPcIdleTarget() || !S.token || !S.user) return; idleAt = Date.now() + idleLimitMs(); idleDraw(); }
+function idleTouch(force) { if (!idleAt) return; const now = Date.now(); if (!force && now - idleLastTouch < 500) return; idleLastTouch = now; idleReset(); }
+function idleCheck() { if (!S.token || !S.user || !isPcIdleTarget()) { idleStop(); return; } const rem = idleAt - Date.now(); if (rem <= 0) { idleStop(); logout('idle'); return; } idleDraw(); }
+function idleStart() { if (!isPcIdleTarget() || !S.token || !S.user) { idleStop(); return; } idleReset(); if (!idleTick) idleTick = setInterval(idleCheck, 1000); }
+function idleStop() { if (idleTick) { clearInterval(idleTick); idleTick = null; } idleAt = 0; }
+function idleWatchFrame(f) { try { const w = f && f.contentWindow; if (!w || w.__wsIdleHooked) return; w.__wsIdleHooked = true; ['pointerdown', 'keydown', 'wheel'].forEach(ev => w.addEventListener(ev, () => idleTouch(true), { passive: true, capture: true })); w.addEventListener('pointermove', () => idleTouch(false), { passive: true, capture: true }); } catch (e) {} }
+if (typeof window !== 'undefined') {
+  ['pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, () => idleTouch(true), { passive: true, capture: true }));
+  window.addEventListener('pointermove', () => idleTouch(false), { passive: true, capture: true });
+  window.addEventListener('message', e => { if (e && e.data && e.data.type === 'ws-activity') idleTouch(false); });
+}
 
 /* ── 근무일 첫 서명 (결정 56·60) — 서명하지 않으면 로그인되지 않음 ── */
 function renderSign() {
@@ -1243,6 +1265,7 @@ async function boot(fromStart) {
   if (!r.needSign) store('ws_main', JSON.stringify({ sid: r.user.staff_id, user: r.user, fire: r.fire, docs: r.docs, menuOff: S.menuOff }));   // 다음 접속 때 먼저 보여 줄 메인 화면
   if (r.needSign) { S.sign = { mode: 'token', name: r.user.name, part: r.user.part, busy: false, msg: '' }; S.view = 'sign'; render(); return; }   // 표는 있는데 오늘 서명이 없음
   if (afterLogin()) return;
+  idleStart();
   if (['login', 'loading', 'retry', 'sign'].indexOf(S.view) !== -1) go('main');
   else if (S.view === 'main') render();   // 먼저 보여 준 지난번 화면을 새 숫자로
 }
@@ -1280,7 +1303,7 @@ function renderMain() {
 /* ── 지도 (결정 130): 도면 앱(fm/map)을 이 화면 안에 띄움 → 주소창은 업무지원 그대로. 자료는 PIN 로그인 표로만 (supabase/13_map.sql) ── */
 function renderMap() {
   if (typeof themeDark === 'function' && themeDark()) toggleTheme();   // 어둡게 상태에서도 지도 열면 밝게 모드로 강제 전환
-  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.116" title="에비뉴엘 도면" allow="fullscreen"></iframe>' +
+  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.116" title="에비뉴엘 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
     '<button class="btn mapback" onclick="back()">' + ICON.back + '뒤로</button></div>';   // 뒤로는 왼쪽 아래 작은 버튼 (결정 160)
 }
 /** 지도 전체화면: 지도 칸을 화면 가득 + 되면 기기 전체화면 (아이폰은 기기 전체화면이 없어 화면 가득만) */
@@ -3174,7 +3197,7 @@ async function openThermal() {
 
 /* ── CAD (WS_CAD.md): 변환된 도면(DXF) 뷰어 fm/cad 를 화면 안 창으로. 자료는 18_cad.sql 함수만 · 파일은 ws-files/cad + 구글 드라이브 사본 ── */
 function renderCad() {
-  return '<div class="mapview">' + topbar('업무지원 ›', 'CAD') + '<iframe class="mapframe" src="../cad/index.html" title="CAD 도면" allow="fullscreen"></iframe>' +
+  return '<div class="mapview">' + topbar('업무지원 ›', 'CAD') + '<iframe class="mapframe" src="../cad/index.html" title="CAD 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
     '<button class="btn mapback" onclick="back()">' + ICON.back + '뒤로</button></div>';
 }
 const cadOk = r => { if (!r || !r.ok) throw new Error((r && r.error) || '처리하지 못했습니다'); return r; };
