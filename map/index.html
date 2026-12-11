@@ -7,7 +7,7 @@
         <!-- 모듈형 스타일시트 -->
     <link rel="stylesheet" href="css/common.css?v=0.26.72">
     <link rel="stylesheet" href="css/layout.css?v=0.26.115">
-    <link rel="stylesheet" href="css/modals.css?v=0.26.115">
+    <link rel="stylesheet" href="css/modals.css?v=0.26.116">
     <link rel="stylesheet" href="css/cad-tools.css?v=0.26.115">
 </head>
 <body>
@@ -526,6 +526,7 @@
                 <div class="modal-header-title">
                     <div class="mh-row"><span class="badge-facility" id="status-badge">매장 시설 현황</span><span class="store-id-chip" id="status-store-id" hidden></span></div>
                     <div class="mh-row"><span class="modal-title" id="status-store-name">매장명</span><span class="util-kind-chip" id="status-util-kind" hidden></span></div>
+                    <div class="fire-warn-banner" id="status-fire-warn" hidden><span>화재주의매장</span><small id="status-fire-warn-sub"></small></div>
                 </div>
                 <button class="icon-btn-close" onclick="closeAllPopovers()">
                     <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -678,7 +679,7 @@
         <p class="other-note">고르면 그 건물 지도가 열립니다. 매장·구역·심벌·연결선·기록 모두 에비뉴엘과 같게 씁니다.</p>
     </aside>
     <script src="js/config/floors.js?v=0.26.72"></script>
-    <script src="js/storage/mapStore.js?v=0.26.73"></script>
+    <script src="js/storage/mapStore.js?v=0.26.116"></script>
 
     <!-- 2. 공유 DOM 레지스트리 및 공통 유틸 -->
     <script src="js/core/dom.js?v=0.26.115"></script>
@@ -698,7 +699,7 @@
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
-    <script src="js/cad/storeEditor.js?v=0.26.115"></script>
+    <script src="js/cad/storeEditor.js?v=0.26.116"></script>
     <script src="js/cad/storeExcel.js?v=0.26.115"></script>
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>

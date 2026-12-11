@@ -224,6 +224,15 @@ var lastCreatedStoreId = null;
             const kindChip = document.getElementById('status-util-kind'), kind = isUtil ? utilKindOf(storeItem) : '';
             if (kindChip) { kindChip.textContent = kind; kindChip.hidden = !kind || kind === StoreBook.show(storeItem.name); }   // 이름과 같으면 두 번 안 씀
             setStoreIdChip(document.getElementById('status-store-id'), storeItem);
+            const fireWarn = document.getElementById('status-fire-warn'), fireSub = document.getElementById('status-fire-warn-sub');
+            if (fireWarn) {
+                const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+                const flCode = FLOORS[currentFloorIdx] && FLOORS[currentFloorIdx].code;
+                const liList = (!isUtil && typeof currentBuildingId !== 'undefined' && currentBuildingId === 'avenuel' && typeof mapStore !== 'undefined' && Array.isArray(mapStore.ehLithium)) ? mapStore.ehLithium : [];
+                const hit = liList.find(x => x.floor === flCode && norm(x.store) === norm(storeItem.name) && Number(x.count) > 0);
+                fireWarn.hidden = !hit;
+                if (fireSub) fireSub.textContent = hit ? `리튬배터리 사용 기기 ${hit.count}대` : '';
+            }
 
             // 동적 시설 항목 테이블 렌더링
             const tableEl = document.getElementById('status-facility-table');

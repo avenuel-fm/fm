@@ -450,6 +450,10 @@
 .modal-header-title .mh-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }   /* 윗줄 현황·고유번호 / 아랫줄 이름·주요 기능실 (결정 370) */
 .store-form-sec[hidden], .facility-info-table[hidden] { display: none; }
 .util-kind-chip[hidden] { display: none; }
+/* 전열필증 리튬배터리 사용 매장 연동: 화재주의매장 안내 */
+.fire-warn-banner { margin-top: var(--sp-2); padding: var(--sp-1) var(--sp-2); background: var(--navy); color: var(--white, #fff); border-radius: var(--radius); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--size-s); font-weight: 700; }
+.fire-warn-banner small { font-size: var(--size-s); font-weight: 500; }
+.fire-warn-banner[hidden] { display: none; }
 .store-form-note { margin-top: var(--sp-2); font-size: var(--size-s); color: var(--text-sub); line-height: 1.5; }
 .store-form-title { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--size-s); font-weight: 700; color: var(--navy); }
 .store-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }

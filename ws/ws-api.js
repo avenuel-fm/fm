@@ -43,17 +43,29 @@
     return { path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
   }
 
-  /** 작업내역 사진 칸: 이미 있는 것은 {id}, 새 것({data})은 버킷에 올려 {file} */
-  async function dwRest(list) {   // 야간 식당가 점검: 매장마다 사진 올리기
+  /** 작업내역 사진 칸: 이미 있는 것은 {id}, 앞서 올린 것은 {file}, 새 것({data})은 버킷에 올려 {file} */
+  function dwProg(arrs) {
+    let total = 0;
+    arrs.forEach(L => (Array.isArray(L) ? L : []).forEach(p => { if (p && p.data && !p.file) total++; }));
+    const cb = typeof window.WS_WH_PROG === 'function' ? window.WS_WH_PROG : null;
+    return { done: 0, total, cb };
+  }
+  async function dwRest(list, prog) {   // 야간 식당가 점검: 매장마다 사진 올리기
     const out = [];
-    for (const s of Array.isArray(list) ? list : []) out.push({ name: s.name, pics: await dwPics(s.pics) });
+    for (const s of Array.isArray(list) ? list : []) out.push({ name: s.name, pics: await dwPics(s.pics, prog) });
     return out;
   }
-  async function dwPics(list) {
+  async function dwPics(list, prog) {
     const out = [];
     for (const p of Array.isArray(list) ? list : []) {
-      if (p && p.data) { let blob; try { blob = dataUrlToBlob(p.data); } catch (e) { throw new Error('사진을 읽지 못했습니다. 다시 찍어 주세요.'); } out.push({ file: await upload('dw_photo', blob, 'jpg') }); }
-      else if (p && p.id) out.push({ id: p.id });
+      if (p && p.file) out.push({ file: p.file });
+      else if (p && p.data) {
+        if (prog && prog.cb) { prog.done++; prog.cb(prog.done, prog.total, false); }
+        let blob; try { blob = dataUrlToBlob(p.data); } catch (e) { throw new Error('사진을 읽지 못했습니다. 다시 찍어 주세요.'); }
+        const file = await upload('dw_photo', blob, 'jpg');
+        p.file = file;
+        out.push({ file });
+      } else if (p && p.id) out.push({ id: p.id });
     }
     return out;
   }
@@ -142,6 +154,18 @@
     equipKwSave: (token, d) => rpc('ws_equip_kw_save', { p_token: token, p_d: d || {} }),
     equipHoursGet: (token, kind) => rpc('ws_equip_hours_get', { p_token: token, p_kind: kind }),
     async logAir() { return (await fetch(C.WS_GAS_URL + '?api=air')).json(); },   // 일지 대기환경정보: 구글 웹앱이 네이버 날씨에서 읽음
+    async logAc(token, day, prevDay) {
+      delete AC[day];
+      try {
+        const j = await rpc('ws_log_ac', { p_token: token, p_day: day, p_prev: prevDay || '' });
+        if (!j.ok) throw new Error(j.error || '');
+        AC[day] = { at: Date.now(), ac: j.ac };
+        return { ok: true, ac: j.ac };
+      } catch (e) {
+        delete AC[day];
+        return { ok: false, ac: { err: '가동시간 기록을 불러오지 못했습니다' } };
+      }
+    },
     equipHoursSave: (token, kind, rows) => rpc('ws_equip_hours_save', { p_token: token, p_kind: kind, p_rows: rows || [] }),
     // 오늘 날씨가 비었으면 구글 웹앱이 네이버에서 읽어 일지에 넣게 한 뒤 다시 받음 (실패해도 화면은 그대로)
     async ahuGet(token, day) {
@@ -203,6 +227,7 @@
     ehSave: async (token, d) => fePage(await rpc('ws_eh_save', { p_token: token, p_d: d || {} })),
     ehDelete: async (token, ids, floor) => fePage(await rpc('ws_eh_delete', { p_token: token, p_ids: ids || [], p_floor: floor || '' })),
     ehPrinted: async (token, ids, floor) => fePage(await rpc('ws_eh_printed', { p_token: token, p_ids: ids || [], p_floor: floor || '' })),
+    ehAll: async token => rpc('ws_eh_all', { p_token: token }),
     /** 엑셀은 여기서 나눠 읽고(Code.gs ehParse_ 와 같음) 저장할 때 매장·기기 목록만 DB에 */
     async ehImport(token, sheets, save, replace) {
       const P = ehParse(sheets || {});
@@ -248,13 +273,29 @@
 
     /* ── 주간/야간 작업내역 (supabase/26_workhist.sql): 사진은 버킷 dw_photo/ 에 먼저 — 화면이 이미 줄여 보내므로 그대로 ── */
     dwList: (token, q, from, to) => rpc('ws_dw_list', { p_token: token, p_q: q || '', p_from: from || '', p_to: to || '' }),
-    dwSave: async (token, d) => rpc('ws_dw_save', { p_token: token, p_d: Object.assign({}, d, { before: await dwPics(d.before), after: await dwPics(d.after) }) }),
+    dwSave: async (token, d) => {
+      const prog = dwProg([d.before, d.after]);
+      const p_d = Object.assign({}, d, { before: await dwPics(d.before, prog), after: await dwPics(d.after, prog) });
+      if (prog.cb) prog.cb(prog.total, prog.total, true);
+      return rpc('ws_dw_save', { p_token: token, p_d });
+    },
     dwDelete: (token, id) => rpc('ws_dw_delete', { p_token: token, p_id: String(id || '') }),
     dnList: (token, q, from, to) => rpc('ws_dn_list', { p_token: token, p_q: q || '', p_from: from || '', p_to: to || '' }),
-    dnSave: async (token, d) => rpc('ws_dn_save', { p_token: token, p_d: Object.assign({}, d, { photos: await dwPics(d.photos), fire: await dwPics(d.fire), pledge: await dwPics(d.pledge), rest: Array.isArray(d.rest) ? await dwRest(d.rest) : undefined }) }),   // rest 안 보내면 서버가 옛 식당가 칸 그대로 (결정 358)
+    dnSave: async (token, d) => {
+      const rArr = Array.isArray(d.rest) ? d.rest.map(s => s && s.pics) : [];
+      const prog = dwProg([d.photos, d.fire, d.pledge, ...rArr]);
+      const p_d = Object.assign({}, d, { photos: await dwPics(d.photos, prog), fire: await dwPics(d.fire, prog), pledge: await dwPics(d.pledge, prog), rest: Array.isArray(d.rest) ? await dwRest(d.rest, prog) : undefined });   // rest 안 보내면 서버가 옛 식당가 칸 그대로 (결정 358)
+      if (prog.cb) prog.cb(prog.total, prog.total, true);
+      return rpc('ws_dn_save', { p_token: token, p_d });
+    },
     dnDelete: (token, id) => rpc('ws_dn_delete', { p_token: token, p_id: String(id || '') }),
     drList: (token, q, from, to) => rpc('ws_dr_list', { p_token: token, p_q: q || '', p_from: from || '', p_to: to || '' }),
-    drSave: async (token, d) => rpc('ws_dr_save', { p_token: token, p_d: Object.assign({}, d, { pics: await dwPics(d.pics), cold: await dwPics(d.cold) }) }),
+    drSave: async (token, d) => {
+      const prog = dwProg([d.pics, d.cold]);
+      const p_d = Object.assign({}, d, { pics: await dwPics(d.pics, prog), cold: await dwPics(d.cold, prog) });
+      if (prog.cb) prog.cb(prog.total, prog.total, true);
+      return rpc('ws_dr_save', { p_token: token, p_d });
+    },
     drDelete: (token, id) => rpc('ws_dr_delete', { p_token: token, p_id: String(id || '') }),
 
     /* ── 하자점검 (supabase/27_defect.sql): 사진·서명은 버킷 dw_photo/ 에 먼저 올리고 {file} 로 넘김 ── */
@@ -348,7 +389,14 @@
 
     OFF.handler('climate', (j, ctx) => rpc('ws_climate_add', { p_token: ctx.token, p_rows: j.args.rows, p_out: j.args.out, p_cid: j.id, p_at: j.enteredAt }));
     API.climateAdd = async (token, rows, out) => after(
-      await OFF.send({ kind: 'climate', token, label: '온습도 ' + (rows || []).length + '곳', args: { rows: rows || [], out: out || {} } }), 'climateGet', [], null);
+      await OFF.send({ kind: 'climate', token, label: '온습도 ' + (rows || []).length + '곳', args: { rows: rows || [], out: out || {} } }), 'climateGet', [], c => {
+        const k = new Date(Date.now() + 9 * 3600e3), at = k.toISOString().slice(11, 16);
+        c.recs = (c.recs || []).concat((rows || []).map(x => {
+          const t = Number(x.t), hm = Math.round(Number(x.h));
+          return { at, floor: x.floor, zone: x.zone, t, h: hm, di: Math.round((0.81 * t + 0.01 * hm * (0.99 * t - 14.3) + 46.3) * 10) / 10 };
+        }));
+        return c;
+      });
   }
 
   /* ── 전열기 관리대장 엑셀 → 매장·기기 (Code.gs ehParse_ · ehW_ · ehDate_ 그대로) ── */
