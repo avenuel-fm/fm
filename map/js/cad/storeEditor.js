@@ -307,7 +307,7 @@ var lastCreatedStoreId = null;
         }
 
         function openEditModalForStore(store) {
-            if (!store || isImmutableStore(store.name) || mapStore.readOnly()) return;
+            if (!store || isImmutableStore(store.name) || mapStore.readOnly() || (typeof isMobileMapView === 'function' && isMobileMapView())) return;
             closeAllPopovers();
             activeSelectedStore = store;
 

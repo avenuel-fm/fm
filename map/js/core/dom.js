@@ -71,3 +71,11 @@ var toastTimer = null;
             toastEl.appendChild(b);
             toastEl.classList.add('has-btn');
         }
+
+        // 화면 폭 기준: 모바일(≤768px) · 태블릿(769~1024px) · 데스크탑(≥1025px)
+        function isMobileMapView() {
+            return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+        }
+        function isDesktopMapView() {
+            return typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 1025px)').matches;
+        }

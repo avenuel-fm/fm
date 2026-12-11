@@ -1200,6 +1200,7 @@ function bringZoneLayersToFront() {
         }
 
         function openZoneModal(zone) {
+            if (typeof isMobileMapView === 'function' && isMobileMapView()) return;
             if (isLayerLocked(zone.category)) { warnLayerLocked(); return; }
             closeAllPopovers();
             activeSelectedZone = zone;

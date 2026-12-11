@@ -57,10 +57,11 @@ function hvacRender(code) {
             const drawing = isZoneDrawingMode && currentZoneCategory === 'hvac';
             let to = null;
             mapDrag(e, lbl, (d) => {
-                if (mapStore.readOnly() || isLayerLocked('hvac')) return;
+                if (mapStore.readOnly() || isLayerLocked('hvac') || (typeof isMobileMapView === 'function' && isMobileMapView())) return;
                 to = { x: Math.round((at.x + d.x) * 10) / 10, y: Math.round((at.y + d.y) * 10) / 10 };
                 lbl.setAttribute('transform', `translate(${to.x},${to.y})`);
             }, moved => {
+                if (typeof isMobileMapView === 'function' && isMobileMapView()) return;
                 if (moved) {
                     if (!to) return warnLayerLocked();
                     pushUndoState('공조존 이름표 이동');
@@ -232,7 +233,7 @@ function hvacLegend() {
     btn?.classList.toggle('active-panel-btn', !!zoneFilterState.hvac);
     btn?.setAttribute('aria-pressed', zoneFilterState.hvac ? 'true' : 'false');
     let box = document.getElementById('hvac-legend');
-    if (!zoneFilterState.hvac) return box?.remove();
+    if (!zoneFilterState.hvac || (typeof isDesktopMapView === 'function' && !isDesktopMapView())) return box?.remove();
     if (!box) {
         box = document.createElement('div');
         box.id = 'hvac-legend';

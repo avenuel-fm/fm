@@ -300,6 +300,29 @@
             max-width: 98vw;
             box-sizing: border-box;
         }
+        @media (max-width: 768px) {
+            .floating-controls {
+                z-index: 55;
+            }
+            .freehand-toolbar {
+                left: auto;
+                right: 72px;
+                bottom: 24px;
+                transform: none;
+                gap: var(--sp-2);
+                padding: var(--sp-2) var(--sp-3);
+                border: 1px solid var(--navy);
+                border-radius: var(--radius);
+                backdrop-filter: none;
+            }
+            .freehand-tool-badge,
+            .freehand-tool-selector,
+            .freehand-sizes,
+            .freehand-colors .color-dot:not([data-color="#ef4444"]):not([data-color="#0f172a"]),
+            .freehand-btns > button:not(#btn-fh-clear) {
+                display: none !important;
+            }
+        }
         .freehand-tool-badge {
             display: flex;
             align-items: center;

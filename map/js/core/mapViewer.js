@@ -814,7 +814,7 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
             });
         }
 
-        // 휴대폰: 윗줄 숨기기 (이 기기에서만 기억, 결정 160)
+        // 휴대폰: 윗줄 숨기기 (항상 숨겨진 상태로 시작, 탭으로 펼침·숨김)
         function toggleMenuBar(hide) {
             const on = hide === undefined ? !document.body.classList.contains('menu-hidden') : hide;
             document.body.classList.toggle('menu-hidden', on);
@@ -824,9 +824,8 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                 tab.innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span>메뉴</span>'
                     : '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span>메뉴 숨기기</span>';
             }
-            if (hide === undefined) { try { localStorage.setItem('map_menu_hidden', on ? '1' : ''); } catch (e) { /* 기억 못 해도 됨 */ } }
         }
-        try { if (localStorage.getItem('map_menu_hidden') === '1') toggleMenuBar(true); } catch (e) { /* 처음엔 보임 */ }
+        if (typeof isMobileMapView === 'function' && isMobileMapView()) toggleMenuBar(true);
 
         // 전체화면: 지도만 화면 가득, 종료 단추만 보임 (결정 160)
         function toggleMapFullscreen(force) {

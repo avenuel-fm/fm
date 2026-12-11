@@ -6,9 +6,9 @@
     <title>롯데 잠실점 쇼핑맵 통합 메인보드</title>
         <!-- 모듈형 스타일시트 -->
     <link rel="stylesheet" href="css/common.css?v=0.26.72">
-    <link rel="stylesheet" href="css/layout.css?v=0.26.77">
-    <link rel="stylesheet" href="css/modals.css?v=0.26.105">
-    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.110">
+    <link rel="stylesheet" href="css/layout.css?v=0.26.115">
+    <link rel="stylesheet" href="css/modals.css?v=0.26.115">
+    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.115">
 </head>
 <body>
     <header>
@@ -203,9 +203,7 @@
                     <span class="panel-title">층 선택</span>
                     <span class="panel-badge">7개 층</span>
                 </div>
-                <button class="icon-btn-close" onclick="toggleFloorPanel()" title="패널 닫기">
-                    <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
+                <button type="button" class="panel-btn-close" onclick="toggleFloorPanel()" title="패널 닫기">닫기</button>
             </div>
             <div class="floor-list-container" id="floor-list-container"></div>
         </aside>
@@ -380,7 +378,7 @@
                         <button type="button" class="size-pill" data-size="8" onclick="setFreehandSize(8)">굵게</button>
                     </div>
                     <div class="freehand-btns">
-                        <button type="button" class="btn btn-sm" onclick="clearFreehandDrawing()" title="그린 내용과 거리/면적 모두 지우기">
+                        <button type="button" class="btn btn-sm" id="btn-fh-clear" onclick="clearFreehandDrawing()" title="그린 내용과 거리/면적 모두 지우기">
                             <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             <span>전부지우기</span>
                         </button>
@@ -417,9 +415,7 @@
                     <span class="panel-title" id="store-panel-title">매장</span>
                     <span class="panel-badge" id="store-total-count">0개</span>
                 </div>
-                <button class="icon-btn-close" onclick="toggleStorePanel()" title="패널 닫기">
-                    <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
+                <button type="button" class="panel-btn-close" onclick="toggleStorePanel()" title="패널 닫기">닫기</button>
             </div>
             <div class="store-excel-row">
                 <button type="button" class="btn-sm" id="btn-excel-down" onclick="downloadStoreExcel()">엑셀 받기</button>
@@ -685,7 +681,7 @@
     <script src="js/storage/mapStore.js?v=0.26.73"></script>
 
     <!-- 2. 공유 DOM 레지스트리 및 공통 유틸 -->
-    <script src="js/core/dom.js?v=0.26.72"></script>
+    <script src="js/core/dom.js?v=0.26.115"></script>
 
     <!-- 3. 저장소 및 실행 취소 (추후 Supabase 연동 모듈) -->
     <script src="js/storage/storeBook.js?v=0.26.72"></script>
@@ -698,16 +694,16 @@
     <script src="js/core/geometry.js?v=0.26.103"></script>
     <script src="js/core/grid.js?v=0.26.72"></script>
     <script src="js/core/panZoom.js?v=0.26.72"></script>
-    <script src="js/core/mapViewer.js?v=0.26.110"></script>
+    <script src="js/core/mapViewer.js?v=0.26.115"></script>
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
-    <script src="js/cad/storeEditor.js?v=0.26.110"></script>
-    <script src="js/cad/storeExcel.js?v=0.26.98"></script>
+    <script src="js/cad/storeEditor.js?v=0.26.115"></script>
+    <script src="js/cad/storeExcel.js?v=0.26.115"></script>
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>
-    <script src="js/cad/hvacZone.js?v=0.26.105"></script>
-    <script src="js/cad/zoneEditor.js?v=0.26.108"></script>
+    <script src="js/cad/hvacZone.js?v=0.26.115"></script>
+    <script src="js/cad/zoneEditor.js?v=0.26.115"></script>
     <script src="js/cad/wallTools.js?v=0.26.98"></script>
     <script src="js/cad/floorEdit.js?v=0.26.72"></script>
     <script src="js/cad/eraserBrush.js?v=0.26.108"></script>

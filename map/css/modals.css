@@ -563,6 +563,7 @@ svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !i
 #hvac-legend th, #hvac-legend td { border-bottom: 1px solid #EDF0F3; padding: 3px 6px; text-align: left; }
 #hvac-legend i { display: block; width: 14px; height: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 #hvac-legend .hvl-none { color: #5F6B7A; margin-bottom: 8px; }
+@media (max-width: 1024px) { #hvac-legend { display: none !important; } }
 @media print { #hvac-legend button { display: none; } }
 .map-btn-hvac { position: relative; top: auto; right: auto; min-width: 82px; justify-content: center; white-space: nowrap; }
 body.map-full .map-btn-hvac { display: none !important; }

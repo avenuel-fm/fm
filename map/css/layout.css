@@ -184,6 +184,23 @@
             stroke-width: 2;
             fill: none;
         }
+        .panel-btn-close {
+            background: var(--white);
+            color: var(--navy);
+            border: 1px solid var(--navy);
+            border-radius: var(--radius);
+            padding: var(--sp-1) var(--sp-3);
+            min-height: 32px;
+            font-family: var(--font);
+            font-size: var(--size-s);
+            font-weight: 700;
+            line-height: 1.2;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .panel-btn-close:hover {
+            background: var(--tint);
+        }
 
         /* 층 선택 리스트 */
         .floor-list-container {
@@ -715,12 +732,19 @@ body.map-ro #btn-excel-up, body.map-ro .btn-edit-action { display: none; }
 .map-btn-full { position: relative; top: auto; right: auto; min-width: 82px; justify-content: center; white-space: nowrap; }
 .menu-tab { display: none; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 40; height: 28px; padding: 0 var(--sp-3); align-items: center; gap: var(--sp-1); background: var(--white); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); color: var(--navy); font: 600 var(--size-s) var(--font); cursor: pointer; }
 .menu-tab svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; }
-@media (max-width: 768px) { .menu-tab { display: inline-flex; } }
-body.menu-hidden header { display: none; }
+@media (max-width: 768px) {
+    .menu-tab { display: inline-flex; }
+    body.menu-hidden header { display: none; }
+    .panel-sidebar { z-index: 45; }
+}
 body.map-full header, body.map-full .menu-tab, body.map-full .map-top-left-group, body.map-full .panel-sidebar,
 body.map-full .floating-controls, body.map-full .map-btn-store, body.map-full .map-btn-utility { display: none !important; }
-/* 휴대폰에서는 매장·구역 추가/편집을 뺌 (보기·심벌·연결선만, 결정 374) */
-@media (max-width: 768px) { #menu-item-store, #menu-item-zone, #menu-item-corridor { display: none !important; } }
+/* 휴대폰에서는 매장·구역 추가/편집 및 기존 항목 수정을 뺌 (보기·심벌·설비연결만) */
+@media (max-width: 768px) {
+    #menu-item-store, #menu-item-zone, #menu-item-corridor,
+    #btn-status-edit, #btn-excel-up, .btn-edit-action,
+    #btn-map-store, #btn-map-utility { display: none !important; }
+}
 /* 휴대폰 첫 화면 단순하게 (결정 376): 층만 · 건물 탭은 그림만 · 윗줄 버튼은 그림만 한 줄 · 기록·인쇄·PNG·축척 뺌 */
 .floor-pill-badge .fl-short { display: none; }
 @media (max-width: 768px) {
