@@ -263,10 +263,12 @@ function renderFloorUtilityLines() {
         // 선분 클릭 시 -> 선분 선택 및 삭제 확인 모달/토스트
         const clickHandler = (e) => {
             e.stopPropagation();
+            if (polyline._dragged) { polyline._dragged = false; return; }
             selectUtilLineForDelete(line);
         };
 
         polyline.addEventListener('click', clickHandler);
+        bindUtilLineDrag(polyline, line, g, drawPts);
         if (labelGroup) labelGroup.addEventListener('click', e => {   // 이름표를 누르면 그 연결선을 고름 (삭제 확인 창 없이 · 더블클릭 고치기와 안 부딪히게, 결정 308 · 11-28)
             e.stopPropagation();
             if (labelGroup._dragged) { labelGroup._dragged = false; return; }   // 끌어 옮긴 뒤의 클릭은 고르기 아님
@@ -284,6 +286,7 @@ function renderFloorUtilityLines() {
         });
 
         g.appendChild(polyline);
+        if (isSelected && utilLabelEditable(line)) renderUtilLineHandles(g, line, polyline);
         if (labelGroup) g.appendChild(labelGroup);
         layer.appendChild(g);
     });
@@ -362,6 +365,139 @@ function updateUtilityLineLabel(lineId, patch) {
     saveFloorUtilityLines(floor.code, lines);
 }
 function utilLabelEditable(line) { return !mapStore.readOnly() && !isLayerLocked(line.subType || 'power'); }
+// ================= 연결선 드래그 모양 변경 (결정 494): 꼭짓점 끌기 · 선분 가운데/본체 끌어 꺾기 · 중간 꼭짓점 더블클릭 삭제 =================
+function utilScreenToSvg(svgEl, clientX, clientY) {
+    const pt = svgEl.createSVGPoint();
+    pt.x = clientX; pt.y = clientY;
+    const ctm = svgEl.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: clientX, y: clientY };
+}
+function utilSnapOrtho(pt, pts, idx, shiftKey) {
+    if (!shiftKey) return pt;
+    const prev = idx > 0 ? pts[idx - 1] : null;
+    const next = idx < pts.length - 1 ? pts[idx + 1] : null;
+    const ref = prev || next;
+    if (!ref) return pt;
+    if (Math.abs(pt.x - ref.x) <= Math.abs(pt.y - ref.y)) return { x: ref.x, y: pt.y };
+    return { x: pt.x, y: ref.y };
+}
+function utilNearestSegIndex(pts, p) {
+    let bestI = 0, bestD = Infinity;
+    for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+        const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+        const d = Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+        if (d < bestD) { bestD = d; bestI = i; }
+    }
+    return bestI;
+}
+function saveUtilityLinePoints(lineId, newPts) {
+    const floor = FLOORS[currentFloorIdx];
+    if (!floor) return;
+    if (typeof pushUndoState === 'function') pushUndoState('설비 연결선 모양 수정');
+    const lines = getFloorUtilityLines(floor.code), l = lines.find(x => x.id === lineId);
+    if (!l) return;
+    l.points = newPts.map(p => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 }));
+    saveFloorUtilityLines(floor.code, lines);
+    renderFloorUtilityLines();
+}
+function startUtilPointDrag(e, line, polyline, basePts, idx, insertAt) {
+    if (e.button !== 0 || !utilLabelEditable(line)) return;
+    const svgEl = mapContainer?.querySelector('svg');
+    if (!svgEl) return;
+    e.stopPropagation();
+    const sx = e.clientX, sy = e.clientY;
+    let moved = false;
+    let workPts = basePts.map(p => ({ x: p.x, y: p.y }));
+    let targetIdx = idx;
+    const move = ev => {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+        const sp = utilScreenToSvg(svgEl, ev.clientX, ev.clientY);
+        if (!moved) {
+            moved = true;
+            polyline._dragged = true;
+            if (insertAt !== null && insertAt !== undefined) {
+                workPts.splice(insertAt, 0, { x: sp.x, y: sp.y });
+                targetIdx = insertAt;
+            }
+        }
+        const snapped = utilSnapOrtho({ x: sp.x, y: sp.y }, workPts, targetIdx, ev.shiftKey);
+        workPts[targetIdx] = { x: snapped.x, y: snapped.y };
+        polyline.setAttribute('points', workPts.map(p => `${+p.x.toFixed(2)},${+p.y.toFixed(2)}`).join(' '));
+        const hEl = polyline.parentNode && polyline.parentNode.querySelector(`.util-vertex-handle[data-idx="${targetIdx}"]`);
+        if (hEl && (insertAt === null || insertAt === undefined)) {
+            hEl.setAttribute('cx', snapped.x.toFixed(2));
+            hEl.setAttribute('cy', snapped.y.toFixed(2));
+        }
+    };
+    const up = () => {
+        window.removeEventListener('mousemove', move);
+        window.removeEventListener('mouseup', up);
+        if (!moved) return;
+        activeSelectedUtilLineId = line.id;
+        saveUtilityLinePoints(line.id, workPts);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+}
+function bindUtilLineDrag(polyline, line, g, drawPts) {
+    if (!utilLabelEditable(line)) return;
+    polyline.style.cursor = 'grab';
+    polyline.addEventListener('mousedown', e => {
+        if (e.button !== 0 || !utilLabelEditable(line)) return;
+        const svgEl = mapContainer?.querySelector('svg');
+        if (!svgEl) return;
+        const sp = utilScreenToSvg(svgEl, e.clientX, e.clientY);
+        const segIdx = utilNearestSegIndex(line.points, sp);
+        startUtilPointDrag(e, line, polyline, line.points, segIdx + 1, segIdx + 1);
+    });
+}
+function renderUtilLineHandles(g, line, polyline) {
+    const pts = line.points || [];
+    if (pts.length < 2) return;
+    // 1) 선분 가운데 추가 핸들 (드래그하면 새 꼭짓점을 만들어 꺾음)
+    for (let i = 0; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+        const mh = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        mh.setAttribute('class', 'util-mid-handle');
+        mh.setAttribute('data-seg', String(i));
+        mh.setAttribute('cx', mx.toFixed(2));
+        mh.setAttribute('cy', my.toFixed(2));
+        mh.setAttribute('r', '5');
+        mh.setAttribute('fill', '#ffffff');
+        mh.setAttribute('stroke', '#1E3A5F');
+        mh.setAttribute('stroke-width', '2');
+        mh.style.cursor = 'crosshair';
+        mh.addEventListener('click', e => e.stopPropagation());
+        mh.addEventListener('mousedown', e => startUtilPointDrag(e, line, polyline, pts, i + 1, i + 1));
+        g.appendChild(mh);
+    }
+    // 2) 기존 꼭짓점 핸들 (드래그로 이동, 중간 점 더블클릭으로 삭제)
+    pts.forEach((p, idx) => {
+        const vh = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        vh.setAttribute('class', 'util-vertex-handle');
+        vh.setAttribute('data-idx', String(idx));
+        vh.setAttribute('cx', p.x.toFixed(2));
+        vh.setAttribute('cy', p.y.toFixed(2));
+        vh.setAttribute('r', '6.5');
+        vh.setAttribute('fill', '#ef4444');
+        vh.setAttribute('stroke', '#ffffff');
+        vh.setAttribute('stroke-width', '2');
+        vh.style.cursor = 'move';
+        vh.addEventListener('click', e => e.stopPropagation());
+        vh.addEventListener('mousedown', e => startUtilPointDrag(e, line, polyline, pts, idx, null));
+        if (idx > 0 && idx < pts.length - 1) {
+            vh.addEventListener('dblclick', e => {
+                e.stopPropagation(); e.preventDefault();
+                if (!utilLabelEditable(line) || pts.length <= 2) return;
+                const nextPts = pts.filter((_, k) => k !== idx);
+                activeSelectedUtilLineId = line.id;
+                saveUtilityLinePoints(line.id, nextPts);
+            });
+        }
+        g.appendChild(vh);
+    });
+}
 function bindUtilLabelEdit(lab, line, g) {
     lab.addEventListener('mousedown', e => {
         if (e.button !== 0 || !utilLabelEditable(line)) return;

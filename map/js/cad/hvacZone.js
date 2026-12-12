@@ -36,20 +36,50 @@ function hvacRoomAhus(store) {
 }
 
 // ---------- 그리기 ----------
+function hvacPolyArea(pts) {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p.x * q.y - q.x * p.y; }
+    return Math.abs(a) / 2;
+}
 function hvacRender(code) {
     const svgEl = mapContainer.querySelector('svg');
     if (!svgEl) return;
     const layer = ensureSvgLayer(svgEl, 'hvac-zones-layer');
     layer.textContent = '';
     const mk = (parent, tag, attrs) => { const e = document.createElementNS(NS_SVG, tag); Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k])); parent.appendChild(e); return e; };
-    hvacZonesOf(code).forEach(z => {
+    const zones = hvacZonesOf(code);
+    // 같은 공조기 번호(ahu)에 면이 여러 개이면, 일반 보기에서는 대표 1개(이름표 위치를 직접 옮긴 면 우선, 없으면 가장 넓은 면)만 이름표 표시
+    const primaryByAhu = new Map();
+    zones.forEach(z => {
+        const prev = primaryByAhu.get(z.ahu);
+        const area = hvacPolyArea(z.points);
+        if (!prev || (z.labelPos && !prev.labelPos) || (!!z.labelPos === !!prev.labelPos && area > prev.area)) {
+            primaryByAhu.set(z.ahu, { id: z.id, labelPos: !!z.labelPos, area });
+        }
+    });
+    // 1단계: 모든 공조존 면(polygon)을 먼저 그림 (면이 다른 이름표를 덮지 않게)
+    zones.forEach(z => {
         const g = mk(layer, 'g', { class: 'hvac-zone', 'data-zone-id': z.id, 'data-ahu': z.ahu });
         const ring = hvacClockwise(z.points);   // 점선이 시계방향으로 흐르게
         mk(g, 'polygon', { points: ring.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '), fill: z.color, 'fill-opacity': '0.5', stroke: z.color, 'stroke-width': '2', 'stroke-linejoin': 'round' });
-        const at = z.labelPos || { x: z.points.reduce((s, p) => s + p.x, 0) / z.points.length, y: z.points.reduce((s, p) => s + p.y, 0) / z.points.length };
-        const lbl = mk(g, 'g', { class: 'hvac-label', transform: `translate(${at.x.toFixed(1)},${at.y.toFixed(1)})` });
-        const text = hvacName(z.ahu), w = text.length * 30 + 48;   // 이름표는 처음의 3배 (결정 432)
-        mk(lbl, 'rect', { x: -w / 2, y: -33, width: w, height: 66, rx: 12, fill: '#fff', stroke: z.color, 'stroke-width': '5' });
+    });
+    // 2단계: 모든 이름표(label)를 면 위쪽 별도 그룹에 그림 + 서로 겹치지 않게 자동 밀어냄
+    const lblLayer = mk(layer, 'g', { class: 'hvac-labels-layer' });
+    const placed = [];
+    const overlaps = (x, y, w, h) => placed.some(r => Math.abs(x - r.x) < (w + r.w) / 2 + 8 && Math.abs(y - r.y) < (h + r.h) / 2 + 8);
+    zones.forEach(z => {
+        const isPrimary = primaryByAhu.get(z.ahu)?.id === z.id;
+        const text = hvacName(z.ahu), w = text.length * 30 + 48, h = 66;   // 이름표는 처음의 3배 (결정 432)
+        let at = z.labelPos ? { x: z.labelPos.x, y: z.labelPos.y } : { x: z.points.reduce((s, p) => s + p.x, 0) / z.points.length, y: z.points.reduce((s, p) => s + p.y, 0) / z.points.length };
+        if (!z.labelPos && overlaps(at.x, at.y, w, h)) {
+            for (let k = 1; k <= 12; k++) {
+                if (!overlaps(at.x, at.y + k * 74, w, h)) { at = { x: at.x, y: at.y + k * 74 }; break; }
+                if (!overlaps(at.x, at.y - k * 74, w, h)) { at = { x: at.x, y: at.y - k * 74 }; break; }
+            }
+        }
+        if (isPrimary) placed.push({ x: at.x, y: at.y, w, h });
+        const lbl = mk(lblLayer, 'g', { class: 'hvac-label', 'data-zone-id': z.id, 'data-ahu': z.ahu, 'data-primary': isPrimary ? '1' : '0', transform: `translate(${at.x.toFixed(1)},${at.y.toFixed(1)})` });
+        mk(lbl, 'rect', { x: -w / 2, y: -33, width: w, height: h, rx: 12, fill: '#fff', stroke: z.color, 'stroke-width': '5' });
         mk(lbl, 'text', { y: 12, 'text-anchor': 'middle', 'font-size': '33', 'font-weight': '700', fill: '#18202B' }).textContent = text;
         // 끌면 옮김 · 공조존을 그리는 중에 누르면 번호·모양 고치기 (면은 눌리지 않아 겹쳐 그리기 가능)
         lbl.onclick = e => e.stopPropagation();
@@ -106,9 +136,13 @@ function mapDrag(e, el, onMove, onEnd) {
 function hvacSync() {
     const drawing = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode && currentZoneCategory === 'hvac';
     document.body.classList.toggle('zone-cat-hvac', drawing);
+    const isOn = ahu => drawing || zoneFilterState.hvac || (typeof edgeFixState !== 'undefined' && !!edgeFixState) || (hvacRoomShown && hvacRoomShown.includes(ahu));
     mapContainer.querySelectorAll('#hvac-zones-layer .hvac-zone').forEach(g => {
-        const on = drawing || zoneFilterState.hvac || (typeof edgeFixState !== 'undefined' && !!edgeFixState) || (hvacRoomShown && hvacRoomShown.includes(g.getAttribute('data-ahu')));
-        g.style.display = on ? 'inline' : 'none';
+        g.style.display = isOn(g.getAttribute('data-ahu')) ? 'inline' : 'none';
+    });
+    mapContainer.querySelectorAll('#hvac-zones-layer .hvac-label').forEach(lbl => {
+        const on = isOn(lbl.getAttribute('data-ahu')) && (drawing || lbl.getAttribute('data-primary') === '1');
+        lbl.style.display = on ? 'inline' : 'none';
     });
     if (!drawing && hvacEditId) hvacEditStop();
     hvacLegend();
@@ -278,7 +312,7 @@ function openHvacDialog(zone, rings) {
     wrap.innerHTML = `<div class="symbol-place-dialog" role="dialog" aria-label="공조존">
         <div class="spd-title">몇 번 공조기입니까?</div>
         <div class="hvac-row">${hvacFloorSelect('hvac-floor', fl)}<span>#</span><input id="hvac-no" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="공조기 번호"><span>공조기</span></div>
-        ${reg.length ? `<div class="spd-hint">공조실에 등록된 공조기</div><div class="hvac-row">${reg.map(([a, room]) => `<button type="button" class="hvac-chip" data-ahu="${escapeHtml(a)}">${escapeHtml(a)} (${escapeHtml(room)})</button>`).join('')}</div>` : ''}
+        ${reg.length ? `<div class="spd-hint">공조실에 등록된 공조기</div><div class="hvac-row hvac-chip-list">${reg.map(([a, room]) => `<button type="button" class="hvac-chip" data-ahu="${escapeHtml(a)}">${escapeHtml(a)} (${escapeHtml(room)})</button>`).join('')}</div>` : ''}
         <div class="hvac-row" aria-label="색">${HVAC_COLORS.map(c => `<button type="button" class="hvac-color" data-color="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}</div>
         <div class="spd-btns"><button type="button" class="spd-ok" id="hvac-ok">저장</button>${zone ? '<button type="button" class="spd-del" id="hvac-del">삭제</button><button type="button" id="hvac-shape">모양 고치기</button>' : ''}<button type="button" id="hvac-cancel">취소</button></div>
     </div>`;
