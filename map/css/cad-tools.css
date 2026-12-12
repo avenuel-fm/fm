@@ -221,15 +221,8 @@
             pointer-events: all;
             stroke: var(--navy);
             stroke-width: 1px;
-            transition: stroke 0.15s ease, stroke-width 0.15s ease, fill 0.15s ease;
         }
-        /* 호버 시 부드러운 블루 하이라이트 */
-        .store-polygon:hover:not(#corridor-layer *) {   /* 후방복도는 올려도 그대로, 누를 때만 (결정 452) */
-            stroke: var(--navy) !important;
-            stroke-width: 2.5px !important;
-            fill: var(--white) !important;
-        }
-        /* 선택 시: 흔들림 없는 단정하고 명확한 블루 테두리 및 톤 부각 */
+        /* 선택 시: 클릭 즉시 남색 채움·테두리 반영 (호버 흰색 변경 없음) */
         .store-polygon.selected {
             stroke: var(--navy) !important;
             stroke-width: 3.5px !important;
