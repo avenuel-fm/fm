@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.123"></script>
-<script>window.WS_VERSION = '0.26.123';</script>
-<script src="offline.js?v=0.26.123"></script>
-<script src="ws-api.js?v=0.26.123"></script>
+<script src="config.js?v=0.26.124"></script>
+<script>window.WS_VERSION = '0.26.124';</script>
+<script src="offline.js?v=0.26.124"></script>
+<script src="ws-api.js?v=0.26.124"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -863,16 +863,17 @@ select.lgin{text-align:center;padding:0}
 .cltbl td{border:1px solid var(--line3);padding:var(--sp-2);vertical-align:top}.cltbl td.ctr{text-align:center;vertical-align:middle}.cltbl td.na{color:var(--muted)}
 .cltbl .zr{border:0;padding:0;grid-template-columns:1fr 1fr}.cltbl .zr>b{display:none}.cltbl .zr .sub{grid-column:1 / 3}
 .cltbl.rep td{text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle;white-space:nowrap}.cltbl.rep .l{text-align:left}.cltbl.rep tr.dim td{color:var(--muted)}.cltbl.rep tr.tot td{font-weight:600;background:var(--tint)}
-.cldi .clcnt::before{content:' · '}
+.cldi .clval{display:block;font-size:var(--size-m);font-weight:700;color:var(--ink);line-height:1.3}
+.cldi .clmeta{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--sp-1);margin-top:2px;font-size:12px;color:var(--text-sub)}
+.cldi .cltime{color:var(--text-sub)}
 @media (max-width:599px){
   .cltbl.rep.cldi{table-layout:fixed;width:100%}
   .cltbl.rep.cldi th,.cltbl.rep.cldi td{padding:var(--sp-1);white-space:normal;text-align:center;word-break:keep-all}
   .cltbl.rep.cldi th:first-child,.cltbl.rep.cldi td:first-child{width:46px;text-align:center}
   .cltbl.rep.cldi .flname{padding:2px var(--sp-1);font-size:12px}
-  .cltbl.rep.cldi .ditag{display:inline-block;padding:1px var(--sp-1);font-size:12px;line-height:1.3}
-  .cltbl.rep.cldi .clsub{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--text-sub)}
-  .cltbl.rep.cldi .clsub span{display:block}
-  .cltbl.rep.cldi .clcnt::before{content:''}
+  .cltbl.rep.cldi .clval{font-size:12.5px}
+  .cltbl.rep.cldi .clmeta{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px;font-size:11px}
+  .cltbl.rep.cldi .ditag{display:inline-block;padding:0 var(--sp-1);font-size:11px;line-height:1.3}
   .cltbl.rep.cllog,.cltbl.rep.cllog tbody{display:block;width:100%}
   .cltbl.rep.cllog thead{display:none}
   .cltbl.rep.cllog tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px var(--sp-1);padding:var(--sp-2);border-bottom:1px solid var(--line);background:var(--white)}
@@ -988,7 +989,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.123' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.124' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -4650,17 +4651,18 @@ function repClimHtml() {
     repKpi('최고 / 최저 온도', Math.max(...T).toFixed(1) + ' / ' + Math.min(...T).toFixed(1) + '℃') + repKpi('쾌적 비율', Math.round(cnt[0] / rows.length * 100) + '%', '주의 ' + cnt[1] + '건 · 불쾌 ' + cnt[2] + '건') +
     repKpi('실내외 평균 온도차', dT == null ? '—' : (dT > 0 ? '+' : '') + dT.toFixed(1) + '℃') + '</div>';
   const fl = []; r.zones.forEach(([f, z]) => { let x = fl.find(a => a.f === f); if (!x) fl.push(x = { f, zs: [] }); x.zs.push(z); });
-  const adv = [];
-  html += '<h3>층·구역별 평균 불쾌지수</h3><div class="scroll"><table class="cltbl rep cldi"><thead><tr><th class="l">층</th><th>1구역</th><th>2구역</th><th>3구역</th></tr></thead><tbody>' +
+  const adv = [], td = rows.filter(x => x[0].slice(0, 10) >= p.day);
+  html += '<h3>금일 층·구역별 온도·습도 현황 <small>' + Number(p.day.slice(5, 7)) + '월 ' + Number(p.day.slice(8)) + '일 · 최신 측정값 · 수집시간</small></h3><div class="scroll"><table class="cltbl rep cldi"><thead><tr><th class="l">층</th><th>1구역</th><th>2구역</th><th>3구역</th></tr></thead><tbody>' +
     fl.map(f => '<tr><td class="l">' + clName(CL_FL[f.f][0], CL_FL[f.f][1]) + '</td>' + ['1구역', '2구역', '3구역'].map(z => {
       if (f.zs.indexOf(z) === -1) return '<td class="clmuted">해당 없음</td>';
-      const g = rows.filter(x => x[1] === f.f && x[2] === z); if (!g.length) return '<td>—</td>';
-      const t = avg(g.map(x => Number(x[3]))), hm = avg(g.map(x => Number(x[4]))), d = avg(g.map(x => Number(x[5]))), l = clLv(d)[1];
-      clAdvice(t, hm).forEach(a => adv.push([CL_FL[f.f][0], z + ' (평균 ' + t.toFixed(1) + '℃, ' + hm.toFixed(0) + '%): ' + a]));
-      return '<td><b class="ditag' + (l === '주의' ? ' c' : l === '불쾌' ? ' d' : '') + '">' + d.toFixed(1) + ' ' + l + '</b><br><small class="clsub"><span>' + t.toFixed(1) + '℃ · ' + hm.toFixed(0) + '%</span><span class="clcnt">' + g.length + '건</span></small></td>';
+      const g = td.filter(x => x[1] === f.f && x[2] === z), last = g[g.length - 1];
+      if (!last) return '<td class="clmuted">미입력</td>';
+      const t = Number(last[3]), hm = Number(last[4]), d = Number(last[5]), l = clLv(d)[1], tm = String(last[0]).slice(11, 16);
+      clAdvice(t, hm).forEach(a => adv.push([CL_FL[f.f][0], z + ' (' + tm + ' · ' + t.toFixed(1) + '℃, ' + hm.toFixed(0) + '%): ' + a]));
+      return '<td><strong class="clval">' + t.toFixed(1) + '℃ · ' + hm.toFixed(0) + '%</strong><span class="clmeta"><span class="cltime">' + h(tm) + '</span><span class="ditag' + (l === '주의' ? ' c' : l === '불쾌' ? ' d' : '') + '">' + d.toFixed(1) + ' ' + l + '</span></span></td>';
     }).join('') + '</tr>').join('') + '</tbody></table></div>';
-  html += '<h3>조치 권고</h3>' + (adv.length ? '<div class="cladv">' + [...new Set(adv.map(a => a[0]))].map((fn, i) => { const a = adv.filter(x => x[0] === fn);
-    return '<details' + (i ? '' : ' open') + '><summary><b>' + fn + '</b><small>' + a.length + '건</small></summary><ul>' + a.map(x => '<li>' + h(x[1]) + '</li>').join('') + '</ul></details>'; }).join('') + '</div>' : '<p class="clnote">평균 기준으로 조정이 필요한 구역이 없습니다.</p>');
+  html += '<h3>조치 권고 <small>금일 최신 측정 기준</small></h3>' + (adv.length ? '<div class="cladv">' + [...new Set(adv.map(a => a[0]))].map((fn, i) => { const a = adv.filter(x => x[0] === fn);
+    return '<details' + (i ? '' : ' open') + '><summary><b>' + fn + '</b><small>' + a.length + '건</small></summary><ul>' + a.map(x => '<li>' + h(x[1]) + '</li>').join('') + '</ul></details>'; }).join('') + '</div>' : '<p class="clnote">금일 최신 측정 기준으로 조정이 필요한 구역이 없습니다.</p>');
   html += '<h3>추이 그래프 <small>일별 평균 온도·습도</small></h3><div class="repchart"><canvas id="repCv" height="300"></canvas></div>';
   // 상세 기록: 달 → 날짜로 접기, 맨 위 달·날짜만 펼침 (결정 234)
   const sm = g => { const t = avg(g.map(x => Number(x[3]))), hm = avg(g.map(x => Number(x[4]))), d = avg(g.map(x => Number(x[5]))); return g.length + '건 · 평균 ' + t.toFixed(1) + '℃ · ' + hm.toFixed(0) + '% · 불쾌지수 ' + d.toFixed(1); };
