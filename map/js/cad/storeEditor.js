@@ -70,14 +70,22 @@ var lastCreatedStoreId = null;
             return (el && el.getAttribute('data-util-kind')) || (UTIL_KINDS.includes(nm) ? nm : '');
         }
 
-        // 층 이름: 1F → 1층, B1 → 지하1층 (기능실 이름 앞에 붙임, 결정 366)
+        // 층 이름: 1F → 1F, 01 → 1F, B1 → B1 (기능실 이름 앞에 붙임)
         function floorLabel(code) {
-            const m = /^(\d+)F$/i.exec(code || ''), b = /^B(\d+)$/i.exec(code || '');
-            return m ? m[1] + '층' : b ? '지하' + b[1] + '층' : (code || '');
+            const m = /^0*(\d+)F?$/i.exec(code || ''), b = /^B(\d+)F?$/i.exec(code || '');
+            return m ? m[1] + 'F' : b ? 'B' + b[1] : (code || '');
         }
         var FLOOR_NAME_RE = /^\s*(지하\s*\d+\s*층|\d+\s*층|B\d+F?|\d+F)\s*/i;
         function stripFloorName(name) { return String(name || '').replace(FLOOR_NAME_RE, '').trim(); }
-        function withFloorName(name, code) { return FLOOR_NAME_RE.test(name) ? name : floorLabel(code) + ' ' + name; }
+        function withFloorName(name, code) {
+            const s = String(name || '').trim();
+            if (!s) return s;
+            const kb = /^\s*지하\s*(\d+)\s*층\s*/i.exec(s);
+            if (kb) return 'B' + kb[1] + (s.slice(kb[0].length) ? ' ' + s.slice(kb[0].length) : '');
+            const kf = /^\s*(\d+)\s*층\s*/i.exec(s);
+            if (kf) return kf[1] + 'F' + (s.slice(kf[0].length) ? ' ' + s.slice(kf[0].length) : '');
+            return FLOOR_NAME_RE.test(s) ? s : floorLabel(code) + ' ' + s;
+        }
 
         function onSelectUtilityRadio(val) {
             // 이름이 비었거나 주요 기능실 이름 그대로(층 빼고)일 때만 「1층 EPS」로 채움 (직접 쓴 이름은 그대로)
