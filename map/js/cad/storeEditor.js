@@ -343,7 +343,10 @@ var lastCreatedStoreId = null;
             setEditType(type);
 
             if (editNameInput) editNameInput.value = store.name || '';
-            document.getElementById('edit-vertical').checked = !!store.textElement?.dataset.lblV;
+            window.currentEditLblRot = typeof getStoreLabelRot === 'function' ? getStoreLabelRot(store.textElement) : 0;
+            window.origEditLblRot = window.currentEditLblRot;
+            const rotBtn = document.getElementById('edit-rotate');
+            if (rotBtn) rotBtn.textContent = `↻ 회전 ${window.currentEditLblRot}°`;
 
             let currentColor = store.fillColor || store.polygonElement?.getAttribute('fill') || (type === 'utility' ? '#cbdbe9' : '#e6f0fc');
             if (type !== 'utility' && currentColor.toLowerCase() === '#cbdbe9') currentColor = '#e6f0fc';   // 매장명 탭 기본은 첫 번째 색 (결정 314)
@@ -419,7 +422,28 @@ var lastCreatedStoreId = null;
 
 
         // 매장/기능실 정보 수정 취소 (새로 그린 매장이면 롤백 삭제)
+        // 매장명 90도 단위 회전 미리보기 (클릭마다 0° → 90° → 180° → 270° → 0°)
+        function rotateEditStoreLabel() {
+            window.currentEditLblRot = ((Number(window.currentEditLblRot) || 0) + 90) % 360;
+            const rotBtn = document.getElementById('edit-rotate');
+            if (rotBtn) rotBtn.textContent = `↻ 회전 ${window.currentEditLblRot}°`;
+            if (!activeSelectedStore || !activeSelectedStore.textElement) return;
+            const t = activeSelectedStore.textElement;
+            delete t.dataset.lblOrig; delete t.dataset.lblName; delete t.dataset.lblV;
+            if (window.currentEditLblRot) t.dataset.lblRot = String(window.currentEditLblRot); else delete t.dataset.lblRot;
+            if (!activeSelectedStore.isCustom) t.dataset.lblFree = '1';
+            const nm = (editNameInput && editNameInput.value.trim()) || activeSelectedStore.name || '';
+            if (activeSelectedStore.groupElement) activeSelectedStore.groupElement.setAttribute('data-store-type', currentEditType);
+            layoutStoreLabel(t, StoreBook.show(nm), activeSelectedStore.polygonElement, true);
+        }
+
         function cancelStoreEdit() {
+            if (activeSelectedStore && !activeSelectedStore.isNewlyDrawn && activeSelectedStore.textElement && window.currentEditLblRot !== window.origEditLblRot) {
+                const t = activeSelectedStore.textElement;
+                const orig = Number(window.origEditLblRot) || 0;
+                if (orig) t.dataset.lblRot = String(orig); else delete t.dataset.lblRot;
+                layoutStoreLabel(t, StoreBook.show(activeSelectedStore.name || ''), activeSelectedStore.polygonElement, true);
+            }
             if (activeSelectedStore && activeSelectedStore.isNewlyDrawn) {
                 const floor = FLOORS[currentFloorIdx];
                 const sId = activeSelectedStore.id;
@@ -515,14 +539,17 @@ var lastCreatedStoreId = null;
 
             // SVG DOM 업데이트
             if (activeSelectedStore.textElement) {
-                const t = activeSelectedStore.textElement, vertical = document.getElementById('edit-vertical').checked;   // 세로 이름 (결정 452)
-                if (vertical !== !!t.dataset.lblV) {
-                    delete t.dataset.lblOrig; delete t.dataset.lblName;
-                    if (vertical) t.dataset.lblV = '1'; else delete t.dataset.lblV;
+                const t = activeSelectedStore.textElement;
+                const rot = ((Number(window.currentEditLblRot) || 0) % 360 + 360) % 360;
+                const prevRot = typeof getStoreLabelRot === 'function' ? getStoreLabelRot(t) : 0;
+                if (rot !== prevRot || t.dataset.lblV) {
+                    delete t.dataset.lblOrig; delete t.dataset.lblName; delete t.dataset.lblV;
+                    if (rot) t.dataset.lblRot = String(rot); else delete t.dataset.lblRot;
                     if (!activeSelectedStore.isCustom) t.dataset.lblFree = '1';
                 }
-                if (activeSelectedStore.isCustom || activeSelectedStore.textElement.dataset.lblFree) layoutStoreLabel(activeSelectedStore.textElement, StoreBook.show(newName), activeSelectedStore.polygonElement);
-                else fitOrigLabel(activeSelectedStore.textElement, StoreBook.show(newName), activeSelectedStore.polygonElement);
+                if (activeSelectedStore.groupElement) activeSelectedStore.groupElement.setAttribute('data-store-type', currentEditType);
+                if (activeSelectedStore.isCustom || t.dataset.lblFree || (currentEditType !== 'utility' && typeof isOrigLabelTilted === 'function' && isOrigLabelTilted(t))) layoutStoreLabel(t, StoreBook.show(newName), activeSelectedStore.polygonElement);
+                else fitOrigLabel(t, StoreBook.show(newName), activeSelectedStore.polygonElement);
             }
             if (activeSelectedStore.groupElement) {
                 activeSelectedStore.groupElement.setAttribute('data-store-name', newName);
@@ -538,7 +565,8 @@ var lastCreatedStoreId = null;
                 const targetCs = customStores.find(cs => cs.id === activeSelectedStore.id);
                 if (targetCs) {
                     targetCs.name = newName;
-                    targetCs.lblV = document.getElementById('edit-vertical').checked ? 1 : 0;
+                    targetCs.lblRot = ((Number(window.currentEditLblRot) || 0) % 360 + 360) % 360;
+                    delete targetCs.lblV;
                     targetCs.type = currentEditType;
                     targetCs.fillColor = currentEditColor;
                     if (kindVal === CORRIDOR_KIND) { targetCs.kind = CORRIDOR_KIND; if (!targetCs.base) targetCs.base = targetCs.pathData; }   // 후방복도로 바꿈 (결정 380)

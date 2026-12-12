@@ -549,6 +549,8 @@ svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !i
 #hvac-dialog .hvac-row input { width: 80px; }
 #hvac-dialog .hvac-chip-list { max-height: min(260px, 42vh); overflow-y: auto; align-content: flex-start; padding: 6px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #F8FAFC; }
 .hvac-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #fff; color: var(--text-main); font-size: 13px; cursor: pointer; }
+.btn-edit-rotate { height: 38px; padding: 0 10px; border: 1px solid var(--navy, #1E3A5F); border-radius: var(--radius, 2px); background: #fff; color: var(--navy, #1E3A5F); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.btn-edit-rotate:hover { background: var(--tint, #F1F4F8); }
 .hvac-chip i { width: 12px; height: 12px; }
 .hvac-chip button { border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--text-muted); }
 #hvac-dialog .hvac-color { width: 24px; height: 24px; padding: 0; border: 2px solid #fff; cursor: pointer; }
