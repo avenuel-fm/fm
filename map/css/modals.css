@@ -124,6 +124,7 @@
         @media (hover:hover) { .type-tab-btn:hover {
             color: var(--text-main);
         } }
+        .type-tab-btn:disabled, .type-tab-btn:disabled:hover { opacity: .35; cursor: default; color: var(--text-secondary); }
         .type-tab-btn.active {
             background: var(--white);
             color: var(--primary);

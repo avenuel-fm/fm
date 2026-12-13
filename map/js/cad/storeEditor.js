@@ -227,12 +227,14 @@ var lastCreatedStoreId = null;
             }
 
             const isUtil = storeItem.type === 'utility';
-            if (statusBadge) statusBadge.textContent = isUtil ? '기능실 시설 현황' : '매장 시설 현황';
+            const isCor = isCorridorStore(storeItem);   // 후방복도는 매장·기능실이 아님 (결정 548)
+            if (statusBadge) statusBadge.textContent = isCor ? '후방복도' : isUtil ? '기능실 시설 현황' : '매장 시설 현황';
 
             statusStoreName.textContent = StoreBook.show(storeItem.name);
             const kindChip = document.getElementById('status-util-kind'), kind = isUtil ? utilKindOf(storeItem) : '';
             if (kindChip) { kindChip.textContent = kind; kindChip.hidden = !kind || kind === StoreBook.show(storeItem.name); }   // 이름과 같으면 두 번 안 씀
             setStoreIdChip(document.getElementById('status-store-id'), storeItem);
+            if (isCor) document.getElementById('status-store-id').hidden = true;
             const fireWarn = document.getElementById('status-fire-warn'), fireSub = document.getElementById('status-fire-warn-sub');
             if (fireWarn) {
                 const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
@@ -343,6 +345,10 @@ var lastCreatedStoreId = null;
             const corBox = document.getElementById('edit-corridor');
             if (corBox) corBox.checked = !!isCorridorEl(store.polygonElement);
             setEditType(type);
+            ['store', 'utility'].forEach(t => {   // 이름이 저장된 도형은 매장 ↔ 기능실을 못 바꿈 (결정 548)
+                const b = document.getElementById('tab-type-' + t);
+                if (b) b.disabled = !store.isNewlyDrawn && !!store.name && t !== (type === 'utility' ? 'utility' : 'store');
+            });
 
             if (editNameInput) editNameInput.value = store.name || '';
             window.currentEditLblRot = typeof getStoreLabelRot === 'function' ? getStoreLabelRot(store.textElement) : 0;

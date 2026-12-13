@@ -198,6 +198,8 @@
         // 매장·기능실 자석 (결정 438, 전: 380 의 1px 띄움): 다른 도형 모서리(먼저)·변 가까이(화면 12px) 꼭짓점을 틈 없이 붙임.
         // 이미 겹친(침범한) 도형은 자르지 않고 그린 대로 — 보이는 순서(기능실이 매장 위)로 가림
                 function isCorridorEl(el) { return !!(el && el.closest && el.closest('[data-util-kind="후방복도"]')); }
+                // 목록·수·점검에서 뺄 후방복도: 종류를 안 정하고 이름만 후방복도인 도형도 (결정 548)
+                function isCorridorStore(s) { return isCorridorEl(s.polygonElement) || /후방\s*복도/.test(s.name || ''); }
         function utilityShapeFor(raw, skipEl) {
             if (typeof polygonClipping === 'undefined' || raw.length < 3) return raw;
             const R = SHAPE_SNAP_PX / (typeof scale !== 'undefined' && scale ? scale : 1);

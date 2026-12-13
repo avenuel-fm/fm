@@ -190,14 +190,18 @@ function edgeFixPlan(tol, mode) {
         return o.cor === undefined ? { name: o.name, el: o.el, pts: o.orig, d: pointsToPathD(pts) } : { name: o.name, cor: o.cor, base: o.base, pts: o.orig, d: pointsToPathD(pts) };
     });
     list.inside = inside;
-    if (mode === 'wall' || locked('hvac')) return list;
-    const zones = [];
-    hvacZonesOf(wallFloorCode()).forEach(z => {
-        let pts = z.points;
-        const next = zones.length && edgeFixPoints(pts, zones, tol);
-        if (next) { list.push({ name: z.name, zone: z.id, pts, next, d: pointsToPathD(next) }); pts = next; }
-        zones.push(pts);
-    });
+    if (mode === 'wall') return list;
+    const join = (arr, t) => {   // 구역끼리: 먼저 그린 것에 맞춤
+        const done = [];
+        arr.forEach(z => {
+            let pts = z.points;
+            const next = done.length && edgeFixPoints(pts, done, t);
+            if (next) { list.push({ name: z.name, zone: z.id, pts, next, d: pointsToPathD(next) }); pts = next; }
+            done.push(pts);
+        });
+    };
+    if (!locked('hvac')) join(hvacZonesOf(wallFloorCode()), tol);
+    if (!locked('fire')) join(getFloorZones(wallFloorCode()).filter(z => z.category === 'fire' && z.geometry === 'polygon' && z.points.length >= 3), Math.max(10, tol));   // 알람밸브 영역: 10 안쪽이면 한 줄로 (결정 548)
     return list;
 }
 
@@ -280,7 +284,7 @@ function edgeFixSet(items) {
     if (cors.size) saveCustomStores(wallFloorCode(), getCustomStores(wallFloorCode()).map(c => cors.has(c.id) ? Object.assign({}, c, { base: cors.get(c.id) }) : c));
     corridorRefit(true);   // 매장을 옮겼으면 후방복도도 다시 깎음
     const zones = new Map(items.filter(u => u.zone).map(u => [u.zone, u.next])), code = wallFloorCode();
-    if (zones.size) { saveFloorZones(code, getFloorZones(code).map(z => zones.has(z.id) ? Object.assign({}, z, { points: zones.get(z.id) }) : z)); hvacRender(code); }
+    if (zones.size) { saveFloorZones(code, getFloorZones(code).map(z => zones.has(z.id) ? Object.assign({}, z, { points: zones.get(z.id) }) : z)); renderFloorZones(code); hvacRender(code); }
     syncSvgCache();
 }
 function edgeFixApply() {

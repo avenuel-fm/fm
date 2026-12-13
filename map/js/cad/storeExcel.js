@@ -31,7 +31,7 @@ async function prepareStoreBooks() {
 function bookWithoutCorridors(code) {
     const book = getStoreBook(code);
     const skip = new Set(getCustomStores(code).filter(c => c.kind === CORRIDOR_KIND).map(c => c.shape || `c:${c.id}`));
-    return Object.assign({}, book, { items: Object.fromEntries(Object.entries(book.items).filter(([, it]) => !skip.has(it.shape))) });
+    return Object.assign({}, book, { items: Object.fromEntries(Object.entries(book.items).filter(([, it]) => !skip.has(it.shape) && !/후방\s*복도/.test(it.name || ''))) });
 }
 
 async function downloadStoreExcel() {

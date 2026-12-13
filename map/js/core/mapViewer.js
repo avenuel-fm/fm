@@ -886,13 +886,13 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
         // 확인이 필요한 곳: 도면에서 못 찾은 번호 · 도형 하나를 같이 쓰는 글자 · 같은 이름 도형
         function storeCheckLines() {
             const lines = [];
-            const book = getStoreBook(FLOORS[currentFloorIdx].code);
+            const book = bookWithoutCorridors(FLOORS[currentFloorIdx].code);   // 후방복도는 점검 목록에도 안 넣음 (결정 548)
             Object.keys(book.items).forEach(id => {
                 if (book.items[id].lost) lines.push(`${id} 「${StoreBook.show(book.items[id].name)}」: 도면에서 도형을 찾지 못했습니다`);
             });
-            currentStores.filter(s => s.bookId && String(s.shapeKey).includes('#')).forEach(s => lines.push(`${s.bookId} 「${StoreBook.show(s.name)}」: 다른 글자와 도형 하나를 같이 씁니다`));
+            currentStores.filter(s => s.bookId && !isCorridorStore(s) && String(s.shapeKey).includes('#')).forEach(s => lines.push(`${s.bookId} 「${StoreBook.show(s.name)}」: 다른 글자와 도형 하나를 같이 씁니다`));
             const count = {};
-            currentStores.filter(s => s.bookId && s.name).forEach(s => { count[s.name] = (count[s.name] || 0) + 1; });
+            currentStores.filter(s => s.bookId && s.name && !isCorridorStore(s)).forEach(s => { count[s.name] = (count[s.name] || 0) + 1; });
             Object.keys(count).filter(n => count[n] > 1).forEach(n => lines.push(`「${n}」: 같은 이름 도형이 ${count[n]}개입니다`));
             if (typeof utilLineProblems === 'function') lines.push(...utilLineProblems());
             return lines;
@@ -924,9 +924,9 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
         // 매장/기능실 목록 렌더링
         function renderStoreList(list = currentStores) {
             // 층별 매장 갯수 및 기능실 갯수 ('영업창고'는 기능실 갯수 카운트에서 제외)
-            list = list.filter(s => !isCorridorEl(s.polygonElement));   // 후방복도는 매장 목록·수에서 뺌 (결정 426)
-            const storeOnlyCount = currentStores.filter(s => s.type !== 'utility' && !isCorridorEl(s.polygonElement)).length;
-            const utilOnlyCount = currentStores.filter(s => s.type === 'utility' && s.name !== '영업창고').length;
+            list = list.filter(s => !isCorridorStore(s));   // 후방복도는 매장 목록·수에서 뺌 (결정 426)
+            const storeOnlyCount = currentStores.filter(s => s.type !== 'utility' && !isCorridorStore(s)).length;
+            const utilOnlyCount = currentStores.filter(s => s.type === 'utility' && s.name !== '영업창고' && !isCorridorStore(s)).length;
 
             const panelTitle = document.getElementById('store-panel-title');
             if (storeFilterMode === 'utility') {
