@@ -461,6 +461,7 @@ function alarmFormOn() {
 function alarmFormSync() {
     const box = document.getElementById('alarm-group');
     if (box) box.hidden = !alarmFormOn();
+    alarmShow(alarmFormOn() ? [...alarmEditIds] : null);   // 수정 창에서 고른 영역이 지도에도 보임 → 이름표를 옮길 수 있음 (결정 546)
 }
 function alarmFormChips() {
     const zones = alarmZonesOf(FLOORS[currentFloorIdx].code), list = document.getElementById('alarm-list');
@@ -468,6 +469,7 @@ function alarmFormChips() {
     list.querySelectorAll('button').forEach(b => b.onclick = () => { alarmEditIds.splice(+b.dataset.i, 1); alarmFormChips(); });
     const rest = zones.filter(z => !alarmEditIds.includes(z.id));
     document.getElementById('alarm-pick').innerHTML = rest.length ? '<option value="">영역 고르기</option>' + rest.map(z => `<option value="${escapeHtml(z.id)}">${escapeHtml(z.name)}</option>`).join('') : '<option value="">그린 알람밸브 영역이 없습니다</option>';
+    alarmFormSync();
 }
 function alarmFormOpen(store) {
     alarmEditIds = alarmRoomZones(store).map(z => z.id);

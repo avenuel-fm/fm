@@ -93,7 +93,7 @@ var lastCreatedStoreId = null;
             const cur = editNameInput ? editNameInput.value.trim() : '';
             if (editNameInput && (!cur || UTIL_KINDS.includes(stripFloorName(cur)))) editNameInput.value = withFloorName(val, FLOORS[currentFloorIdx].code);
             if (val === '영업창고') {
-                selectEditColor('#e2e8f0');
+                selectEditColor('#cbdbe9');
             }
             syncEpsPipeForm();
             hvacFormSync();
@@ -117,7 +117,6 @@ var lastCreatedStoreId = null;
                     sw.classList.remove('active');
                 }
             });
-            if (editColorPicker) editColorPicker.value = hex;
 
             // 선택된 도형 실시간 프리뷰 반영
             if (activeSelectedStore && activeSelectedStore.polygonElement) {

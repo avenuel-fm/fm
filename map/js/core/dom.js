@@ -42,7 +42,6 @@ var editNameInput = document.getElementById('edit-name');
 var tabTypeStore = document.getElementById('tab-type-store');
 var tabTypeUtility = document.getElementById('tab-type-utility');
 var dynamicFieldsList = document.getElementById('dynamic-fields-list');
-var editColorPicker = document.getElementById('edit-color-picker');
 var btnPopoverDelete = document.getElementById('btn-popover-delete');
 var toastEl = document.getElementById('toast');
 

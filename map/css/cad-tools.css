@@ -206,10 +206,14 @@
             stroke-width: 5px !important;
             stroke: var(--navy) !important;
         } }
-        @media (hover:hover) { .safety-zone-item:hover polygon {
+        @media (hover:hover) { .safety-zone-item:not([data-zone-category="fire"]):hover polygon {
             stroke-width: 3.5px !important;
             stroke: var(--navy) !important;
             fill: var(--line) !important;
+        } }
+        /* 알람밸브 영역: 매장이 가려지지 않게 색은 두고 테두리만 강조 (결정 546) */
+        @media (hover:hover) { .safety-zone-item[data-zone-category="fire"]:hover polygon {
+            stroke-width: 5px !important;
         } }
 
 

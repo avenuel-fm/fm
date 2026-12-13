@@ -1064,7 +1064,8 @@ function bringZoneLayersToFront() {
                     // 라벨 드래그 이벤트 (생성된 라인을 따라 자유롭게 슬라이드 이동)
                     labelGroup.onpointerdown = (e) => {
                         e.stopPropagation();
-                        if (isDrawingMode || isZoneDrawingMode) return;
+                        // 알람밸브 영역 이름표는 구역 추가/편집 중에도 옮김 (지우개 칠하는 중은 빼고, 결정 546)
+                        if (isDrawingMode || (isZoneDrawingMode && (!big || currentZoneCategory === 'erase'))) return;
                         if (isLayerLocked(zone.category)) { warnLayerLocked(); return; }
 
                         let hasDragged = false;
@@ -1103,6 +1104,7 @@ function bringZoneLayersToFront() {
                             labelGroup.removeEventListener('pointermove', onPointerMove);
                             labelGroup.removeEventListener('pointerup', onPointerUp);
 
+                            eatClick = isZoneDrawingMode && (hasDragged || !drawingZonePoints.length);   // 끌거나 누른 자리에 점이 찍히지 않게
                             if (hasDragged && locked) return;
                             if (hasDragged) {
                                 if (big) pushUndoState('알람밸브 이름표 이동');
@@ -1134,6 +1136,9 @@ function bringZoneLayersToFront() {
                         labelGroup.addEventListener('pointermove', onPointerMove);
                         labelGroup.addEventListener('pointerup', onPointerUp);
                     };
+
+                    let eatClick = false;
+                    labelGroup.onclick = (e) => { if (eatClick) { eatClick = false; e.stopPropagation(); } };
 
                     zoneGroup.appendChild(labelGroup);
                 }
