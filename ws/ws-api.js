@@ -33,6 +33,35 @@
   const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf', 'image/webp': 'webp',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx' };
   function rid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, ''); }
+  /* ── 서버 영어 오류 문구를 쉬운 한국어로 (3순위 16번) ── */
+  function koErr(err) {
+    const raw = String((err && err.message) || err || '').trim();
+    if (!raw) return '알 수 없는 오류가 발생했습니다.';
+    if (raw.indexOf('LOGIN') !== -1) return 'LOGIN';
+    if (/failed to fetch|networkerror|load failed|fetch failed|network request failed/i.test(raw)) {
+      return '서버에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+    }
+    if (/permission denied|row-level security/i.test(raw)) {
+      return '권한이 없습니다. 다시 로그인하거나 기기 등록을 확인해 주세요.';
+    }
+    if (/jwt expired|invalid refresh token|auth session missing/i.test(raw)) {
+      return '기기 등록이 만료되었습니다. 다시 등록해 주세요.';
+    }
+    if (/payload too large|exceeded the maximum allowed size|\b413\b/i.test(raw)) {
+      return '파일 크기가 너무 큽니다. 더 작은 파일로 다시 올려 주세요.';
+    }
+    if (/mime type/i.test(raw) && /not supported/i.test(raw)) {
+      return '지원하지 않는 파일 형식입니다.';
+    }
+    if (/timeout|timed out/i.test(raw)) {
+      return '응답 시간이 초과되었습니다. 잠시 뒤 다시 시도해 주세요.';
+    }
+    if (/duplicate key|already exists/i.test(raw)) {
+      return '이미 같은 내용이 등록되어 있습니다.';
+    }
+    return raw;
+  }
+
   const ALLOWED_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf', 'xlsx', 'dxf']);
   /** 버킷에 올리고 { path, url } — 경로는 영문·숫자만 (한글 경로는 Supabase가 받지 않음). 사진은 먼저 줄임 */
   async function upload(kind, blob, ext) {   // ext 를 주면 줄이지 않고 원본 그대로 (열화상 사진은 줄이면 온도 자료가 사라짐)
@@ -44,7 +73,7 @@
     const k = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
     const path = kind + '/' + k + '/' + rid() + '.' + e;
     const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
-    if (error) throw new Error('파일을 올리지 못했습니다: ' + error.message);
+    if (error) throw new Error('파일을 올리지 못했습니다: ' + koErr(error));
     return { path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
   }
 
@@ -78,7 +107,7 @@
   /* ── DB 함수 부르기: 오류 글('LOGIN' 등)을 그대로 넘겨 화면의 call()이 알아듣게 ── */
   async function rpc(fn, args) {
     const { data, error } = await sb.rpc(fn, args);
-    if (error) throw new Error(error.message || String(error));
+    if (error) throw new Error(koErr(error));
     return data;
   }
 
@@ -524,7 +553,7 @@
   }
 
   window.WS_API = {
-    sb, upload, compressImage, dataUrlToBlob,
+    sb, upload, compressImage, dataUrlToBlob, koErr,
     /** 기기 등록 상태: 등록됐으면 { email, at } , 아니면 null */
     async device() {
       const { data, error } = await sb.auth.getSession();
@@ -538,7 +567,7 @@
     async register(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email: String(email || '').trim(), password: String(password || '') });
       if (!error) try { localStorage.setItem('ws_dev_at', new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)); navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}   // persist: 저장 공간이 모자랄 때 브라우저가 먼저 지우지 않게 (닫을 때 삭제 설정은 못 막음)
-      if (error) throw new Error(/invalid/i.test(error.message) ? '이메일 또는 비밀번호가 맞지 않습니다. 관리자에게 확인해 주세요.' : '등록하지 못했습니다: ' + error.message);
+      if (error) throw new Error(/invalid/i.test(error.message) ? '이메일 또는 비밀번호가 맞지 않습니다. 관리자에게 확인해 주세요.' : '등록하지 못했습니다: ' + koErr(error));
     },
     async unregister(token) {
       try { if (token) await rpc('ws_logout', { p_token: token }); } catch (e) { /* 표가 이미 없어도 등록은 풂 */ }
