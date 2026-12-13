@@ -40,6 +40,7 @@ var lastCreatedStoreId = null;
             applyTypeShape(type);
             syncEpsPipeForm();
             hvacFormSync();
+            alarmFormSync();
         }
 
         // 탭을 바꾸면 모양도 다시 (결정 380, 전: 316): 매장·기능실 모두 다른 도형 옆이면 1px 띄워 붙고, 겹친 곳은 그린 대로.
@@ -96,6 +97,7 @@ var lastCreatedStoreId = null;
             }
             syncEpsPipeForm();
             hvacFormSync();
+            alarmFormSync();
         }
 
         function onCorridorToggle(on) {
@@ -281,6 +283,7 @@ var lastCreatedStoreId = null;
                 btnConnect.onclick = () => {
                     const targetStore = activeSelectedStore;
                     if (isAhuRoom(targetStore)) return hvacToggle(targetStore);   // 공조실은 「공조존」 켜기·끄기 (결정 426)
+                    if (isAvRoom(targetStore)) return alarmToggle(targetStore);   // AV실은 「알람밸브 영역」 (결정 542)
                     closeAllPopovers();
                     if (typeof startUtilityLineDrawingMode === 'function') {
                         startUtilityLineDrawingMode(targetStore);
@@ -361,6 +364,7 @@ var lastCreatedStoreId = null;
 
             renderStoreDetailForm(store);
             hvacFormOpen(store);
+            alarmFormOpen(store);
             setStoreIdChip(document.getElementById('edit-store-id'), store);
             document.getElementById('store-name-note').hidden = !store.bookId;
             document.getElementById('btn-clear-name').hidden = !store.bookId;
@@ -401,6 +405,7 @@ var lastCreatedStoreId = null;
 
             activeSelectedStore = null;
             hvacShow(null);
+            alarmShow(null);
 
             if (typeof clearUtilityLineHighlight === 'function') {
                 clearUtilityLineHighlight();
@@ -494,6 +499,7 @@ var lastCreatedStoreId = null;
             }
 
             const ahus = hvacFormOn() ? (hvacFormAdd(), [...hvacEditAhus]) : null;   // 적고 「추가」를 안 눌러도 넣음
+            const alarms = alarmFormOn() ? (alarmFormAdd(), [...alarmEditIds]) : null;   // 고르고 「추가」를 안 눌러도 넣음
             pushUndoState('매장 정보 수정');
             const editedStore = activeSelectedStore;
             const shapeChanged = commitShapeEdit();
@@ -530,6 +536,7 @@ var lastCreatedStoreId = null;
                     it.color = currentEditColor;
                     it.details = gatherStoreDetails();
                     if (ahus) it.ahus = ahus;
+                    if (alarms) it.alarms = alarms;
                     if (kindVal) it.kind = kindVal; else delete it.kind;   // 기능실 종류는 다시 열어도 남게 (결정 432)
                     saveStoreBook(floor.code, book);
                     activeSelectedStore.details = it.details;

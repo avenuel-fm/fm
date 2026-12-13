@@ -10,7 +10,8 @@
         function getFloorZones(floorCode) {
             try {
                 const raw = mapStore.getItem(getZonesStorageKey(floorCode));
-                return raw ? JSON.parse(raw) : [];
+                // 옛 이름 「방화구역 N」은 「알람밸브 영역 N」으로 보임 (결정 542)
+                return raw ? JSON.parse(raw).map(z => z.category === 'fire' && z.name ? Object.assign(z, { name: z.name.replace(/^방화구역/, '알람밸브 영역') }) : z) : [];
             } catch (e) {
                 return [];
             }

@@ -1,18 +1,11 @@
 /* ==========================================================================
-   symbolEditor.js - 도면 심벌(청정소화기, 분말소화기, 소화전, 공기호흡기) 관리 & CAD 엔진
+   symbolEditor.js - 도면 심벌(소화기, 소화전, 공기호흡기) 관리 & CAD 엔진
    ========================================================================== */
 
 var SYMBOL_DEFINITIONS = {
-    clean_extinguisher: {
-        id: 'clean_extinguisher',
-        name: '청정소화기',
-        color: '#475569', // 진한 회색 (결정 292)
-        kind: '소화기',
-        icon: 'ext'
-    },
     powder_extinguisher: {
         id: 'powder_extinguisher',
-        name: '분말소화기',
+        name: '소화기',
         color: '#f97316', // 주황색
         kind: '소화기',
         icon: 'ext'
@@ -50,7 +43,7 @@ function symbolSvgInner(def, r) {
 
 // ================= 이름 규칙 (점검 QR과 같음) =================
 // 소화전·공기호흡기(auto): 「1F소화전01」 = 층 + 종류 + 두 자리 번호, 그 층·종류에서 비어 있는 가장 작은 번호 (지운 번호 다시 씀) — 점검 엑셀 등록과 같음 (결정 298, SQL ws_eq_add auto)
-// 청정·분말 소화기: 「위치-소화기1」 (둘 다 「소화기」), 번호는 같은 위치·같은 종류 안에서 이어서 (결정 292)
+// 소화기: 「위치-소화기1」, 번호는 같은 위치·같은 종류 안에서 이어서 (결정 292)
 // shortcut: 번호는 이 층 지도 안에서만 셈 (점검 QR 은 모든 층의 같은 위치를 셈), 같은 위치 이름을 여러 층에 쓰게 되면 그때 맞출 것
 function symbolNameOf(place, kind, no) { return `${place}-${kind}${no}`; }
 function nextSymbolNo(symbols, place, kind, exceptId) {
@@ -91,7 +84,7 @@ function suggestSymbolPlace(x, y) {
     }
     const floor = FLOORS[currentFloorIdx];
     if (typeof getFloorZones === 'function') {
-        const z = (getFloorZones(floor.code) || []).find(z => z.category !== 'floor' && z.category !== 'erase' && z.category !== 'hvac' && z.name && z.points && z.points.length >= 3 && isPointInsidePolygon(pt, z.points));
+        const z = (getFloorZones(floor.code) || []).find(z => !['floor', 'erase', 'hvac', 'smoke'].includes(z.category) && z.name && z.points && z.points.length >= 3 && isPointInsidePolygon(pt, z.points));
         if (z) return z.name;
     }
     return floor.name || floor.code;
@@ -119,7 +112,6 @@ function ensureSymbolNames(floorCode, symbols) {
 }
 
 var symbolFilterState = {
-    clean_extinguisher: true,
     powder_extinguisher: true,
     fire_hydrant: true,
     air_respirator: true
@@ -140,7 +132,7 @@ function loadFloorSymbols(floorCode) {
     try {
         const raw = mapStore.getItem(getFloorSymbolsKey(floorCode));
         if (!raw) return [];
-        return JSON.parse(raw);
+        return JSON.parse(raw).map(s => s.type === 'clean_extinguisher' ? Object.assign(s, { type: 'powder_extinguisher' }) : s);   // 청정·분말은 「소화기」 하나 (결정 542)
     } catch (e) {
         return [];
     }

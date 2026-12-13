@@ -541,7 +541,11 @@
         }
 
         /* 심벌(Symbol) 필터 드롭다운 및 모드 스타일 */
+        /* 레이어 메뉴 2열: 아래가 화면에서 잘리지 않게 */
+        .layer-cols { display: grid; grid-template-columns: max-content max-content; gap: 0 14px; align-items: start; }
+        #symbol-filter-dropdown-menu { max-height: calc(100vh - 80px); overflow-y: auto; }
         .symbol-filter-item {
+            white-space: nowrap;
             display: flex;
             align-items: center;
             gap: var(--sp-2);

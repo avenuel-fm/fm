@@ -398,13 +398,15 @@ function hvacFormAdd() {
 // ---------- 공조실 현황 창 ----------
 function hvacStatusSync(store, btn) {
     const room = isAhuRoom(store), ahus = room ? hvacRoomAhus(store) : [];
+    const av = isAvRoom(store), zones = av ? alarmRoomZones(store) : [];
     let line = document.getElementById('status-hvac-line');
     if (!line) {
         line = document.createElement('div');
         line.id = 'status-hvac-line';
         document.getElementById('status-facility-table').before(line);
     }
-    line.hidden = !room;
+    line.hidden = !room && !av;
+    if (av) line.textContent = zones.length ? `담당 알람밸브 영역: ${zones.map(z => z.name).join(' · ')}` : '「수정하기」에서 알람밸브 영역을 골라 주세요.';
     if (room) {
         const here = new Set(hvacZonesOf(FLOORS[currentFloorIdx].code).map(z => z.ahu));
         const notes = ahus.filter(a => !here.has(a)).map(a => {
@@ -413,13 +415,67 @@ function hvacStatusSync(store, btn) {
         });
         line.textContent = ahus.length ? `담당 공조기: ${ahus.join(' · ')}${notes.length ? ' (' + notes.join(', ') + ')' : ''}` : '「수정하기」에서 공조기 번호를 넣어 주세요.';
     }
-    btn.textContent = room ? '공조존' : '매장 연결선';
-    btn.setAttribute('aria-pressed', room && ahus.length ? 'true' : 'false');
+    btn.textContent = room ? '공조존' : av ? '알람밸브 영역' : '매장 연결선';
+    btn.setAttribute('aria-pressed', (room && ahus.length) || zones.length ? 'true' : 'false');
     hvacShow(ahus);
+    alarmShow(zones.map(z => z.id));
 }
 function hvacToggle(store) {
     const ahus = hvacRoomAhus(store);
     if (!ahus.length) return showToast('「수정하기」에서 공조기 번호를 먼저 넣어 주세요.', 1800);
     hvacShow(hvacRoomShown ? null : ahus);
     document.getElementById('btn-status-connect-util')?.setAttribute('aria-pressed', hvacRoomShown ? 'true' : 'false');
+}
+
+// ---------- AV실 ↔ 알람밸브 영역 (결정 542): 공조실 ↔ 공조기와 같은 방식, 같은 층만 ----------
+var alarmShown = null;      // AV실을 눌러 켠 영역 id (창을 닫으면 null)
+var alarmEditIds = [];      // 수정 창에서 고치는 중인 영역 id
+function isAvRoom(store) {
+    if (!store || store.type !== 'utility') return false;
+    const kind = utilKindOf(store);
+    return kind === 'AV' || (!kind && /AV/i.test(store.name || ''));
+}
+function alarmZonesOf(code) { return getFloorZones(code).filter(z => z.category === 'fire'); }
+function alarmRoomZones(store) {
+    const code = FLOORS[currentFloorIdx].code, it = store && store.bookId && getStoreBook(code).items[store.bookId];
+    const ids = (it && it.alarms) || [];
+    return alarmZonesOf(code).filter(z => ids.includes(z.id));   // 지운 영역은 저절로 빠짐
+}
+function alarmShow(ids) {
+    alarmShown = ids && ids.length ? ids : null;
+    mapContainer.querySelectorAll('#safety-zones-layer .safety-zone-item[data-zone-category="fire"]').forEach(g => {
+        g.style.display = zoneFilterState.fire || (alarmShown && alarmShown.includes(g.getAttribute('data-zone-id'))) ? 'inline' : 'none';
+    });
+}
+function alarmToggle(store) {
+    const zones = alarmRoomZones(store);
+    if (!zones.length) return showToast('「수정하기」에서 알람밸브 영역을 먼저 골라 주세요.', 1800);
+    alarmShow(alarmShown ? null : zones.map(z => z.id));
+    document.getElementById('btn-status-connect-util')?.setAttribute('aria-pressed', alarmShown ? 'true' : 'false');
+}
+function alarmFormOn() {
+    return currentEditType === 'utility' && !!activeSelectedStore?.bookId
+        && (document.querySelector('input[name="util-type-opt"]:checked')?.value === 'AV'
+            || (!document.querySelector('input[name="util-type-opt"]:checked') && /AV/i.test(editNameInput?.value || '')));
+}
+function alarmFormSync() {
+    const box = document.getElementById('alarm-group');
+    if (box) box.hidden = !alarmFormOn();
+}
+function alarmFormChips() {
+    const zones = alarmZonesOf(FLOORS[currentFloorIdx].code), list = document.getElementById('alarm-list');
+    list.innerHTML = alarmEditIds.map((id, i) => `<span class="hvac-chip"><i style="background:#dc2626"></i>${escapeHtml((zones.find(z => z.id === id) || {}).name || '')}<button type="button" data-i="${i}" aria-label="빼기">×</button></span>`).join('');
+    list.querySelectorAll('button').forEach(b => b.onclick = () => { alarmEditIds.splice(+b.dataset.i, 1); alarmFormChips(); });
+    const rest = zones.filter(z => !alarmEditIds.includes(z.id));
+    document.getElementById('alarm-pick').innerHTML = rest.length ? '<option value="">영역 고르기</option>' + rest.map(z => `<option value="${escapeHtml(z.id)}">${escapeHtml(z.name)}</option>`).join('') : '<option value="">그린 알람밸브 영역이 없습니다</option>';
+}
+function alarmFormOpen(store) {
+    alarmEditIds = alarmRoomZones(store).map(z => z.id);
+    alarmFormChips();
+    alarmFormSync();
+}
+function alarmFormAdd() {
+    const id = document.getElementById('alarm-pick').value;
+    if (id && !alarmEditIds.includes(id)) alarmEditIds.push(id);
+    alarmFormChips();
 }

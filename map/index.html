@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/common.css?v=0.26.132">
     <link rel="stylesheet" href="css/layout.css?v=0.26.132">
     <link rel="stylesheet" href="css/modals.css?v=0.26.132">
-    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.132">
+    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.134">
 </head>
 <body>
     <header>
@@ -37,17 +37,12 @@
                     <span>레이어</span>
                     <svg viewBox="0 0 24 24" style="width:12px;height:12px;margin-left:2px;"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
-                <div class="dropdown-menu" id="symbol-filter-dropdown-menu" style="display:none; min-width:180px; padding:10px; flex-direction:column; gap:4px;">
+                <div class="dropdown-menu" id="symbol-filter-dropdown-menu" style="display:none; padding:10px;"><div class="layer-cols"><div>
                     <div style="font-size:12px; font-weight:700; color:var(--text-main); margin-bottom:4px; border-bottom:1px solid var(--border-light); padding-bottom:6px;">심벌 레이어 표시</div>
-                    <label class="symbol-filter-item">
-                        <input type="checkbox" checked onchange="onSymbolCheckboxChange('clean_extinguisher', this.checked)"><input type="checkbox" class="chk-lock" data-lock="sym_clean_extinguisher" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('sym_clean_extinguisher', this.checked)">
-                        <span class="symbol-badge-dot" style="background:#475569;"><svg viewBox="-13 -13 26 26" width="12" height="12" aria-hidden="true"><rect x="-3.6" y="-4" width="7.2" height="11" rx="2" fill="#fff"/><rect x="-1.5" y="-7" width="3" height="3.4" fill="#fff"/></svg></span>
-                        <span>청정소화기</span>
-                    </label>
                     <label class="symbol-filter-item">
                         <input type="checkbox" checked onchange="onSymbolCheckboxChange('powder_extinguisher', this.checked)"><input type="checkbox" class="chk-lock" data-lock="sym_powder_extinguisher" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('sym_powder_extinguisher', this.checked)">
                         <span class="symbol-badge-dot" style="background:#f97316;"><svg viewBox="-13 -13 26 26" width="12" height="12" aria-hidden="true"><rect x="-3.6" y="-4" width="7.2" height="11" rx="2" fill="#fff"/><rect x="-1.5" y="-7" width="3" height="3.4" fill="#fff"/></svg></span>
-                        <span>분말소화기</span>
+                        <span>소화기</span>
                     </label>
                     <label class="symbol-filter-item">
                         <input type="checkbox" checked onchange="onSymbolCheckboxChange('fire_hydrant', this.checked)"><input type="checkbox" class="chk-lock" data-lock="sym_fire_hydrant" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('sym_fire_hydrant', this.checked)">
@@ -63,12 +58,7 @@
                     <label class="symbol-filter-item">
                         <input type="checkbox" id="chk-zone-filter-fire" onchange="onZoneCheckboxChange('fire', this.checked)"><input type="checkbox" class="chk-lock" data-lock="fire" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('fire', this.checked)">
                         <span class="symbol-badge-dot" style="background:#dc2626; color:#ffffff;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px;fill:none;stroke:currentColor" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-2 0-6 1-9z"/></svg></span>
-                        <span>방화구역</span>
-                    </label>
-                    <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-zone-filter-smoke" onchange="onZoneCheckboxChange('smoke', this.checked)"><input type="checkbox" class="chk-lock" data-lock="smoke" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('smoke', this.checked)">
-                        <span class="symbol-badge-dot" style="background:#0284c7; color:#ffffff;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px;fill:none;stroke:currentColor" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></span>
-                        <span>제연구획</span>
+                        <span>알람밸브 영역</span>
                     </label>
                     <label class="symbol-filter-item">
                         <input type="checkbox" id="chk-zone-filter-floor" onchange="onZoneCheckboxChange('floor', this.checked)"><input type="checkbox" class="chk-lock" data-lock="floor" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('floor', this.checked)">
@@ -80,6 +70,7 @@
                         <span class="symbol-badge-dot" style="background:#1F8AA5;"></span>
                         <span>공조존</span>
                     </label>
+                    </div><div>
                     <div style="font-size:12px; font-weight:700; color:var(--text-main); margin:6px 0 4px; border-top:1px solid var(--border-light); padding-top:6px;">도면 보조 레이어</div>
                     <label class="symbol-filter-item" title="구역 추가/편집에서 「외벽」으로 그린 선. 숨겨도 경계 역할은 그대로">
                         <input type="checkbox" id="chk-zone-filter-wall" checked onchange="onZoneCheckboxChange('wall', this.checked)"><input type="checkbox" class="chk-lock" data-lock="wall" title="잠금 (수정·삭제 막기)" onchange="onLayerLockChange('wall', this.checked)">
@@ -95,11 +86,6 @@
                         <input type="checkbox" id="chk-info-layer" onchange="onInfoLayerChange(this.checked)"><input type="checkbox" class="chk-lock" data-lock="info" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('info', this.checked)">
                         <span class="symbol-badge-dot" style="background:#1f3a5f; color:#ffffff; font-size:12px; font-weight:700;">i</span>
                         <span>인포</span>
-                    </label>
-                    <label class="symbol-filter-item">
-                        <input type="checkbox" id="chk-grid-filter" onchange="onGridCheckboxChange(this.checked)"><input type="checkbox" class="chk-lock" data-lock="grid" title="잠금 (수정·삭제 막기 · 지우개에 안 지워짐)" onchange="onLayerLockChange('grid', this.checked)">
-                        <span class="symbol-badge-dot" style="background:#64748b; color:#ffffff; font-size:12px; font-weight:700;">#</span>
-                        <span>그리드</span>
                     </label>
                     <div style="font-size:12px; font-weight:700; color:var(--text-main); margin:6px 0 4px; border-top:1px solid var(--border-light); padding-top:6px;">설비 배관/간선 레이어</div>
                     <label class="symbol-filter-item">
@@ -122,6 +108,7 @@
                         <span class="symbol-badge-dot" style="background:#0f172a; color:#ffffff;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px;fill:none;stroke:currentColor" aria-hidden="true"><path d="M4 6h10a5 5 0 0 1 5 5v3M16 14h6M19 18v3"/></svg></span>
                         <span>배수/오수 (PS/PD)</span>
                     </label>
+                </div></div>
                 </div>
             </div>
 
@@ -272,15 +259,14 @@
                 <div class="zone-banner-controls">
                     <!-- 구역 구분: 방화구역 / 제연구획 / 외벽 -->
                     <div class="zone-toggle-group">
-                        <button type="button" class="zone-toggle-btn active" id="btn-zone-cat-fire" onclick="setZoneCategory('fire')">방화구역</button>
-                        <button type="button" class="zone-toggle-btn" id="btn-zone-cat-smoke" onclick="setZoneCategory('smoke')">제연구획</button>
+                        <button type="button" class="zone-toggle-btn active" id="btn-zone-cat-fire" onclick="setZoneCategory('fire')">알람밸브 영역</button>
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-wall" onclick="setZoneCategory('wall')">외벽</button>
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-floor" onclick="setZoneCategory('floor')" title="매장·기능실 아래에 깔리는 흰색 바닥 면 (면만)">바닥</button>
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-hvac" onclick="setZoneCategory('hvac')" title="공조기가 담당하는 면. 외벽에만 붙음">공조존</button>
                     </div>
                     <!-- 형태 구분: 선 / 면 -->
                     <div class="zone-toggle-group">
-                        <button type="button" class="zone-toggle-btn" id="btn-zone-geom-line" onclick="setZoneGeometry('line')" disabled title="방화구역은 면(영역)으로만 지정 가능합니다">선 (경계)</button>
+                        <button type="button" class="zone-toggle-btn" id="btn-zone-geom-line" onclick="setZoneGeometry('line')" disabled title="알람밸브 영역은 면(영역)으로만 지정 가능합니다">선 (경계)</button>
                         <button type="button" class="zone-toggle-btn active" id="btn-zone-geom-polygon" onclick="setZoneGeometry('polygon')">면 (영역)</button>
                     </div>
                     <button type="button" class="zone-toggle-btn" id="btn-wall-copy" style="display:none" onclick="openWallCopy()" title="이 층에 그린 외벽을 같은 건물의 다른 층에 그대로 붙여 넣기">다른 층에 복사</button>
@@ -305,13 +291,9 @@
                         <span><strong>심벌 배치:</strong></span>
                     </div>
                     <div class="symbol-type-chips">
-                        <button type="button" class="symbol-type-chip" data-type="clean_extinguisher" onclick="setSymbolType('clean_extinguisher')">
-                            <span class="symbol-badge-dot" style="background:#475569;"><svg viewBox="-13 -13 26 26" width="12" height="12" aria-hidden="true"><rect x="-3.6" y="-4" width="7.2" height="11" rx="2" fill="#fff"/><rect x="-1.5" y="-7" width="3" height="3.4" fill="#fff"/></svg></span>
-                            <span>청정소화기</span>
-                        </button>
                         <button type="button" class="symbol-type-chip" data-type="powder_extinguisher" onclick="setSymbolType('powder_extinguisher')">
                             <span class="symbol-badge-dot" style="background:#f97316;"><svg viewBox="-13 -13 26 26" width="12" height="12" aria-hidden="true"><rect x="-3.6" y="-4" width="7.2" height="11" rx="2" fill="#fff"/><rect x="-1.5" y="-7" width="3" height="3.4" fill="#fff"/></svg></span>
-                            <span>분말소화기</span>
+                            <span>소화기</span>
                         </button>
                         <button type="button" class="symbol-type-chip" data-type="fire_hydrant" onclick="setSymbolType('fire_hydrant')">
                             <span class="symbol-badge-dot" style="background:#1e293b;"><svg viewBox="-13 -13 26 26" width="12" height="12" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round"><circle cy="-2" r="6.6" stroke-width="1.6"/><circle cy="-2" r="3.8" stroke-width="1.4"/><path d="M-6.6 -2 V5.2" stroke-width="1.6"/><path d="M6.6 -2 V8.6" stroke-width="1.6"/></g><circle cy="-2" r="1.3" fill="#fff"/><path d="M-8.4 5 H-4.8 L-5.6 9 H-7.6 Z" fill="#fff"/></svg></span>
@@ -598,6 +580,12 @@
                     <div class="hvac-row"><select id="hvac-ahu-floor"></select><span>#</span><input id="hvac-ahu-no" type="text" inputmode="numeric" maxlength="6" placeholder="번호" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();hvacFormAdd();}"><span>공조기</span><button type="button" class="btn-sm" onclick="hvacFormAdd()">+ 추가</button></div>
                 </div>
 
+                <div class="form-group" id="alarm-group" hidden>
+                    <label for="alarm-pick">알람밸브 영역 (이 층에 그린 것 중에서 고름)</label>
+                    <div class="hvac-row" id="alarm-list"></div>
+                    <div class="hvac-row"><select id="alarm-pick"></select><button type="button" class="btn-sm" onclick="alarmFormAdd()">+ 추가</button></div>
+                </div>
+
                 <!-- 도형 색상 팔레트 -->
                 <div class="form-group">
                     <label>도형 색상 팔레트</label>
@@ -632,7 +620,7 @@
         <div id="zone-modal" class="facility-modal" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <div class="modal-header-title">
-                    <span class="badge-facility" id="zone-modal-badge" style="color:#dc2626;background:#fef2f2;border-color:#fecaca;">방화구역</span>
+                    <span class="badge-facility" id="zone-modal-badge" style="color:#dc2626;background:#fef2f2;border-color:#fecaca;">알람밸브 영역</span>
                     <span class="modal-title" id="zone-modal-title">구역 정보</span>
                 </div>
                 <button class="icon-btn-close" onclick="closeAllPopovers()">
@@ -648,7 +636,7 @@
                 <div class="facility-info-table">
                     <div class="facility-row">
                         <div class="facility-label">구역 구분</div>
-                        <div class="facility-value" id="zone-info-category">방화구역</div>
+                        <div class="facility-value" id="zone-info-category">알람밸브 영역</div>
                     </div>
                     <div class="facility-row">
                         <div class="facility-label">형태</div>
@@ -687,7 +675,7 @@
     <!-- 3. 저장소 및 실행 취소 (추후 Supabase 연동 모듈) -->
     <script src="js/storage/storeBook.js?v=0.26.72"></script>
     <script src="js/storage/storeRepository.js?v=0.26.72"></script>
-    <script src="js/storage/zoneRepository.js?v=0.26.72"></script>
+    <script src="js/storage/zoneRepository.js?v=0.26.134"></script>
     <script src="js/storage/utilityLineRepository.js?v=0.26.72"></script>
     <script src="js/storage/undoManager.js?v=0.26.72"></script>
 
@@ -699,17 +687,17 @@
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
-    <script src="js/cad/storeEditor.js?v=0.26.123"></script>
+    <script src="js/cad/storeEditor.js?v=0.26.134"></script>
     <script src="js/cad/storeExcel.js?v=0.26.115"></script>
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>
-    <script src="js/cad/hvacZone.js?v=0.26.122"></script>
-    <script src="js/cad/zoneEditor.js?v=0.26.132"></script>
+    <script src="js/cad/hvacZone.js?v=0.26.134"></script>
+    <script src="js/cad/zoneEditor.js?v=0.26.134"></script>
     <script src="js/cad/wallTools.js?v=0.26.98"></script>
     <script src="js/cad/floorEdit.js?v=0.26.72"></script>
     <script src="js/cad/eraserBrush.js?v=0.26.108"></script>
     <script src="js/cad/floorFill.js?v=0.26.72"></script>
-    <script src="js/cad/symbolEditor.js?v=0.26.110"></script>
+    <script src="js/cad/symbolEditor.js?v=0.26.134"></script>
     <script src="js/cad/edgeFix.js?v=0.26.110"></script>
     <script src="js/cad/utilityLineEditor.js?v=0.26.132"></script>
     <script src="js/cad/routeFinder.js?v=0.26.76"></script>
