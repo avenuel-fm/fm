@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.126"></script>
-<script>window.WS_VERSION = '0.26.126';</script>
-<script src="offline.js?v=0.26.126"></script>
-<script src="ws-api.js?v=0.26.126"></script>
+<script src="config.js?v=0.26.127"></script>
+<script>window.WS_VERSION = '0.26.127';</script>
+<script src="offline.js?v=0.26.127"></script>
+<script src="ws-api.js?v=0.26.127"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.126' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.127' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -6193,8 +6193,8 @@ function dfSetDay(v) {
 }
 async function openDf() {
   if (!window.WS_API) return toast('하자점검은 바로가기 앱(Supabase)에서만 열립니다');
-  S.df = S.df || { list: null, f: dfNew(), dirty: false, busy: false, pdfBusy: false, pdfUrl: null, keys: [], open: {}, q: '', rm: [] };
-  Object.assign(S.df, { f: dfNew(), dirty: false, pdfUrl: null, keys: [], q: '', rm: [] });   // 메뉴를 누르면 늘 빈 양식 (전에 열었던 점검서 안 남음)
+  S.df = S.df || { list: null, f: dfNew(), dirty: false, busy: false, pdfBusy: false, pdfUrl: null, keys: [], open: {}, q: '', rm: [], seen: {} };
+  Object.assign(S.df, { f: dfNew(), dirty: false, pdfUrl: null, keys: [], q: '', rm: [], seen: {} });   // 메뉴를 누르면 늘 빈 양식 (전에 열었던 점검서 안 남음)
   go('df'); await dfLoad();
 }
 async function dfLoad() {
@@ -6225,7 +6225,7 @@ function dfIn(i, fld, el) {
   const x = S.df.f.items[i]; x[fld] = el.value; x.e = 1; dfDirty();
   if (i === 0 && fld === 'n') { const m = $('dfMate'); if (m) m.innerHTML = dfMateHtml(); }
 }   // e = 내가 고친 칸 (합칠 때 내 것이 이김)
-function dfBase(n) { return (n || '').replace(/\s*\d+$/, '').trim(); }
+function dfBase(n) { return (n || '').trim(); }
 function dfNorm(n) { return dfBase(n).replace(/\s+/g, ''); }
 function dfStores() {
   const L = S.df && S.df.list || [], seen = {}, out = [];
@@ -6276,16 +6276,25 @@ async function dfJoin() {
   try { await dfSync(); } finally { o.adding = false; }
   render(); toast('같은 날 점검서와 합쳤습니다');
 }
-function dfNext(L, base) { return L.reduce((m, x) => dfBase(x.n) !== base ? m : Math.max(m, +((x.n.match(/\s(\d+)$/) || [])[1] || 1)), 0) + 1; }   // 같은 매장명 칸의 가장 큰 순서 숫자 + 1
-/** 같은 날 + 같은 매장명(첫 칸 현장명, 뒤 숫자 뺌) 점검서를 서버에서 불러와 내 칸과 합침 (결정 340). 칸 고유 번호 k 로 맞추고, 내가 고친 칸·새 칸은 내 것, 내가 지운 칸은 뺌 */
+function dfNext(L, base) {
+  return L.reduce((m, x) => {
+    const n = (x.n || '').trim();
+    if (n !== base && !n.startsWith(base + ' ')) return m;
+    const d = n === base ? 1 : Number((n.slice(base.length + 1).match(/^\d+$/) || [])[0] || 0);
+    return d ? Math.max(m, d) : m;
+  }, 0) + 1;
+}   // 같은 매장명 칸의 가장 큰 순서 숫자 + 1
+/** 같은 날 + 정확히 같은 매장명(첫 칸 현장명) 점검서를 서버에서 불러와 내 칸과 합침 (결정 340 · 2순위 10번). 칸 고유 번호 k 로 맞추고, 내가 고친 칸·새 칸은 내 것, 남이 지운 칸·내가 지운 칸은 뺌 */
 async function dfSync() {
   const o = S.df, f = o.f, base = dfBase(f.items[0] && f.items[0].n); if (!base && !f.id) return;
   let r; try { r = await call('hjList', '', f.day, f.day); } catch (e) { return; }
   if (!r.ok || o.f !== f) return;
   const D = r.list.find(x => f.id ? x.id === f.id : x.items[0] && dfBase(x.items[0].n) === base); if (!D) return;
   const mine = {}; f.items.forEach(x => { mine[x.k] = x; });
+  const seen = o.seen || (o.seen = {});
   const out = D.items.filter(x => o.rm.indexOf(x.k) === -1).map(x => mine[x.k] && mine[x.k].e ? mine[x.k] : x), has = {}; out.forEach(x => { has[x.k] = 1; });
-  f.items.filter(x => !has[x.k] && (x.t || x.photo || x.n && x.n !== base)).forEach(x => {   // 내가 새로 넣은 칸 (매장명만 적은 빈 첫 칸은 뺌): 남의 칸과 현장명이 겹치면 다음 숫자로
+  D.items.forEach(x => { seen[x.k] = 1; });
+  f.items.filter(x => !has[x.k] && !seen[x.k] && (x.t || x.photo || x.n && x.n !== base)).forEach(x => {   // 내가 새로 넣은 칸(남이 지운 칸 seen[x.k] 제외): 남의 칸과 현장명이 겹치면 다음 숫자로
     if (dfBase(x.n) === base && out.some(y => y.n === x.n)) x.n = base + ' ' + dfNext(out, base);
     out.push(x);
   });
@@ -6351,12 +6360,12 @@ function dfListHtml() {
 function dfReset() {
   const o = S.df;
   if (o.dirty && !confirm('저장하지 않은 내용이 있습니다. 새 점검서를 작성할까요?')) return;
-  o.f = dfNew(); o.dirty = false; o.pdfUrl = null; o.keys = []; o.rm = []; render(); window.scrollTo(0, 0);
+  o.f = dfNew(); o.dirty = false; o.pdfUrl = null; o.keys = []; o.rm = []; o.seen = {}; render(); window.scrollTo(0, 0);
 }
 function dfEdit(id) {
   const o = S.df, x = o.list.find(y => y.id === id); if (!x) return;
   if (o.dirty && !confirm('저장하지 않은 내용이 있습니다. 다른 하자점검서를 열까요?')) return;
-  o.f = JSON.parse(JSON.stringify(x)); o.dirty = false; o.pdfUrl = null; o.rm = []; render(); window.scrollTo(0, 0);
+  o.f = JSON.parse(JSON.stringify(x)); o.dirty = false; o.pdfUrl = null; o.rm = []; o.seen = {}; (o.f.items || []).forEach(it => { o.seen[it.k] = 1; }); render(); window.scrollTo(0, 0);
 }
 function dfDel() {
   const o = S.df; if (!o.f.id || !confirm('이 하자점검서를 지울까요?')) return;
@@ -6391,7 +6400,7 @@ async function dfSave(stay) {
     o.busy = false;
     if (!r.ok) { render(); toast(r.error || '저장하지 못했습니다'); return false; }
     if (o.list) { const i = o.list.findIndex(x => x.id === r.item.id); if (i >= 0) o.list[i] = r.item; else o.list.unshift(r.item); o.list.sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : 0); }
-    o.f = stay ? JSON.parse(JSON.stringify(r.item)) : dfNew(); o.keys = []; o.rm = []; o.dirty = false;
+    o.f = stay ? JSON.parse(JSON.stringify(r.item)) : dfNew(); o.keys = []; o.rm = []; o.seen = {}; if (stay) (o.f.items || []).forEach(it => { o.seen[it.k] = 1; }); o.dirty = false;
     if (!stay) o.pdfUrl = null;
     render(); if (!stay) { window.scrollTo(0, 0); toast('저장했습니다'); }
     return true;
