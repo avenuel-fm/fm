@@ -33,11 +33,16 @@
   const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf', 'image/webp': 'webp',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx' };
   function rid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, ''); }
+  const ALLOWED_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf', 'xlsx', 'dxf']);
   /** 버킷에 올리고 { path, url } — 경로는 영문·숫자만 (한글 경로는 Supabase가 받지 않음). 사진은 먼저 줄임 */
   async function upload(kind, blob, ext) {   // ext 를 주면 줄이지 않고 원본 그대로 (열화상 사진은 줄이면 온도 자료가 사라짐)
     if (!ext && blob.type.startsWith('image/') && blob.type !== 'image/png') blob = await compressImage(blob);
+    const e = String(ext || EXT[blob.type] || '').toLowerCase();
+    if (!ALLOWED_EXT.has(e)) throw new Error('허용되지 않은 파일 형식입니다: ' + (e || blob.type || '알 수 없음'));
+    const maxBytes = kind === 'cad' ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (blob.size > maxBytes) throw new Error('파일이 너무 큽니다 (' + (maxBytes / (1024 * 1024)) + 'MB 이하만 올릴 수 있습니다)');
     const k = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
-    const path = kind + '/' + k + '/' + rid() + '.' + (ext || EXT[blob.type] || 'bin');
+    const path = kind + '/' + k + '/' + rid() + '.' + e;
     const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
     if (error) throw new Error('파일을 올리지 못했습니다: ' + error.message);
     return { path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
@@ -79,10 +84,11 @@
 
   /* ── 서버 함수 (Code.gs와 같은 이름·같은 답) — 옮긴 것만. 3-2 묶음부터 차례로 더함 ── */
   const API = {
-    async login(pin, device, signPng) {
+    loginNames: () => rpc('ws_login_names', {}),
+    async login(pin, device, signPng, staffId) {
       let f = null;
       if (signPng) f = await upload('sign', dataUrlToBlob(signPng));
-      return rpc('ws_login', { p_pin: pin, p_device: device, p_sign_url: f && f.url, p_sign_path: f && f.path });
+      return rpc('ws_login', { p_pin: pin, p_device: device, p_sign_url: f && f.url, p_sign_path: f && f.path, p_staff_id: staffId || '' });
     },
     async signToday(token, signPng) {
       const f = await upload('sign', dataUrlToBlob(signPng));

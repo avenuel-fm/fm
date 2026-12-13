@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.125"></script>
-<script>window.WS_VERSION = '0.26.125';</script>
-<script src="offline.js?v=0.26.125"></script>
-<script src="ws-api.js?v=0.26.125"></script>
+<script src="config.js?v=0.26.126"></script>
+<script>window.WS_VERSION = '0.26.126';</script>
+<script src="offline.js?v=0.26.126"></script>
+<script src="ws-api.js?v=0.26.126"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.125' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.126' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1138,13 +1138,31 @@ function topbar(sub, title) {
     '</div></header>';
 }
 
-/* ── 로그인 ── */
+/* ── 로그인 (이름 선택 + PIN 4자리) ── */
+function ensureLoginNames() {
+  if (S.loginNames || S.loginNamesBusy) return;
+  S.loginNamesBusy = true;
+  run('loginNames').then(r => {
+    S.loginNamesBusy = false;
+    const list = (r && r.ok && Array.isArray(r.items)) ? r.items : [];
+    S.loginNames = list;
+    const saved = store('ws_last_staff') || '';
+    if (!S.loginStaff && saved && list.some(x => x.id === saved)) S.loginStaff = saved;
+    if (S.view === 'login' || !S.token) render();
+  }).catch(() => { S.loginNamesBusy = false; S.loginNames = []; if (S.view === 'login' || !S.token) render(); });
+}
+function pickLoginStaff(id) { S.loginStaff = String(id || ''); S.pin = ''; render(); }
 function renderLogin() {
+  ensureLoginNames();
+  const list = Array.isArray(S.loginNames) ? S.loginNames : [];
+  const opts = '<option value="">' + (S.loginNamesBusy ? '직원 목록 불러오는 중…' : '이름을 선택하세요') + '</option>' +
+    list.map(x => '<option value="' + h(x.id) + '"' + (S.loginStaff === x.id ? ' selected' : '') + '>' + h(x.name) + (x.part ? ' (' + h(x.part) + ')' : '') + '</option>').join('');
   const dots = [0, 1, 2, 3].map(i => '<span class="pin-dot' + (i < S.pin.length ? ' on' : '') + '"></span>').join('');
   const keys = ['1','2','3','4','5','6','7','8','9'].map(n => '<button class="key" onclick="pinKey(\'' + n + '\')">' + n + '</button>').join('');
   return '<div style="max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:var(--sp-12) var(--sp-6) var(--sp-6);gap:var(--sp-6)">' +
     '<div style="text-align:center;display:flex;flex-direction:column;gap:var(--sp-1)"><small style="color:var(--muted)">잠실점 에비뉴엘 · 시설팀</small><b style="font-size:var(--size-xl)">업무지원</b>' + (window.WS_API ? '<span class="devchip">' + ICON.ok + '등록된 기기</span>' : '<small style="color:var(--muted)">v0.6 · 테스트판</small>') + '</div>' +
-    '<div class="card" style="padding:var(--sp-6) var(--sp-4);display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)"><b>PIN 입력</b><span style="font-size:var(--size-m);color:var(--muted)">본인 휴대폰 번호 뒷 4자리</span>' +
+    '<div class="card" style="padding:var(--sp-6) var(--sp-4);display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)"><b>이름 선택 · PIN 입력</b><span style="font-size:var(--size-m);color:var(--muted)">본인 이름을 고른 뒤 휴대폰 번호 뒷 4자리</span>' +
+    '<select id="loginStaff" aria-label="이름 선택" onchange="pickLoginStaff(this.value)" style="width:100%;height:var(--control-h);padding:0 var(--sp-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--white);color:var(--ink);font-size:var(--size-m)">' + opts + '</select>' +
     '<div style="display:flex;gap:var(--sp-4)" aria-label="' + S.pin.length + '자리 입력됨">' + dots + '</div>' +
     '<span id="pinMsg" style="font-size:var(--size-s);color:var(--red);min-height:18px" role="alert"></span></div>' +
     '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);margin-top:auto">' + keys +
@@ -1157,11 +1175,12 @@ function pinKey(n) { if (S.pin.length < 4) { S.pin += n; render(); if (S.pin.len
 function pinBack() { S.pin = S.pin.slice(0, -1); render(); }
 async function doLogin() {
   if (S.busy || S.pin.length !== 4) return;
+  if (!S.loginStaff) { S.pin = ''; render(); if ($('pinMsg')) $('pinMsg').textContent = '이름을 먼저 골라 주세요.'; return; }
   S.busy = true; render();
   try {
-    const r = await run('login', S.pin, deviceId());
+    const r = await run('login', S.pin, deviceId(), null, S.loginStaff);
     S.busy = false;
-    if (r.needSign) { S.sign = { mode: 'pin', pin: S.pin, name: r.name, part: r.part, busy: false, msg: '' }; S.pin = ''; S.view = 'sign'; render(); return; }
+    if (r.needSign) { S.sign = { mode: 'pin', pin: S.pin, staffId: S.loginStaff, name: r.name, part: r.part, busy: false, msg: '' }; S.pin = ''; S.view = 'sign'; render(); return; }
     if (!r.ok) { S.pin = ''; render(); $('pinMsg').textContent = r.error; return; }
     loggedIn(r);
     await boot();
@@ -1174,7 +1193,7 @@ function afterLogin() {
   try { const u = new URL(a, location.href); if (u.origin === location.origin && /\/eq\.html$/.test(u.pathname) && /^[2-9a-km-np-z]{12}$/.test(u.searchParams.get('eq') || '')) { location.href = u.href; return true; } } catch (e) {}
   return false;
 }
-function loggedIn(r) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; S.pin = ''; S.sign = null; idleStart(); }
+function loggedIn(r) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; if (r.user && r.user.staff_id) { S.loginStaff = r.user.staff_id; store('ws_last_staff', r.user.staff_id); } S.pin = ''; S.sign = null; idleStart(); }
 const OFFMSG = '이 기기에 저장했습니다. 신호가 잡히면 자동으로 보냅니다';   // 서버에 들어가기 전에는 「저장되었습니다」라고 하지 않음 (결정 222)
 function logoutAsk() { if (window.WS_OFFLINE && WS_OFFLINE.count() && !confirm('아직 전송되지 않은 저장 대기 ' + WS_OFFLINE.count() + '건이 있습니다. 로그아웃해도 이 기기에 남아 있다가, 본인이 다시 로그인하면 보냅니다. 로그아웃할까요?')) return; logout(); }
 if (window.WS_OFFLINE) { WS_OFFLINE.tokenFn = () => S.token; WS_OFFLINE.onSent = n => toast('저장 대기 ' + n + '건을 전송했습니다'); }
@@ -1267,7 +1286,7 @@ async function doSign() {
   const png = SPAD.png();
   g.busy = true; $('sGo').disabled = true; $('sGo').innerHTML = '<span class="spin"></span>';
   try {
-    const r = g.mode === 'pin' ? await run('login', g.pin, deviceId(), png) : await run('signToday', S.token, png);
+    const r = g.mode === 'pin' ? await run('login', g.pin, deviceId(), png, g.staffId) : await run('signToday', S.token, png);
     g.busy = false;
     if (!r.ok) { $('sMsg').textContent = r.error || '저장하지 못했습니다'; $('sGo').disabled = false; $('sGo').textContent = '서명하고 로그인'; if (r.needSign === undefined && g.mode === 'pin' && /PIN|잠|5번/.test(r.error || '')) { S.sign = null; S.view = 'login'; render(); $('pinMsg').textContent = r.error; } return; }
     if (g.mode === 'pin') loggedIn(r); else S.sign = null;
