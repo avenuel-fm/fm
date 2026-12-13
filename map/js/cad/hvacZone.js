@@ -444,7 +444,10 @@ function alarmRoomZones(store) {
 function alarmShow(ids) {
     alarmShown = ids && ids.length ? ids : null;
     mapContainer.querySelectorAll('#safety-zones-layer .safety-zone-item[data-zone-category="fire"]').forEach(g => {
-        g.style.display = zoneFilterState.fire || (alarmShown && alarmShown.includes(g.getAttribute('data-zone-id'))) ? 'inline' : 'none';
+        const byAv = !!(alarmShown && alarmShown.includes(g.getAttribute('data-zone-id')));
+        g.style.display = zoneFilterState.fire || byAv ? 'inline' : 'none';
+        const shape = g.querySelector('polygon, polyline');
+        if (shape) shape.style.pointerEvents = byAv ? 'none' : '';   // AV실로 켠 영역은 누름이 지나감 → 그 아래 AV실을 다시 눌러 닫음
     });
 }
 function alarmToggle(store) {
