@@ -369,6 +369,7 @@
      신호가 없으면 「저장 대기」로 남고, 화면에는 마지막으로 받은 자료에 방금 입력을 얹어 돌려줌. 읽기 자료도 기기에 복사해 둠(지하에서 화면 열기) */
   const OFF = window.WS_OFFLINE;
   if (OFF) {
+    OFF.sb = sb;
     const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 용량이 모자라면 복사만 건너뜀 */ } };
     const rkey = (name, a) => 'ws_rc:' + name + ':' + a.join('|');
@@ -407,7 +408,13 @@
         return c;
       });
 
-    OFF.handler('ahu', (j, ctx) => rpc('ws_ahu_save', { p_token: ctx.token, p_day: j.args.day, p_c: j.args.c }));
+    OFF.handler('ahu', (j, ctx) => {
+      const a = { p_token: ctx.token, p_day: j.args.day, p_c: j.args.c };
+      return rpc('ws_ahu_save', Object.assign({ p_at: j.enteredAt }, a)).catch(e => {   // 37번 SQL 을 아직 안 돌렸으면 옛 방식으로
+        if (/could not find the function|p_at/i.test(String(e && e.message || e))) return rpc('ws_ahu_save', a);
+        throw e;
+      });
+    });
     API.ahuSave = async (token, day, c) => after(
       await OFF.send({ kind: 'ahu', token, label: '공조기 환기온도 ' + Number(day.slice(5, 7)) + '/' + Number(day.slice(8, 10)), args: { day, c: c || {} } }),
       'ahuGet', [day], r => {
@@ -423,6 +430,27 @@
       });
 
     OFF.handler('climate', (j, ctx) => rpc('ws_climate_add', { p_token: ctx.token, p_rows: j.args.rows, p_out: j.args.out, p_cid: j.id, p_at: j.enteredAt }));
+    /* 공사장 점검 (결정 222): 회차 화면 전체를 저장하므로 같은 회차는 최신 하나만 쌓음. 쌓였다 보낼 때 그사이 다른 기록이 생겼으면 덮지 않고 물어봄 */
+    const csGetRaw = API.csGet, csSend = API.csSave;
+    cachedGet('csHome', () => []);
+    cachedGet('csGet', a => [a[1] || '', a[2] || '', a[3] || 0]);
+    let csChain = Promise.resolve();   // 보내는 순서를 지킴 (옛 것이 늦게 끝나 새 것을 덮지 않게)
+    OFF.handler('cs', (j, ctx) => {
+      const run = async () => {
+        const a = j.args;
+        if (j.tries && !a.overwrite) {
+          const cur = await csGetRaw(ctx.token, a.date, a.siteId, a.round), c = cur && cur.check;
+          if (c && String(c.saved) !== String(a.base || '')) return { ok: false, exists: true, error: '그사이 이 회차에 저장된 기록이 있습니다 (' + c.by + '). 덮어쓸지 골라 주세요.' };
+        }
+        return csSend(ctx.token, a.date, a.siteId, a.list, a.round);
+      };
+      return (csChain = csChain.then(run, run));
+    }, 120000);
+    API.csSave = async (token, date, siteId, list, round, base) => {
+      const res = await OFF.send({ kind: 'cs', key: date + '|' + siteId + '|' + round, token, label: '공사장 점검 ' + Number(String(date).slice(5, 7)) + '/' + Number(String(date).slice(8, 10)) + ' · ' + round + '회차', args: { date, siteId, list, round, base: base || '' } });
+      return res.status === 'queued' ? { ok: true, queued: true } : res.r;
+    };
+
     API.climateAdd = async (token, rows, out) => after(
       await OFF.send({ kind: 'climate', token, label: '온습도 ' + (rows || []).length + '곳', args: { rows: rows || [], out: out || {} } }), 'climateGet', [], c => {
         const k = new Date(Date.now() + 9 * 3600e3), at = k.toISOString().slice(11, 16);

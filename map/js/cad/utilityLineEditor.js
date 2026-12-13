@@ -459,7 +459,7 @@ function selectUtilLineForDelete(line, noConfirm) {
         deleteUtilityLine(floor.code, line.id);
         activeSelectedUtilLineId = null;
         renderFloorUtilityLines();
-        showToast('🗑️ 설비 연결선이 삭제되었습니다.', 1500);
+        showToast('설비 연결선이 삭제되었습니다.', 1500);
     } else {
         showToast('선택된 연결선: Delete 키로 지우기 · Esc 로 선택 풀기', 2000);   // 선택은 그대로 둠 (Delete 키 삭제, WS_지도 결정 134)
     }
@@ -477,7 +477,7 @@ window.addEventListener('keydown', (e) => {
         deleteUtilityLine(floor.code, activeSelectedUtilLineId);
         activeSelectedUtilLineId = null;
         renderFloorUtilityLines();
-        showToast('🗑️ 설비 연결선이 삭제되었습니다.', 1500);
+        showToast('설비 연결선이 삭제되었습니다.', 1500);
     }
 }, true);   // 먼저 받아 수정 창 Esc·Del 과 안 부딪힘 (결정 374)
 
@@ -550,7 +550,7 @@ function highlightUtilityLinesForStore(store) {
 
     layoutUtilLabels();
     if (connectedCount > 0) {
-        showToast(`🔗 연결된 설비 라인 ${connectedCount}개가 표시됩니다.`, 1200);
+        showToast(`연결된 설비 라인 ${connectedCount}개가 표시됩니다.`, 1200);
     }
 }
 

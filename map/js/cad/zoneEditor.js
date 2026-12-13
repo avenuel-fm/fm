@@ -48,7 +48,7 @@ function wallMarchFlash(on) {
 var layerLockState = {};
 try { layerLockState = JSON.parse(localStorage.getItem('lotte_map_layer_locks') || '{}') || {}; } catch (e) { layerLockState = {}; }
 function isLayerLocked(key) { return !!layerLockState[key]; }
-function warnLayerLocked() { if (typeof showToast === 'function') showToast('🔑 잠긴 레이어입니다. 열쇠를 풀어야 수정할 수 있습니다.', 2200); }
+function warnLayerLocked() { if (typeof showToast === 'function') showToast('잠긴 레이어입니다. 열쇠를 풀어야 수정할 수 있습니다.', 2200); }
 function onLayerLockChange(key, on) {
     layerLockState[key] = !!on;
     try { localStorage.setItem('lotte_map_layer_locks', JSON.stringify(layerLockState)); } catch (e) {}
@@ -678,7 +678,7 @@ function bringZoneLayersToFront() {
             if (zoneGuideBanner) {
                 const titleEl = zoneGuideBanner.querySelector('.guide-banner-title') || zoneGuideBanner.querySelector('span');
                 if (titleEl) {
-                    titleEl.textContent = '🧱 외벽 수정 모드: 꼭짓점을 드래그하여 모양을 변경하거나 도면을 클릭하여 선을 이어갈 수 있습니다. (ESC: 완료)';
+                    titleEl.textContent = '외벽 수정 모드: 꼭짓점을 드래그하여 모양을 변경하거나 도면을 클릭하여 선을 이어갈 수 있습니다. (ESC: 완료)';
                 }
             }
             showToast(copy ? '복사한 외벽을 골랐습니다. Del 로 선 전체를 지울 수 있습니다.' : '외벽 구간을 골랐습니다. Del 로 지우거나 꼭짓점을 끌어 고치세요.', 1500);
@@ -1218,27 +1218,27 @@ function bringZoneLayersToFront() {
             const badge = document.getElementById('zone-modal-badge');
             if (badge) {
                 if (zone.category === 'floor') {
-                    badge.textContent = '⬜ 바닥';
+                    badge.textContent = '바닥';
                     badge.style.color = '#000000';
                     badge.style.background = '#f1f5f9';
                     badge.style.borderColor = '#cbd5e1';
                 } else if (zone.category === 'erase') {
-                    badge.textContent = '🧽 지우개';
+                    badge.textContent = '지우개';
                     badge.style.color = '#2563eb';
                     badge.style.background = '#eff6ff';
                     badge.style.borderColor = '#bfdbfe';
                 } else if (isWall) {
-                    badge.textContent = '🧱 건물 외벽';
+                    badge.textContent = '건물 외벽';
                     badge.style.color = '#334155';
                     badge.style.background = '#f1f5f9';
                     badge.style.borderColor = '#cbd5e1';
                 } else if (isSmoke) {
-                    badge.textContent = '💨 제연구획';
+                    badge.textContent = '제연구획';
                     badge.style.color = '#0284c7';
                     badge.style.background = '#f0f9ff';
                     badge.style.borderColor = '#bae6fd';
                 } else {
-                    badge.textContent = '🔥 방화구역';
+                    badge.textContent = '방화구역';
                     badge.style.color = '#dc2626';
                     badge.style.background = '#fef2f2';
                     badge.style.borderColor = '#fecaca';

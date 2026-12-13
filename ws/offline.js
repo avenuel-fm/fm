@@ -3,8 +3,8 @@
 // 같은 입력은 job.id(= client_id)로 서버가 한 번만 받음. 업무지원 앱(app.html)과 QR 점검(check-sb.html)이 함께 씀.
 (function () {
   'use strict';
-  var DB = 'ws_outbox', ST = 'jobs', MAX_JOBS = 30, MAX_BYTES = 50 * 1024 * 1024, TRY_MS = 15000;
-  var handlers = {}, subs = [], cache = [], busy = false, dbp = null;
+  var DB = 'ws_outbox', ST = 'jobs', MAX_JOBS = 100, MAX_BYTES = 50 * 1024 * 1024, TRY_MS = 15000;
+  var handlers = {}, waits = {}, dead = {}, subs = [], cache = [], busy = false, dbp = null;
   var OFF = window.WS_OFFLINE = { tokenFn: function () { return ''; } };   // tokenFn: 앱이 지금 로그인 표를 알려 줌
 
   function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).replace(/-/g, ''); }
@@ -26,13 +26,13 @@
     });
   }
   var all = function () { return tx('readonly', function (s) { return s.getAll(); }).then(function (a) { return (a || []).sort(function (x, y) { return x.createdAt < y.createdAt ? -1 : 1; }); }); };
-  var put = function (j) { return tx('readwrite', function (s) { return s.put(j); }); };
+  var put = function (j) { return dead[j.id] ? Promise.resolve() : tx('readwrite', function (s) { return s.put(j); }); };
   var del = function (id) { return tx('readwrite', function (s) { return s.delete(id); }); };
 
   /* 신호 문제(보낼 수 없음)인지, 서버가 답을 준 것인지 */
   function isNet(e) {
     var m = String(e && e.message || e);
-    return (typeof navigator !== 'undefined' && navigator.onLine === false) || /failed to fetch|networkerror|network request|load failed|fetch failed|timeout|abort|offline|bad gateway|service unavailable|gateway time|^5(02|03|04)\b/i.test(m);
+    return (typeof navigator !== 'undefined' && navigator.onLine === false) || /서버에 연결하지 못했|failed to fetch|networkerror|network request|load failed|fetch failed|timeout|abort|offline|bad gateway|service unavailable|gateway time|^5(02|03|04)\b/i.test(m);
   }
   var isLogin = function (e) { return String(e && e.message || e).indexOf('LOGIN') !== -1; };
   function withTimeout(p, ms) { return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error('timeout')); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); }); }
@@ -46,7 +46,7 @@
   OFF.on = function (f) { subs.push(f); };
   OFF.count = function () { return cache.length; };
   OFF.list = function () { return cache.slice(); };
-  OFF.handler = function (kind, f) { handlers[kind] = f; };
+  OFF.handler = function (kind, f, wait) { handlers[kind] = f; waits[kind] = wait; };   // wait: 사진이 많은 종류는 더 기다림
   OFF.uuid = uuid;
   OFF.isNet = isNet;
 
@@ -54,7 +54,7 @@
   function attempt(j, token) {
     var h = handlers[j.kind]; if (!h) return Promise.resolve({ st: 'skip' });
     var ctx = { token: token, save: function () { return put(j).catch(function () {}); } };
-    return withTimeout(Promise.resolve().then(function () { return h(j, ctx); }), TRY_MS).then(function (r) {
+    return withTimeout(Promise.resolve().then(function () { return h(j, ctx); }), waits[j.kind] || TRY_MS).then(function (r) {
       if (r && r.ok) return { st: 'sent', r: r };
       return { st: 'rejected', r: r || { ok: false, error: '서버 답이 없습니다' } };
     }, function (e) {
@@ -64,10 +64,23 @@
     });
   }
 
+  /* 보내지 않고 기기에 먼저 넣기만 — 사진 여러 장을 모두 넣은 뒤 flush() (앱이 꺼져도 안 사라짐, 위험작업신청서) */
+  OFF.keep = function (job) {
+    var j = { id: uuid(), kind: job.kind, label: job.label || '', args: job.args || {}, files: [], staffId: staffOf(job.token), enteredAt: new Date().toISOString(), createdAt: new Date().toISOString(), state: 'waiting', tries: 0, nextTry: 0, err: '' };
+    if (cache.length >= MAX_JOBS) return Promise.resolve({ ok: false, error: '저장 대기가 가득 찼습니다. 신호가 잡히는 곳에서 먼저 보내 주세요.' });
+    cache.push(j);
+    return put(j).then(function () { return refresh(); }).then(function () { return { ok: true }; }, function () { cache = cache.filter(function (x) { return x !== j; }); return { ok: false, error: '이 기기에 저장하지 못했습니다(사생활 보호 모드이거나 저장 공간 부족).' }; });
+  };
+
   /* 입력 한 건 보내기: job = { kind, label, args, files:[{key, blob, path}], token? } */
   OFF.send = function (job) {
-    var j = { id: uuid(), kind: job.kind, label: job.label || '', args: job.args || {}, files: job.files || [], staffId: staffOf(job.token),
+    var j = { id: uuid(), kind: job.kind, key: job.key || '', label: job.label || '', args: job.args || {}, files: job.files || [], staffId: staffOf(job.token),
       enteredAt: new Date().toISOString(), createdAt: new Date().toISOString(), state: 'waiting', tries: 0, nextTry: 0, err: '' };
+    var redo = false;
+    if (j.key) {   // 같은 화면을 통째로 다시 저장한 것 → 앞서 쌓인 것은 버리고 최신 하나만 (처음 본 서버 시각 base 는 이어받음)
+      var olds = cache.filter(function (x) { return x.kind === j.kind && x.key === j.key; });
+      if (olds.length) { redo = true; j.tries = 1; j.args.base = olds[0].args.base; olds.forEach(function (x) { dead[x.id] = 1; del(x.id).catch(function () {}); }); cache = cache.filter(function (x) { return olds.indexOf(x) === -1; }); }
+    }
     var token = job.token || OFF.tokenFn();
     var stored = cache.length < MAX_JOBS && cache.reduce(function (n, x) { return n + size(x); }, size(j)) <= MAX_BYTES
       ? put(j).then(function () { return true; }, function () { return false; }) : Promise.resolve(null);
@@ -75,6 +88,9 @@
       if (ok === null) return { status: 'full', r: { ok: false, error: '저장 대기가 가득 찼습니다. 신호가 잡히는 곳에서 먼저 보내 주세요 (저장 대기 ' + cache.length + '건).' } };
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
       return attempt(j, token).then(function (a) {
+        if (ok && redo && a.st === 'rejected' && a.r.exists) {   // 그사이 다른 기록이 생김 → 버리지 않고 「확인 필요」로 남김
+          j.state = 'conflict'; j.err = a.r.error; return put(j).then(function () { return refresh(); }).then(function () { return { status: 'queued', why: 'conflict', job: j }; });
+        }
         if (a.st === 'sent' || a.st === 'rejected') { return (ok ? del(j.id).catch(function () {}) : Promise.resolve()).then(function () { return refresh(); }).then(function () { return { status: a.st, r: a.r }; }); }
         if (!ok) return { status: 'nostore', r: { ok: false, error: '이 기기에 저장하지 못했습니다(사생활 보호 모드이거나 저장 공간 부족). 신호를 확인하고 다시 눌러 주세요.' } };
         j.state = a.st === 'login' ? 'login' : 'waiting'; j.tries = 1; j.nextTry = Date.now() + 30000; return put(j).then(function () { return refresh(); }).then(function () { return { status: 'queued', why: a.st, job: j }; });
@@ -94,7 +110,7 @@
           if (!force && j.nextTry > Date.now()) return;
           if (j.staffId && (!tokenAlive(token) || j.staffId !== me)) { if (j.state !== 'login') { j.state = 'login'; return put(j); } return; }   // 본인이 로그인했을 때만
           return attempt(j, token).then(function (r) {
-            if (r.st === 'sent') return del(j.id).then(function () { OFF.sentCount = (OFF.sentCount || 0) + 1; });
+            if (r.st === 'sent') return del(j.id).then(function () { if (j.tries) OFF.sentCount = (OFF.sentCount || 0) + 1; });
             if (r.st === 'skip') return;
             if (r.st === 'rejected') { j.state = r.r && r.r.exists ? 'conflict' : 'failed'; j.err = (r.r && r.r.error) || '서버가 받지 않았습니다'; return put(j); }
             if (r.st === 'login') { j.state = 'login'; return put(j); }
@@ -111,7 +127,7 @@
       j.state = 'waiting'; j.nextTry = 0; j.err = ''; if (patch) patch(j); return put(j);
     }).then(function () { return OFF.flush(true); });
   };
-  OFF.drop = function (id) { return del(id).then(refresh); };
+  OFF.drop = function (id) { dead[id] = 1; return del(id).then(refresh); };
 
   /* ── 화면: 「저장 대기 n건」 버튼(.offchip)은 앱·QR 화면이 그려 두고, 여기서 글자·보임만 갱신 ── */
   function paint() {
@@ -154,8 +170,8 @@
     var C = window.WS_CONFIG || {};
     return (anon = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } }));
   }
-  OFF.handler('fire_check', function (j, ctx) {
-    var sb = sbAnon(), bucket = (window.WS_CONFIG || {}).SUPABASE_BUCKET_NAME || 'ws-files';
+  function upAll(sb, j, ctx) {   // 사진을 차례로 올리고 { 칸: {path, url} } 를 돌려줌
+    var bucket = (window.WS_CONFIG || {}).SUPABASE_BUCKET_NAME || 'ws-files';
     return j.files.reduce(function (p, f) {
       return p.then(function () {
         if (f.url) return;
@@ -165,12 +181,31 @@
           return ctx.save();
         });
       });
-    }, Promise.resolve()).then(function () {
-      var files = {}; j.files.forEach(function (f) { files[f.key] = { path: f.path, url: f.url }; });
+    }, Promise.resolve()).then(function () { var files = {}; j.files.forEach(function (f) { files[f.key] = { path: f.path, url: f.url }; }); return files; });
+  }
+  OFF.handler('fire_check', function (j, ctx) {
+    var sb = sbAnon();
+    return upAll(sb, j, ctx).then(function (files) {
       return sb.rpc('ws_check_submit', { p_qr: j.args.qr, p_d: { state: j.args.state, text: j.args.text, overwrite: !!j.args.overwrite, client_id: j.id, entered_at: j.enteredAt }, p_files: files })
         .then(function (r) { if (r.error) throw new Error(r.error.message); return r.data; });
     });
   });
+
+  /* ── 소화전·공기호흡기 (로그인한 직원) — 앱과 같은 기기 등록(ws_sb_auth)으로 보냄. 앱에서는 앱의 연결(OFF.sb)을 같이 씀 ── */
+  var authed = null;
+  function sbAuth() {
+    if (OFF.sb) return OFF.sb;
+    var C = window.WS_CONFIG || {};
+    return authed || (authed = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'ws_sb_auth' } }));
+  }
+  OFF.handler('eq_check', function (j, ctx) {
+    var sb = sbAuth();
+    return upAll(sb, j, ctx).then(function (files) {
+      var d = { items: j.args.d.items, overwrite: !!(j.args.overwrite || j.args.d.overwrite), client_id: j.id, entered_at: j.enteredAt };
+      return sb.rpc('ws_eq_submit', { p_token: ctx.token, p_qr: j.args.qr, p_d: d, p_files: files })
+        .then(function (r) { if (r.error) throw new Error(r.error.message); return r.data; });
+    });
+  }, 60000);
 
   /* ── 자동 재전송: 열 때 · 신호 복구 · 화면이 다시 보일 때 · 대기가 있는 동안 30초마다 ── */
   var go = function () { if (cache.length) OFF.flush(); };

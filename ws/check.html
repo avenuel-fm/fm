@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* 공통 틀 v0.1 — 도면협의 Styles.html 기준 이름 (통합 설계정의서 12장) */
 /* DESIGN-TOKENS:START */
@@ -221,6 +221,18 @@ const GAUGE_ICON = '<svg width="104" height="104" viewBox="0 0 230 230" fill="no
 function $(id) { return document.getElementById(id); }
 function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+/* 작성 중 보관: 사진·상태·글은 화면이 새로 열려도 남음 (서명은 다시) */
+function draftKey() { return 'ws_draft:fe:' + QR; }
+function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify({ ym: S.init.ym, photo: S.photo, bad: S.bad, text: S.text })); } catch (e) {} }
+function dropDraft() { try { localStorage.removeItem(draftKey()); } catch (e) {} }
+function loadDraft() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(draftKey()) || 'null'); } catch (e) {}
+  if (!d || d.ym !== S.init.ym) return;
+  if (d.bad !== null) setBad(d.bad);
+  S.photo = d.photo || ''; S.text = d.text || ''; $('stText').value = S.text;
+  renderShot();
+}
 /* ── 시작 ── */
 if (!QR) showError('QR 주소가 올바르지 않습니다.');
 else API.init(QR).then(r => { if (r.expired) showExpired(r); else if (!r.ok) showError(r.error); else { S.init = r; return start(); } })
@@ -285,6 +297,8 @@ function renderForm() {
   renderShot();
   PADS.S = makePad($('padS'), () => '');
   guide();
+  loadDraft();
+  S.ready = true;
   update();
 }
 function renderShot() {
@@ -314,6 +328,7 @@ function update() {
   if (!PADS.S || !PADS.S.has()) miss.push('서명');
   $('miss').textContent = miss.length ? '비어 있는 항목: ' + miss.join(', ') : '';
   $('send').disabled = miss.length > 0 || S.sending;
+  if (S.ready) saveDraft();
 }
 
 /* ── 손글씨 칸 ── */
@@ -476,6 +491,7 @@ function submit(overwrite) {
 }
 function done(r) {
   S.done = true;
+  dropDraft();
   const bad = r.state === '이상있음';
   $('page').innerHTML = '<div class="bar">잠실점 에비뉴엘 · 소화기 월 점검</div><div class="hd"><h1>' + h(S.init.fe.name) + '</h1></div>' +
     '<div class="main" style="align-items:center;text-align:center;padding-top:var(--sp-12);gap:var(--sp-3)">' +

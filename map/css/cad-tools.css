@@ -54,10 +54,10 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .btn-guide-close:hover {
+        @media (hover:hover) { .btn-guide-close:hover {
             background: var(--tint);
             color: var(--text-main);
-        }
+        } }
 
         /* 구역(방화구역/제연구획/외벽) 드로잉 배너 */
         .zone-guide-banner {
@@ -91,9 +91,9 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .zone-toggle-btn:hover {
+        @media (hover:hover) { .zone-toggle-btn:hover {
             color: var(--navy);
-        }
+        } }
         .zone-toggle-btn.active {
             background: var(--white);
             color: var(--error);
@@ -136,9 +136,9 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .btn-guide-finish:hover {
+        @media (hover:hover) { .btn-guide-finish:hover {
             background: var(--navy);
-        }
+        } }
 
         /* 매장 삭제 후 바닥 흰색(#ffffff) 표시 - 경계선 완전 제거 */
         .vacant-floor-polygon {
@@ -182,11 +182,11 @@
             cursor: move;
             transition: transform 0.1s ease, r 0.1s ease;
         }
-        .wall-vertex-handle:hover {
+        @media (hover:hover) { .wall-vertex-handle:hover {
             r: 7px;
             fill: var(--navy) !important;
             stroke: var(--navy) !important;
-        }
+        } }
 
         polyline.building-exterior-wall,
         path.building-exterior-wall-line {
@@ -202,15 +202,15 @@
             cursor: pointer;
             transition: opacity 0.15s ease;
         }
-        .safety-zone-item:hover polyline {
+        @media (hover:hover) { .safety-zone-item:hover polyline {
             stroke-width: 5px !important;
             stroke: var(--navy) !important;
-        }
-        .safety-zone-item:hover polygon {
+        } }
+        @media (hover:hover) { .safety-zone-item:hover polygon {
             stroke-width: 3.5px !important;
             stroke: var(--navy) !important;
             fill: var(--line) !important;
-        }
+        } }
 
 
         /* 다각형 및 텍스트 상호작용: 사이드바와 통일된 쿨 블루 톤앤매너 */
@@ -234,10 +234,10 @@
             user-select: none;
             transition: fill 0.15s ease;
         }
-        svg text.editable-store-name:hover {
+        @media (hover:hover) { svg text.editable-store-name:hover {
             fill: var(--navy) !important;
             font-weight: 600 !important;
-        }
+        } }
         .store-group.selected text {
             font-weight: 700 !important;
             fill: var(--navy) !important;
@@ -351,9 +351,9 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .color-dot:hover {
+        @media (hover:hover) { .color-dot:hover {
             transform: scale(1.15);
-        }
+        } }
         .color-dot.active {
             outline: 2px solid var(--primary);
             transform: scale(1.15);
@@ -381,10 +381,10 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
-        .size-pill:hover {
+        @media (hover:hover) { .size-pill:hover {
             background: var(--tint);
             color: var(--text-main);
-        }
+        } }
         .size-pill.active {
             background: var(--tint);
             border-color: var(--primary);
@@ -444,11 +444,11 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .scale-preset-chip:hover {
+        @media (hover:hover) { .scale-preset-chip:hover {
             background: var(--primary-light);
             border-color: var(--primary);
             color: var(--primary);
-        }
+        } }
         #scale-measure-guide-banner {
             position: absolute;
             top: 20px;
@@ -499,10 +499,10 @@
             fill: none;
             stroke-width: 2;
         }
-        .freehand-tool-selector .tool-btn:hover:not(:disabled) {
+        @media (hover:hover) { .freehand-tool-selector .tool-btn:hover:not(:disabled) {
             background: var(--bg-hover);
             color: var(--text-main);
-        }
+        } }
         .freehand-tool-selector .tool-btn.active {
             background: var(--primary-light);
             border-color: var(--primary-border);
@@ -554,12 +554,12 @@
             font-weight: 500;
             color: var(--text-main);
         }
-        .symbol-filter-item:hover {
+        @media (hover:hover) { .symbol-filter-item:hover {
             background: var(--bg-hover);
-        }
+        } }
         .symbol-filter-item input.chk-lock { order: -1; appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0; cursor: pointer; background: none; border: 0; position: relative; }
-        .symbol-filter-item input.chk-lock::before { content: '\1F511'; font-size: 14px; position: absolute; left: 0; top: 0; filter: grayscale(1); opacity: .3; }
-        .symbol-filter-item input.chk-lock:checked::before { filter: none; opacity: 1; }
+        .symbol-filter-item input.chk-lock::before { content: ''; position: absolute; left: 1px; top: 1px; width: 16px; height: 16px; background: var(--navy); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='5'/%3E%3Cpath d='M12 11 21 2M17 6l3 3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='5'/%3E%3Cpath d='M12 11 21 2M17 6l3 3'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .3; }
+        .symbol-filter-item input.chk-lock:checked::before { opacity: 1; }
         .symbol-filter-item input[type="checkbox"] {
             width: 15px;
             height: 15px;
@@ -604,9 +604,9 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .symbol-type-chip:hover {
+        @media (hover:hover) { .symbol-type-chip:hover {
             background: var(--white);
-        }
+        } }
         .symbol-type-chip.active {
             background: var(--white);
             color: var(--navy);
@@ -619,9 +619,9 @@
             cursor: pointer;
             transition: transform 0.15s ease;
         }
-        .cad-symbol-node:hover {
+        @media (hover:hover) { .cad-symbol-node:hover {
             filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.45));
-        }
+        } }
 
         /* ==========================================================================
            기능실(자) - 매장(모) 설비 배관/간선 라인 (Utility Feeder Lines)
@@ -725,7 +725,8 @@
         }
 
 /* 선택한 매장: 진한 바탕 위 흰 글자 (결정 160) */
-.store-group.selected text, .store-group.selected text.editable-store-name:hover { fill: var(--white) !important; }
+.store-group.selected text { fill: var(--white) !important; }
+@media (hover:hover) { .store-group.selected text.editable-store-name:hover { fill: var(--white) !important; } }
 
         /* 축척 팝업 — 공통 디자인 (결정 166): 흰 바탕 · 남색 · 모서리 2px · 글자 13/15/18/24 */
         .modal-content.sc { padding: 0; gap: 0; }
@@ -755,7 +756,7 @@
         .sc .sc-main { width: 100%; }
         .sc .sc-chips { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
         .sc .scale-preset-chip { height: 32px; padding: 0 var(--sp-3); font-size: var(--size-s); font-weight: 600; color: var(--navy); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
-        .sc .scale-preset-chip:hover { border-color: var(--navy); background: var(--white); }
+        @media (hover:hover) { .sc .scale-preset-chip:hover { border-color: var(--navy); background: var(--white); } }
         .sc .scale-preset-chip.on { background: var(--tint); border-color: var(--navy); }
 
         /* 바닥 · 지우개 · 직각 체크 (결정 216) */

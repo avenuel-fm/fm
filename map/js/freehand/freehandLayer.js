@@ -415,7 +415,7 @@ var freehandHoverPos = null;
                     screenPts.forEach(p => { cx += p.x; cy += p.y; });
                     cx /= screenPts.length;
                     cy /= screenPts.length;
-                    drawMeasureBadge(ctx, `📐 ${m.areaSqM} ㎡ (${m.pyeong}평)`, cx, cy);
+                    drawMeasureBadge(ctx, `${m.areaSqM} ㎡ (${m.pyeong}평)`, cx, cy);
                 }
             });
 

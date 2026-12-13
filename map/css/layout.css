@@ -46,10 +46,10 @@
             user-select: none;
             text-decoration: none;
         }
-        .mainboard-building-tab:hover {
+        @media (hover:hover) { .mainboard-building-tab:hover {
             color: var(--text-main);
             background: var(--white);
-        }
+        } }
         .mainboard-building-tab.active {
             background: var(--white);
             color: var(--primary);
@@ -173,10 +173,10 @@
             justify-content: center;
             transition: all 0.15s;
         }
-        .icon-btn-close:hover {
+        @media (hover:hover) { .icon-btn-close:hover {
             color: var(--text-main);
             background: var(--bg-hover);
-        }
+        } }
         .icon-btn-close svg {
             width: 16px;
             height: 16px;
@@ -198,9 +198,9 @@
             cursor: pointer;
             white-space: nowrap;
         }
-        .panel-btn-close:hover {
+        @media (hover:hover) { .panel-btn-close:hover {
             background: var(--tint);
-        }
+        } }
 
         /* 층 선택 리스트 */
         .floor-list-container {
@@ -222,10 +222,10 @@
             justify-content: space-between;
             transition: all 0.15s ease;
         }
-        .floor-card-item:hover {
+        @media (hover:hover) { .floor-card-item:hover {
             background: var(--bg-subtle);
             border-color: var(--border-medium);
-        }
+        } }
         .floor-card-item.active {
             background: var(--primary-light);
             border-color: var(--navy);
@@ -336,10 +336,10 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .store-item-card:hover {
+        @media (hover:hover) { .store-item-card:hover {
             background: var(--bg-subtle);
             border-color: var(--border-medium);
-        }
+        } }
         .store-item-card.selected {
             background: var(--primary-light);
             border-color: var(--line);
@@ -396,11 +396,11 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .btn-edit-action:hover {
+        @media (hover:hover) { .btn-edit-action:hover {
             background: var(--tint);
             border-color: var(--line);
             color: var(--navy);
-        }
+        } }
 
         /* 지도 뷰포트 */
         #viewport {
@@ -450,10 +450,10 @@
             transition: all 0.15s ease;
             box-shadow: none;
         }
-        .ctrl-btn:hover {
+        @media (hover:hover) { .ctrl-btn:hover {
             background: var(--tint);
             border-color: var(--line);
-        }
+        } }
         .ctrl-btn svg {
             width: 16px;
             height: 16px;
@@ -509,9 +509,9 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .store-filter-btn:hover {
+        @media (hover:hover) { .store-filter-btn:hover {
             background: var(--bg-hover);
-        }
+        } }
         .store-filter-btn.active {
             background: var(--primary-light);
             border-color: var(--primary-border);
@@ -558,13 +558,13 @@
             transition: all 0.15s ease;
             user-select: none;
         }
-        .map-overlay-btn:hover {
+        @media (hover:hover) { .map-overlay-btn:hover {
             background: var(--white);
             border-color: var(--primary);
             color: var(--primary);
             box-shadow: none;
             transform: translateY(-1px);
-        }
+        } }
         .map-overlay-btn.active-panel-btn {
             background: var(--tint);
             border-color: var(--primary);
@@ -708,7 +708,7 @@
 .other-close { border: 0; background: var(--tint); border-radius: var(--radius); width: 36px; height: 36px; font-size: var(--size-m); cursor: pointer; }
 .other-card { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-3); display: flex; gap: var(--sp-3); align-items: center; cursor: pointer;
     background: var(--white); text-align: left; font: inherit; color: var(--text-main); min-height: 64px; }
-.other-card:hover { border-color: var(--primary); }
+@media (hover:hover) { .other-card:hover { border-color: var(--primary); } }
 .other-card.active { border-color: var(--primary); background: var(--tint); }
 .other-card b { font-size: var(--size-m); display: block; }
 .other-card small { color: var(--text-sub); }

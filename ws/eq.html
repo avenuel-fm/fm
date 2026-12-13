@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* 공통 틀 v0.1 — 도면협의 Styles.html 기준 이름 (통합 설계정의서 12장) */
 /* DESIGN-TOKENS:START */
@@ -190,6 +190,8 @@ b,strong,h1,h2,h3{font-weight:600}
 <div id="layer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
+<script src="offline.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <script>
 (function () {
   var C = window.WS_CONFIG || {}, BUCKET = C.SUPABASE_BUCKET_NAME || 'ws-files';
@@ -201,25 +203,23 @@ b,strong,h1,h2,h3{font-weight:600}
     return new Blob([a], { type: x[1] });
   }
   function rid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, ''); }
-  function up(qr, d, ym) {   // 사진은 화면이 이미 설정 크기(사진긴변px·사진품질)로 줄여 옴 → 그대로 올림
-    var b = blob(d); if (!b) return Promise.reject(new Error('사진 내용이 올바르지 않습니다'));
-    var path = 'equip/' + qr + '/' + ym + '/' + rid() + '.jpg';
-    return sb.storage.from(BUCKET).upload(path, b, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
-      if (r.error) throw new Error('사진을 올리지 못했습니다: ' + r.error.message);
-      return { path: path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
-    });
-  }
+  if (window.WS_OFFLINE) { WS_OFFLINE.sb = sb; WS_OFFLINE.tokenFn = function () { try { return localStorage.getItem('ws_token') || ''; } catch (e) { return ''; } }; }
+  var chip = document.createElement('button'); chip.className = 'btn sm offchip'; chip.style.cssText = 'display:none;position:fixed;top:6px;right:8px;z-index:5;background:transparent;color:#fff;border-color:#fff'; chip.onclick = function () { WS_OFFLINE.open(); }; document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(chip); WS_OFFLINE.ready.then(function () { chip.textContent = '저장 대기 ' + WS_OFFLINE.count() + '건'; chip.style.display = WS_OFFLINE.count() ? '' : 'none'; }); });
   window.EQ = {
     rpc: rpc,
     save: function (qr, token, d, photos, ym) {
       var keys = Object.keys(photos);
       // 이미 있는데 덮어쓰기를 안 골랐으면 사진을 올리기 전에 알림 (버킷에 쓸모없는 파일이 남지 않게)
-      var first = d.overwrite ? Promise.resolve(null) : rpc('ws_eq_open', { p_token: token, p_qr: qr });
+      var OFF = window.WS_OFFLINE, files = [];
+      for (var n = 0; n < keys.length; n++) {
+        var b = blob(photos[keys[n]]); if (!b) return Promise.reject(new Error('사진 내용이 올바르지 않습니다'));
+        files.push({ key: keys[n], blob: b, path: 'equip/' + qr + '/' + ym + '/' + rid() + '.jpg' });   // 올릴 경로는 입력할 때 한 번만 정함
+      }
+      var first = d.overwrite ? Promise.resolve(null) : rpc('ws_eq_open', { p_token: token, p_qr: qr }).catch(function (e) { if (OFF.isNet(e)) return null; throw e; });
       return first.then(function (i) {
         if (i && i.ok && i.exists) return { ok: false, exists: true, error: '이번 달 입력이 이미 있습니다.' };
-        return Promise.all(keys.map(function (k) { return up(qr, photos[k], ym); })).then(function (f) {
-          var files = {}; keys.forEach(function (k, n) { files[k] = f[n]; });
-          return rpc('ws_eq_submit', { p_token: token, p_qr: qr, p_d: d, p_files: files });
+        return OFF.send({ kind: 'eq_check', label: '소화전·공기호흡기 점검', token: token, args: { qr: qr, d: d }, files: files }).then(function (res) {
+          return res.status === 'queued' ? { ok: true, queued: true } : res.r;
         });
       });
     }
@@ -243,6 +243,20 @@ function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&'
 function rpc(fn, a) { return window.EQ.rpc(fn, a); }
 function barText(kindName) { return '잠실점 에비뉴엘 · ' + kindName + ' 월 점검'; }
 
+/* 기기에 잠깐 남겨 두기 — 사진을 찍다 화면이 새로 열려도 입력이 남게. 저장 공간이 없으면 조용히 건너뜀 */
+function keep(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} }
+function kept(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function saveDraft() { keep('ws_draft:eq:' + QR, { ym: S.init.ym, bad: S.bad, memo: S.memo, photo: S.photo }); }
+function loadDraft() {
+  const d = kept('ws_draft:eq:' + QR);
+  if (!d || d.ym !== S.init.ym) return;
+  S.photo = d.photo || {};
+  S.init.spec.forEach(s => {
+    if (!s.noPhoto) renderShot(s.k);
+    if (!s.photoOnly && d.bad && d.bad[s.k]) { setBad(s.k, true); $('memo_' + s.k).value = S.memo[s.k] = (d.memo || {})[s.k] || ''; }
+  });
+}
+
 /* ── 시작: 로그인 상태를 보고 입력 / 지난 점검 표로 갈림 ── */
 function savedToken() {
   try { const t = localStorage.getItem('ws_token') || '', p = t.split('.'); return p.length === 3 && Number(p[1]) > Date.now() ? t : ''; } catch (e) { return ''; }
@@ -253,9 +267,17 @@ async function start() {
   if (t) {
     try {
       const r = await rpc('ws_eq_open', { p_token: t, p_qr: QR });
-      if (r && r.ok) { S.token = t; S.init = r; return renderForm(); }
+      if (r && r.ok) { S.token = t; S.init = r; keep('ws_eqc:' + QR, r); return renderForm(); }
       if (r && r.error) return showError(r.error);
-    } catch (e) { /* 로그인이 풀렸거나 기기 등록이 없음 → 아래에서 로그인 안 한 화면 */ }
+    } catch (e) {
+      // 신호가 없으면 전에 받아 둔 점검 칸으로 열기 (결정 222). 로그인이 풀렸거나 기기 등록이 없으면 아래 로그인 안 한 화면
+      const c = window.WS_OFFLINE && WS_OFFLINE.isNet(e) && kept('ws_eqc:' + QR);
+      if (c) {
+        const ym = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+        if (c.ym !== ym) { c.ym = ym; c.monthLabel = Number(ym.slice(5)) + '월'; c.exists = false; c.late = false; }
+        S.token = t; S.init = c; return renderForm();
+      }
+    }
   }
   try {
     const g = await rpc('ws_eq_pub', { p_qr: QR });
@@ -320,10 +342,12 @@ function renderForm() {
     (r.exists ? '<div class="note">이번 달 입력이 이미 있습니다. 다시 보내면 새 내용으로 바뀝니다.</div>' : '') +
     r.spec.map((s, i) => '<section><span class="lbl">' + (i + 1) + '. ' + h(s.label) + (s.gauge && !/압력계/.test(s.label) ? ' <small>압력계 사진</small>' : '') + (s.photoOnly ? ' <small>사진만 찍으면 됩니다</small>' : '') + (s.maxPhotos > 1 ? ' <small>최대 ' + s.maxPhotos + '장 · 1장만 찍어도 저장</small>' : '') + '</span>' +
       (s.photoOnly ? '' : '<div class="seg"><button id="ok_' + s.k + '" class="on" aria-pressed="true" onclick="setBad(\'' + s.k + '\',false)">' + h(s.ok) + '</button><button id="bad_' + s.k + '" aria-pressed="false" onclick="setBad(\'' + s.k + '\',true)">' + h(s.bad) + '</button></div>' +
-      '<div id="memoBox_' + s.k + '" class="hide"><input class="minp" id="memo_' + s.k + '" maxlength="60" placeholder="이상 내용 한 줄 (적지 않아도 됩니다)" aria-label="' + h(s.label) + ' 이상 내용" oninput="S.memo[\'' + s.k + '\']=this.value"></div>') +
+      '<div id="memoBox_' + s.k + '" class="hide"><input class="minp" id="memo_' + s.k + '" maxlength="60" placeholder="이상 내용 한 줄 (적지 않아도 됩니다)" aria-label="' + h(s.label) + ' 이상 내용" oninput="S.memo[\'' + s.k + '\']=this.value;saveDraft()"></div>') +
       (s.noPhoto ? '' : '<div id="shot_' + s.k + '"></div>') + '</section>').join('') +
     '</div><div class="foot"><div class="miss" id="miss" role="alert"></div><button class="send" id="send" onclick="submit()" disabled>저장하기</button></div>';
   r.spec.forEach(s => { if (!s.noPhoto) renderShot(s.k); });
+  loadDraft();
+  S.ready = true;
   update();
 }
 function itemKey(pk) { return String(pk || '').replace(/_\d+$/, ''); }
@@ -368,6 +392,7 @@ function update() {
   const miss = S.init.spec.filter(s => !s.noPhoto && !photoKeys(s).some(pk => S.photo[pk])).map(s => s.label);
   $('miss').textContent = miss.length ? miss.map(x => x.replace(/ 사진$/, '')).join(', ') + ' 사진을 찍어 주세요' : '';
   $('send').disabled = miss.length > 0 || S.sending;
+  if (S.ready) saveDraft();
 }
 
 /* ── 촬영 (소화기 점검 화면과 같은 카메라: 실시간 + 손전등 + 확인 화면). 압력계 항목만 동그라미 안내선 ── */
@@ -484,6 +509,15 @@ function submit(overwrite) {
 }
 function done(r) {
   S.done = true;
+  keep('ws_draft:eq:' + QR, null);
+  if (r.queued) {
+    $('page').innerHTML = '<div class="bar">' + h(barText(S.init.eq.kindName)) + '</div><div class="hd"><h1>' + h(S.init.eq.name) + '</h1></div>' +
+      '<div class="main" style="align-items:center;text-align:center;padding-top:var(--sp-12);gap:var(--sp-3)">' +
+      '<b style="font-size:var(--size-l)">이 기기에 저장했습니다.</b>' +
+      '<span style="font-size:var(--size-m);color:var(--sub);line-height:1.6"><b>아직 전송되지 않았습니다.</b><br>신호가 잡히는 곳에서 업무지원 앱을 열면 자동으로 보냅니다.<br>그 전에는 인터넷 기록을 지우거나 시크릿 모드로 열지 마세요.</span>' +
+      '<a class="btn big" style="margin-top:var(--sp-4)" href="app.html">업무지원 앱으로</a></div>';
+    return;
+  }
   const bad = r.state === '이상있음';
   $('page').innerHTML = '<div class="bar">' + h(barText(S.init.eq.kindName)) + '</div><div class="hd"><h1>' + h(S.init.eq.name) + '</h1></div>' +
     '<div class="main" style="align-items:center;text-align:center;padding-top:var(--sp-12);gap:var(--sp-3)">' +

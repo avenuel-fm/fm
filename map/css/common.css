@@ -157,11 +157,11 @@
             stroke: currentColor;
             fill: none;
         }
-        .btn:hover {
+        @media (hover:hover) { .btn:hover {
             background: var(--bg-hover);
             color: var(--text-main);
             border-color: var(--line);
-        }
+        } }
         .btn.active-panel-btn {
             background: var(--primary-light);
             border-color: var(--primary);
@@ -174,11 +174,11 @@
             border-color: var(--primary);
             font-weight: 600;
         }
-        .btn-primary:hover {
+        @media (hover:hover) { .btn-primary:hover {
             background: var(--primary-hover);
             border-color: var(--primary-hover);
             color: var(--white);
-        }
+        } }
         .btn-primary svg {
             stroke: var(--white);
         }
@@ -273,10 +273,10 @@
             transition: all 0.12s ease;
             width: 100%;
         }
-        .dropdown-item:hover {
+        @media (hover:hover) { .dropdown-item:hover {
             background: var(--tint);
             color: var(--primary);
-        }
+        } }
         .dropdown-item.active {
             background: var(--tint);
             color: var(--primary);

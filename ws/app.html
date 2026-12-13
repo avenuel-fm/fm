@@ -10,14 +10,14 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.129"></script>
-<script>window.WS_VERSION = '0.26.129';</script>
-<script src="offline.js?v=0.26.129"></script>
-<script src="ws-api.js?v=0.26.129"></script>
+<script src="config.js?v=0.26.132"></script>
+<script>window.WS_VERSION = '0.26.132';</script>
+<script src="offline.js?v=0.26.132"></script>
+<script src="ws-api.js?v=0.26.132"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* 공통 틀 v0.1 — 도면협의 Styles.html 기준 이름 (통합 설계정의서 12장) */
 /* DESIGN-TOKENS:START */
@@ -324,7 +324,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .spad{position:relative;width:100%;height:clamp(190px,38vh,320px);border-radius:var(--radius);border:2px dashed var(--line);background:var(--white);touch-action:none;overflow:hidden}
 .spad.inked{border-style:solid;border-color:var(--line)}
 .spad canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-@media screen{html[data-theme=dark] .spad{filter:invert(1) hue-rotate(180deg)}html[data-theme=dark] .spad.spad :is(img,canvas){filter:none}}
+@media screen{html[data-theme=dark] .spad{filter:invert(1) hue-rotate(180deg)}html[data-theme=dark] .spad.spad :is(img,canvas){filter:none}html[data-theme=dark] img[alt$="서명"][alt]{filter:none}}   /* 투명 바탕 서명: 화면과 함께 뒤집어 밝은 글씨로 */
 .sgrow{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);border-top:1px solid var(--line3)}
 .sgrow:first-child{border-top:none}
 .sgno{width:28px;height:28px;border-radius:var(--radius);background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:var(--size-s);font-weight:500;flex:none}
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.129' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.132' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1103,19 +1103,20 @@ async function refreshFire() { try { const r = await call('bootstrap'); S.fire =
 async function refreshEq() { try { const e = await run('eqStatus', S.token, ''); if (e && e.ok) { S.eqc = e; S.eqAt = Date.now(); if (S.view === 'fire') render(); } } catch (e) {} }
 // 브라우저 기본 기록으로 안드로이드·아이폰 뒤로가기 지원 (결정 244). 구글 웹앱·바로가기 주소 양쪽에서 같이 됨.
 // HS = 화면 기록 거울. 메인이 바닥 — 메인에서는 기록을 더 쌓지 않아 뒤로가기가 앱을 바로 끝냄.
-let HS = ['main'], histIgn = 0;
+let HS = ['main'], histIgn = 0, histGuard = false;
 function histSkip() { histIgn++; setTimeout(() => { histIgn = 0; }, 700); }
 function hist(view, cur) {
   try {
     if (view === cur) history.replaceState({ v: view }, '');
     else if (HS.length > 1 && HS[HS.length - 2] === view) { HS.pop(); histSkip(); history.back(); }
     else if (view === 'main') { const n = HS.length - 1; HS = ['main']; if (n > 0) { histSkip(); history.go(-n); } }
-    else { HS.push(view); history.pushState({ v: view }, ''); }
+    else { HS.push(view); history[histGuard ? 'replaceState' : 'pushState']({ v: view }, ''); histGuard = false; }
   } catch (e) {}
 }
 function histReset() { const n = HS.length - 1; HS = ['main']; if (n > 0) { try { histSkip(); history.go(-n); } catch (e) {} } }
 window.addEventListener('popstate', () => {
   if (histIgn > 0) { histIgn--; return; }
+  if (histGuard) { histGuard = false; closeDialog(); return; }   // 메인 팝업용으로 쌓아 둔 한 칸: 팝업만 닫음
   if (!S.token || !S.user) return;
   const open = document.querySelector('#layer > *') || (S.sp && S.sp.big);
   if (S.view === 'main' || HS.length <= 1) { if (!open) return; }
@@ -1123,6 +1124,14 @@ window.addEventListener('popstate', () => {
   if (open) { if (S.sp && S.sp.big) spBigClose(); else closeDialog(); return; }
   back();
 });
+// 메인에는 쌓인 기록이 없어 팝업에서 뒤로가기를 하면 앱이 꺼짐 → 팝업이 떠 있는 동안만 한 칸 쌓음 (결정 528)
+new MutationObserver(() => {
+  const open = $('layer').firstElementChild;
+  try {
+    if (open && !histGuard && S.view === 'main' && HS.length <= 1) { histGuard = true; history.pushState({ v: 'main' }, ''); }
+    else if (!open && histGuard) { histGuard = false; histSkip(); history.back(); }
+  } catch (e) {}
+}).observe($('layer'), { childList: true });
 const PARENT = { inspect: 'main', fire: 'inspect', eh: 'inspect', cs: 'inspect', df: 'inspect', meter: 'inspect', mt: 'meter', scmp: 'inspect', csck: 'cs', qr: 'fire', hyd: 'fire', hydfl: 'hyd', status: 'fire', floor: 'status', docs: 'main', set: 'main', risk: 'set', map: 'main', cad: 'main', spec: 'main', tbm: 'docs', nw: 'docs', log: 'docs', rw: 'docs', wh: 'docs', ahu: 'docs', clim: 'docs', use: 'docs', rep: 'docs', kw: 'set', uhr: 'use', att: 'docs', attup: 'att' };
 function back() { if (S.view === 'pdf') return go((S.pdf && S.pdf.from) || 'main'); if (S.view === 'mt') return mtBack(); if (S.view === 'csck') return csLeave(); if (S.view === 'risk' && S.rk && S.rk.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'wh' && S.wh && (S.wh.d.dirty || S.wh.n.dirty || S.wh.r.dirty) && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'df' && S.df && S.df.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'nw' && !nwLeaveOk()) return; if (S.view === 'log' && !lgLeaveOk()) return; if (S.view === 'ahu' && !ahuLeaveOk()) return; if ((S.view === 'clim' || S.view === 'use') && !clLeaveOk()) return; if (S.view === 'rep') return repBack(); if (S.view === 'uhr') return uhBack(); if (S.view === 'tbm' && S.tbm && S.tbm.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; go(PARENT[S.view] || 'main'); }
 
@@ -1706,6 +1715,7 @@ function renderSet() {
     '<div class="card">' + r.staff.map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(x.part) + ' · ' + h(x.role) + ' · ' + h(x.staff_id) + '</small></span>' +
       '<button class="btn sm" onclick="staffDlg(\'' + x.staff_id + '\')">편집</button><button class="btn sm" onclick="staffPinDlg(\'' + x.staff_id + '\')">PIN 변경</button>' +
       (x.staff_id === S.user.staff_id ? '' : '<button class="btn sm warn" onclick="staffDel(\'' + x.staff_id + '\')">삭제</button>') + '</div>').join('') + '</div>' +
+    (window.WS_OFFLINE ? '<h3 class="sth" style="margin-top:var(--sp-2)">저장 대기</h3><div class="card strow"><span class="fname"><b>전송 안 된 입력 ' + WS_OFFLINE.count() + '건</b><small>신호가 없을 때 이 기기에 쌓인 입력</small></span><button class="btn sm" onclick="WS_OFFLINE.open()">목록 보기</button></div>' : '') +
     (window.WS_API && S.device ? '<h3 class="sth" style="margin-top:var(--sp-2)">이 기기</h3><div class="card strow"><span class="fname"><b>등록된 계정</b><small>' + h(S.device.email) + (S.device.at ? ' · ' + Number(S.device.at.slice(5, 7)) + '월 ' + Number(S.device.at.slice(8, 10)) + '일 등록' : '') + '</small></span>' +
       '<button class="btn sm warn" onclick="deviceOff()">기기 등록 풀기</button></div><small class="devnote">풀면 이 기기에서는 다시 기기 등록을 해야 합니다. 잃어버리거나 바꾼 기기는 관리자에게 알려 주세요.</small>' : '') + '</div>';
 }
@@ -3452,12 +3462,13 @@ const QR_KIND = { fe: '소화기', com: '공용부 소화기', hyd: '소화전',
 const COM_FLOORS = ['B4', 'B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F'];   // 공용부 소화기 층 (결정 458)
 const qrUnit = k => (k === 'fe' || k === 'com') ? '대' : '개';
 const KSEP = '<';   // 열림·선택 키 구분 글자 (위치 이름에는 < > 가 못 들어감)
-async function openQr() { S.qrKind = 'fe'; S.qr = null; S.qrOpen = {}; S.qrSc = {}; S.q = ''; go('qr'); await loadQr(); }
+async function openQr() { S.qrKind = 'fe'; S.qr = null; S.qrOpen = {}; S.qrSc = {}; S.q = ''; S.sel = {}; go('qr'); await loadQr(); }
 async function loadQr() {
   const k = S.qrKind || 'fe';
   const r = k === 'fe' ? await call('feList') : await call('eqList', k);
   if ((S.qrKind || 'fe') !== k) return;   // 그 사이 다른 탭을 눌렀으면 이 답은 버림
-  S.qr = r; S.sel = {};
+  // 불러오는 동안 직접 고른 것은 남김 (없어진 번호는 뺌)
+  const old = S.sel || {}; S.qr = r; S.sel = {}; r.items.forEach(i => { if (old[i.id]) S.sel[i.id] = true; });
   // 방금 등록한 것: 층·위치를 펼치고 미리 골라 둠 (바로 [출력])
   const nw = S.qrNew; S.qrNew = null;
   if (nw && nw.length) r.items.forEach(i => { if (nw.indexOf(i.name) !== -1) { S.sel[i.id] = true; S.qrOpen[[k, i.floor].join(KSEP)] = true; S.qrOpen[[k, i.floor, i.store].join(KSEP)] = true; } });
@@ -3580,7 +3591,7 @@ async function doStoreAdd() {
   try {
     const r = com ? await call('eqAdd', d) : await call(fl === 'POPUP' ? 'fePopupAdd' : 'feAdd', d);
     if (!r.ok) { msg.textContent = r.error; $('sBtn').disabled = false; return; }
-    closeDialog(); toast(r.added.join(', ') + ' 등록'); S.qrNew = r.added; loadQr();
+    closeDialog(); toast(r.added.join(', ') + ' 등록'); S.qrNew = r.added; S.sel = {}; loadQr();
   } catch (e) { $('sBtn').disabled = false; }
 }
 function storeDelDlg(fl) {
@@ -3700,7 +3711,7 @@ async function qrMore(key) {
   try {
     const r = k === 'fe' ? await call('feAdd', { floor, store: place, count: 1 }) : await call('eqAdd', { kind: k, floor, place, count: 1 });
     if (!r.ok) { toast(r.error); return; }
-    toast(r.added.join(', ') + ' 등록'); S.qrNew = r.added; loadQr();
+    toast(r.added.join(', ') + ' 등록'); S.qrNew = r.added; S.sel = {}; loadQr();
   } catch (e) { /* call()이 알림을 띄움 */ }
 }
 function qrRenameDlg(key) {
@@ -5511,7 +5522,8 @@ async function csOpen(date, id, round, same) {
   S.ck = null; go('csck', !same);
   const r = await call('csGet', date, id, round);
   if (!r.ok) { toast(r.error); go('cs'); return; }
-  S.ck = Object.assign(r, { ver: 0, dirty: false, saving: null, err: false, pdfBusy: false });
+  S.ck = Object.assign(r, { ver: 0, dirty: false, saving: null, err: false, pdfBusy: false, queued: false });
+  csOverlay(S.ck);
   if (S.view === 'csck') render();
 }
 // 회차 칸: 저장한 회차와 그다음 회차만 누를 수 있음 (오후점검 → 퇴실점검)
@@ -5533,6 +5545,7 @@ function csStateHtml() {
   if (k.saving) return '<span class="csst">저장 중…</span>';
   if (k.err) return '<span class="csst err">● 저장 못 함</span> <button class="btn sm" onclick="csDirty(true)">다시 저장</button>';
   if (k.dirty) return '<span class="csst dirty">● 곧 자동 저장</span>';
+  if (k.queued) return '<span class="csst dirty">● 이 기기에 저장 · 전송 대기</span>';
   return k.check ? '<span class="csst ok">● 저장됨 ' + h(String(k.check.saved).slice(11, 16)) + '</span>' : '<span class="csst">아직 저장 전</span>';
 }
 function renderCsCk() {
@@ -5580,6 +5593,20 @@ function csExtraAdd() {
 }
 function csExtraDel(i) { if (!confirm('「' + S.ck.items[i].t + '」 항목을 지울까요?')) return; S.ck.items.splice(i, 1); csDirty(); render(); }
 let CS_T = null;
+/* 신호가 없어 쌓아 둔 회차를 다시 열면 서버 것 위에 쌓아 둔 내용을 얹음 (안 그러면 옛 화면을 고쳐 저장해 대기분이 사라짐) */
+function csKey(k) { return k.date + '|' + k.site.id + '|' + k.round; }
+function csOverlay(k) {
+  const j = window.WS_OFFLINE && WS_OFFLINE.list().find(x => x.kind === 'cs' && x.key === csKey(k));
+  if (!j) return;
+  const src = {};
+  k.items.forEach(x => x.photos.forEach(p => { src[p.id] = p.src; }));
+  k.items = j.args.list.map(x => Object.assign({}, x, { photos: x.photos.map(p => ({ id: p.id || '', at: p.at || '', src: p.data || src[p.id] || '' })) }));
+  k.queued = true;
+}
+if (window.WS_OFFLINE) WS_OFFLINE.on(list => {   // 쌓인 것이 보내졌으면 화면을 서버 것으로 다시 받음
+  const k = S.ck;
+  if (k && k.queued && !k.dirty && !k.saving && S.view === 'csck' && !list.some(j => j.kind === 'cs' && j.key === csKey(k))) { k.queued = false; csOpen(k.date, k.site.id, k.round, true); }
+});
 function csDirty(now) { const k = S.ck; k.ver++; k.dirty = true; k.err = false; csStRefresh(); clearTimeout(CS_T); CS_T = setTimeout(csFlush, now ? 0 : 1500); }
 function csStRefresh() { const e = $('csSt'); if (e && S.ck) e.innerHTML = csStateHtml(); const b = $('csSlot'); if (b && S.ck) b.innerHTML = csSlotHtml(S.ck); }
 // [점검 끝] = 저장 + PDF, 끝나면 [PDF 보기], 고치면 다시 [점검 끝] (결정 176)
@@ -5596,8 +5623,10 @@ function csFlush() {
   clearTimeout(CS_T);
   const ver = k.ver, sent = k.items.map(x => x.photos.slice());
   const body = k.items.map(x => ({ t: x.t, d: x.d, st: x.st, memo: x.memo, extra: !!x.extra, photos: x.photos.map(p => ({ id: p.id, at: p.at, data: p.id ? '' : p.src })) }));
-  k.saving = call('csSave', k.date, k.site.id, body, k.round).then(r => {
+  k.saving = call('csSave', k.date, k.site.id, body, k.round, k.check ? k.check.saved : '').then(r => {
     if (!r.ok) { k.err = true; toast(r.error); return false; }
+    if (r.queued) { if (!k.queued) toast(OFFMSG); k.queued = true; if (k.ver === ver) k.dirty = false; return true; }
+    k.queued = false;
     r.items.forEach((ids, i) => ids.forEach((id, j) => { if (sent[i] && sent[i][j]) sent[i][j].id = id; }));
     k.check = r.check; k.rounds = r.rounds; if (k.ver === ver) k.dirty = false;
     toast('자동 저장했습니다');
@@ -5626,7 +5655,9 @@ async function csPdf() {
   if (!k.check) k.dirty = true;   // 한 번도 저장 안 했으면 먼저 저장 (점검자·시각이 찍힘)
   k.pdfBusy = true; render();
   try {
-    if (!(await csFlush()) || !k.check) throw new Error('저장하지 못했습니다');
+    const saved = await csFlush();
+    if (k.queued) throw new Error('아직 전송되지 않았습니다. 신호가 잡혀 전송된 뒤에 눌러 주세요');
+    if (!saved || !k.check) throw new Error('저장하지 못했습니다');
     await loadH2p();
     // 현장·하루 1개: 저장한 회차를 오전 → 오후 → 작업종료 순으로 (지금 회차는 화면 것, 나머지는 불러옴)
     const secs = [];
@@ -5680,9 +5711,8 @@ async function csMakePdf(k, secs) {
 /* ── 서류작업 › 위험작업신청서 (WS_위험작업신청서, 결정 236): 손으로 쓴 신청서를 찍는 대로 저장 · 일자별 4열 · 검색 · 확대 · 인쇄 A4 ── */
 const RW_FLOORS = ['B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '10F', '외곽'];   // 서버 ws_rw_floors 와 같게
 function rwToday() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
-function rwCid() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); }   // 사진마다 고유 번호 — 다시 보내도 한 번만 저장
 async function openRw() {
-  S.rw = S.rw || { list: null, q: '', qv: '', day: rwToday(), co: '', floor: '', pend: [], open: {}, keys: [], admin: false };
+  S.rw = S.rw || { list: null, q: '', qv: '', day: rwToday(), co: '', floor: '', open: {}, keys: [], admin: false };
   go('rw'); await loadRw();
 }
 async function loadRw() {
@@ -5707,7 +5737,8 @@ function rwResHtml() {
       (open ? '<div class="rwg">' + d.list.map(rwTile).join('') + '</div>' : '');
   }).join('');
 }
-function rwPendHtml() { const n = S.rw.pend.length; return n ? '<div class="banner b-warn rwpend">올리기 대기 중 ' + n + '장 — 연결되면 자동으로 올라갑니다 <button class="btn sm" onclick="rwFlush()">지금 올리기</button></div>' : ''; }
+function rwJobs() { return window.WS_OFFLINE ? WS_OFFLINE.list().filter(j => j.kind === 'rw_add' && j.state !== 'failed') : []; }
+function rwPendHtml() { const n = rwJobs().length; return n ? '<div class="banner b-warn rwpend">올리기 대기 중 ' + n + '장 — 연결되면 자동으로 올라갑니다 <button class="btn sm" onclick="rwFlush()">지금 올리기</button></div>' : ''; }
 function rwRedraw() { const k = S.rw, a = $('rwRes'), b = $('rwPend'); if (a) a.innerHTML = rwResHtml(); if (b) b.innerHTML = rwPendHtml(); const c = $('rwN'); if (c && k.list) c.textContent = k.list.length; }
 function rwAcc(d) { const k = S.rw, cur = d in k.open ? k.open[d] : (k.list[0] && k.list[0].day === d); k.open[d] = !cur; rwRedraw(); }
 function renderRw() {
@@ -5728,39 +5759,39 @@ function rwSearch() { const k = S.rw; k.q = k.qv.trim(); k.open = {}; loadRw(); 
 /* 사진 넣기: 글자가 읽히게 2400px·85%로 줄임(일반 현장 사진 1600px·70%보다 덜 줄임). 같은 사진을 연달아 고르면 건너뜀 */
 async function rwAdd(el) {
   const fs = Array.from(el.files || []); el.value = ''; if (!fs.length) return;
+  if (!window.WS_OFFLINE) return toast('바로가기 주소로 연 앱에서 저장해 주세요');
   const k = S.rw; let dup = 0;
   for (const f of fs) {
     const key = f.name + '|' + f.size + '|' + f.lastModified;
     if (k.keys.indexOf(key) !== -1) { dup++; continue; }
-    try { k.pend.push({ cid: rwCid(), data: await shrinkJpeg(f, 2400, 0.85), day: k.day || rwToday(), co: k.co.trim(), floor: k.floor }); k.keys.push(key); if (k.keys.length > 60) k.keys.shift(); } catch (e) { toast(e.message); }
+    try {
+      const data = await shrinkJpeg(f, 2400, 0.85), r = await WS_OFFLINE.keep({ kind: 'rw_add', token: S.token, label: '위험작업신청서 사진', args: { day: k.day || rwToday(), co: k.co.trim(), floor: k.floor, data } });
+      if (!r.ok) { toast(r.error); break; }
+      k.keys.push(key); if (k.keys.length > 60) k.keys.shift();
+    } catch (e) { toast(e.message); }
   }
   if (dup) toast(dup + '장은 이미 저장한 사진이라 건너뜁니다');
-  rwRedraw(); rwFlush();
+  rwRedraw(); WS_OFFLINE.flush();
 }
 const RW_NET = /fetch|network|load failed|연결|timeout|offline/i;
-let RW_T = 0;
-async function rwFlush() {
-  const k = S.rw; if (!k || k.sending || !S.token) return;
-  k.sending = true;
-  try {
-    while (k.pend.length) {
-      const p = k.pend[0]; let r;
-      try { r = await run('rwAdd', S.token, p.day, p.co, p.floor, p.data, p.cid); }
-      catch (e) {
-        const m = String(e && e.message);
-        if (m.indexOf('LOGIN') !== -1) { logout(true); return; }
-        if (RW_NET.test(m)) break;   // 통신 불량: 기기에 두고 나중에 다시 (shortcut: 앱을 닫으면 대기분은 사라짐 — 필요하면 IndexedDB 보관으로)
-        k.pend.shift(); toast(m || '저장하지 못했습니다'); continue;
-      }
-      k.pend.shift();
-      if (!r || !r.ok) { toast((r && r.error) || '저장하지 못했습니다'); continue; }
-      if (k.list && !k.list.some(x => x.id === r.item.id)) { k.list.push(r.item); k.list.sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : 0); }
+function rwFlush() { return window.WS_OFFLINE && WS_OFFLINE.flush(true); }
+/* 올리기는 「보낼 일 상자」(offline.js, 결정 222)가 맡음: 기기에 보관 → 자동 재전송, 입력한 본인이 로그인했을 때만. 고유 번호 = job.id */
+if (window.WS_OFFLINE) {
+  WS_OFFLINE.handler('rw_add', async (j, ctx) => {
+    const a = j.args; let r;
+    try { r = await run('rwAdd', ctx.token, a.day, a.co, a.floor, a.data, j.id); }
+    catch (e) {
+      const m = String(e && e.message);
+      if (m.indexOf('LOGIN') !== -1) logout(true);
+      else if (RW_NET.test(m)) throw new Error('offline');   // 한글 통신 오류 문구도 상자가 「신호 문제」로 알아보게
+      throw e;
     }
-  } finally { k.sending = false; }
-  if (S.view === 'rw') rwRedraw();
-  clearTimeout(RW_T); if (k.pend.length) RW_T = setTimeout(rwFlush, 20000);
+    const k = S.rw;
+    if (r && r.ok && k && k.list && !k.list.some(x => x.id === r.item.id)) { k.list.push(r.item); k.list.sort((x, y) => x.day < y.day ? 1 : x.day > y.day ? -1 : 0); }
+    return r;
+  });
+  WS_OFFLINE.on(() => { if (S.view === 'rw' && S.rw) rwRedraw(); });
 }
-window.addEventListener('online', () => { if (S.rw && S.rw.pend.length) rwFlush(); });
 async function rwDel(id) {
   if (!confirm('이 사진을 지울까요?')) return;
   const r = await call('rwDelete', id); if (!r.ok) return toast(r.error);
