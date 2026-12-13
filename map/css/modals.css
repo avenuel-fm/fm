@@ -523,7 +523,7 @@ svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !i
 #hvac-ahu-group[hidden], #alarm-group[hidden] { display: none; }   /* .form-group 의 flex 가 숨김을 덮어 모든 도형에 보였음 (결정 440) */
 .hvac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .hvac-row select, .hvac-row input[type="text"] { height: 32px; width: 80px; margin: 0; padding: 0 8px; border: 1px solid var(--border-light); border-radius: var(--radius); font: inherit; }
-.hvac-row #alarm-pick { flex: 1; width: auto; min-width: 0; font-size: 13px; }
+.hvac-row #alarm-pick { width: 140px; font-size: 13px; }
 #hvac-dialog .symbol-place-dialog { max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden; }
 #hvac-dialog .hvac-row input { width: 80px; }
 #hvac-dialog .hvac-chip-list { max-height: min(260px, 42vh); overflow-y: auto; align-content: flex-start; padding: 6px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #F8FAFC; }
