@@ -10,7 +10,7 @@ var mapStore = (function () {
     let cache = {}, live = {};
     const vers = {}, bases = {};
     const queue = {};   // 칸마다 저장을 차례로 (나중 값이 마지막에 도착하게, 판도 이어서)
-    let failCount = 0, warned = false, canEdit = false, isBoss = false, canRestore = false, viewAt = '', ehLithium = [];
+    let failCount = 0, warned = false, canEdit = false, canUploadLayer = false, isBoss = false, canRestore = false, viewAt = '', ehLithium = [];
     const api = (window.parent !== window && window.parent.WS_MAP) || null;
 
     function warnOnce(msg) {
@@ -35,6 +35,8 @@ var mapStore = (function () {
         canEdit = !!r.canEdit; isBoss = !!r.isBoss;
         canRestore = r.canRestore === undefined ? isBoss : !!r.canRestore;   // 서버가 아직 옛 판이면 소장만 (결정 214)
         ehLithium = Array.isArray(r.ehLithium) ? r.ehLithium : [];
+        const parentRole = (r.role || (window.parent && window.parent.S && window.parent.S.user && window.parent.S.user.role) || '');
+        canUploadLayer = r.canUploadLayer !== undefined ? !!r.canUploadLayer : ['소장', '부소장', '관리자'].includes(parentRole);
         Object.keys(BUILDINGS).forEach(b => BUILDINGS[b].floors.forEach(f => { f.svgUrl = (r.urls[b] || {})[f.code] || ''; }));
     }) : Promise.reject(new Error('업무지원 앱에서 [지도]를 눌러 열어 주세요.'));
 
@@ -57,11 +59,29 @@ var mapStore = (function () {
             delete cache[k]; delete live[k]; send(k, null);
         },
         get canEdit() { return canEdit; },
+        get canUploadLayer() { return canUploadLayer && !viewAt; },
         get isBoss() { return isBoss; },
         get canRestore() { return canRestore; },
         get ehLithium() { return ehLithium; },
         get viewAt() { return viewAt; },
         readOnly,
+        /** 공유 PNG 사용자 레이어 전용 저장·삭제 (소장·부소장·관리자, lotte_png_* 칸만) */
+        setPngItem: (k, v) => {
+            if (!/^lotte_png_[A-Za-z0-9_]+$/.test(k)) return false;
+            if (!canUploadLayer || viewAt) {
+                if (typeof showToast === 'function') showToast(viewAt ? '지난 기록은 고칠 수 없습니다.' : '사용자 레이어 업로드는 소장·부소장·관리자만 할 수 있습니다.', 1800);
+                return false;
+            }
+            v = String(v);
+            if (cache[k] === v) return true;
+            cache[k] = live[k] = v; send(k, v);
+            return true;
+        },
+        removePngItem: k => {
+            if (!/^lotte_png_[A-Za-z0-9_]+$/.test(k) || !canUploadLayer || viewAt || !(k in cache)) return false;
+            delete cache[k]; delete live[k]; send(k, null);
+            return true;
+        },
         /** 보낸 저장이 모두 끝날 때까지 기다림. 돌려주는 값 = 실패한 수 */
         async flush() { const before = failCount; await Promise.all(Object.values(queue)); return failCount - before; },
         /** 업체 바탕 도면을 받으면 그림이 바뀌었을 때만 보관 (결정 132). 보기 중엔 안 함 */

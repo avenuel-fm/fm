@@ -6,9 +6,9 @@
     <title>롯데 잠실점 쇼핑맵 통합 메인보드</title>
         <!-- 모듈형 스타일시트 -->
     <link rel="stylesheet" href="css/common.css?v=0.26.132">
-    <link rel="stylesheet" href="css/layout.css?v=0.26.132">
+    <link rel="stylesheet" href="css/layout.css?v=0.26.139">
     <link rel="stylesheet" href="css/modals.css?v=0.26.137">
-    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.135">
+    <link rel="stylesheet" href="css/cad-tools.css?v=0.26.139">
 </head>
 <body>
     <header>
@@ -109,6 +109,11 @@
                         <span>배수/오수 (PS/PD)</span>
                     </label>
                 </div></div>
+                    <div class="png-layer-hdr">
+                        <span>사용자 레이어</span>
+                        <button type="button" class="png-add-btn" id="btn-layer-add-png" onclick="openPngLayerPicker()">+ PNG</button>
+                    </div>
+                    <div id="user-png-layer-list" class="png-layer-list"></div>
                 </div>
             </div>
 
@@ -140,6 +145,11 @@
                         <svg viewBox="0 0 24 24"><path d="M3 4h18v6h-8v10H3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                         <span>후방복도 다시 맞추기</span>
                     </button>
+                    <button type="button" class="dropdown-item" id="menu-item-png" onclick="openPngLayerPicker()" title="PNG 파일을 불러와 크기·위치를 맞춘 뒤 사용자 레이어로 추가">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        <span>PNG 불러오기</span>
+                    </button>
+                    <input type="file" id="png-layer-file" accept="image/png,.png" hidden onchange="onPngFilePicked(this)">
                     <div class="dropdown-divider" id="menu-div-scale"></div>
                     <button type="button" class="dropdown-item" id="menu-item-scale" onclick="openScaleModal()">
                         <svg viewBox="0 0 24 24"><path d="M21.3 15.3l-6.6-6.6a2 2 0 0 0-2.8 0L2.7 18a2 2 0 0 0 0 2.8l1.4 1.4a2 2 0 0 0 2.8 0l9.2-9.2 1.4 1.4-1.4 1.4 2.8 2.8 1.4-1.4 1.4 1.4 1.4-1.4-2.8-2.8 1.4-1.4zM7 17l-1.4-1.4 1.4-1.4 1.4 1.4L7 17z"/></svg>
@@ -307,6 +317,17 @@
                     <span style="font-size:12px; color:#cbd5e1; margin-left:4px;">(종류를 고르고 도면 클릭: 배치 · 기존 심벌 클릭: 선택(Del 삭제), 한 번 더: 고치기 · 완료: ESC)</span>
                 </div>
                 <button class="btn-guide-close" onclick="exitSymbolEditMode()">배치 완료</button>
+            </div>
+
+            <!-- PNG 사용자 레이어 배치 가이드 바 -->
+            <div id="png-guide-banner" class="drawing-guide-banner png-guide-banner" style="display:none;">
+                <div class="guide-content">
+                    <span><strong>PNG 배치:</strong></span>
+                    <label class="png-banner-field"><span>레이어명</span><input type="text" id="png-name-input" placeholder="레이어 이름"></label>
+                    <label class="png-banner-field"><span>투명도</span><input type="range" id="png-opacity-input" min="10" max="100" value="80" oninput="onPngOpacityInput(this.value)"><span id="png-opacity-val">80%</span></label>
+                </div>
+                <button type="button" class="btn-guide-finish" id="btn-png-confirm" onclick="confirmPngPlacement()">확인</button>
+                <button type="button" class="btn-guide-close" id="btn-png-cancel" onclick="cancelPngPlacement()">취소 (ESC)</button>
             </div>
 
             <!-- 플로팅 줌 컨트롤러 -->
@@ -664,7 +685,7 @@
         <p class="other-note">고르면 그 건물 지도가 열립니다. 매장·구역·심벌·연결선·기록 모두 에비뉴엘과 같게 씁니다.</p>
     </aside>
     <script src="js/config/floors.js?v=0.26.72"></script>
-    <script src="js/storage/mapStore.js?v=0.26.116"></script>
+    <script src="js/storage/mapStore.js?v=0.26.139"></script>
 
     <!-- 2. 공유 DOM 레지스트리 및 공통 유틸 -->
     <script src="js/core/dom.js?v=0.26.135"></script>
@@ -680,7 +701,7 @@
     <script src="js/core/geometry.js?v=0.26.136"></script>
     <script src="js/core/grid.js?v=0.26.72"></script>
     <script src="js/core/panZoom.js?v=0.26.72"></script>
-    <script src="js/core/mapViewer.js?v=0.26.136"></script>
+    <script src="js/core/mapViewer.js?v=0.26.139"></script>
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
     <script src="js/scale/scaleCalibrator.js?v=0.26.72"></script>
@@ -689,7 +710,7 @@
     <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.72"></script>
     <script src="js/cad/floorCenterline.js?v=0.26.72"></script>
     <script src="js/cad/hvacZone.js?v=0.26.138"></script>
-    <script src="js/cad/zoneEditor.js?v=0.26.135"></script>
+    <script src="js/cad/zoneEditor.js?v=0.26.139"></script>
     <script src="js/cad/wallTools.js?v=0.26.98"></script>
     <script src="js/cad/floorEdit.js?v=0.26.72"></script>
     <script src="js/cad/eraserBrush.js?v=0.26.108"></script>
@@ -699,6 +720,7 @@
     <script src="js/cad/utilityLineEditor.js?v=0.26.132"></script>
     <script src="js/cad/routeFinder.js?v=0.26.76"></script>
     <script src="js/cad/corridor.js?v=0.26.108"></script>
+    <script src="js/cad/pngLayer.js?v=0.26.139"></script>
     <script src="js/freehand/freehandLayer.js?v=0.26.132"></script>
 
     <!-- 6. 메인 애플리케이션 엔트리 및 부트스트랩 -->

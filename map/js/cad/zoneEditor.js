@@ -152,10 +152,12 @@ function bringZoneLayersToFront() {
     const infoLayer = typeof collectInfoLayer === 'function' ? collectInfoLayer(svgEl) : null;
     // 아래 → 위. 바닥 < 후방복도(삭제한 매장의 흰 바닥이 안 덮게) < 매장·기능실 < 격자 < 배관 < 구역 < 인포 < 심벌 < 지우개 < 그리는 중 (결정 216·380)
     [svgEl.querySelector('#floor-layer'), corridorLayer, svgEl.querySelector('#vendor-stores-layer'), svgEl.querySelector('#custom-stores-top-layer'),
+        svgEl.querySelector('#user-png-layer'),
         svgEl.querySelector('#cad-floor-grid-rect'), svgEl.querySelector('#utility-lines-layer'), svgEl.querySelector('#safety-zones-layer'),
         infoLayer, svgEl.querySelector('#map-symbols-layer'), svgEl.querySelector('#eraser-layer'), svgEl.querySelector('#floor-outline-layer'),
         svgEl.querySelector('#hvac-zones-layer'),   // 공조존: 맨 위 50% (결정 426)
-        svgEl.querySelector('#temp-zone-drawing-layer'), svgEl.querySelector('#temp-drawing-layer')
+        svgEl.querySelector('#temp-zone-drawing-layer'), svgEl.querySelector('#temp-drawing-layer'),
+        svgEl.querySelector('#png-edit-handles')
     ].forEach(el => { if (el && (el.parentElement === svgEl || el === infoLayer)) svgEl.appendChild(el); });   // 인포는 처음 만들 때 아직 도면에 안 붙어 있음
     const grid = svgEl.querySelector('#cad-floor-grid-rect');   // 그리드 열쇠: 지우개 칠 위로 올려 안 지워지게 (결정 376)
     if (grid && grid.parentElement === svgEl && isLayerLocked('grid')) svgEl.insertBefore(grid, svgEl.querySelector('#floor-outline-layer'));
@@ -1346,7 +1348,7 @@ function bringZoneLayersToFront() {
                 clone.querySelectorAll('#wall-gap-mark, #wall-seg-mark, .wall-snap-hl, .wall-snap-hl-line, .wall-snap-tag, .wall-snap-name, #floor-edit-layer, #floor-fill-layer, #eraser-temp-layer, #lbl-snap-guide, ' + MAP_TEMP_SEL).forEach(el => el.remove());   // 외벽 알림 표시는 저장 안 함 (결정 322)
                 clone.querySelectorAll('.wall-outside-flash').forEach(el => el.classList.remove('wall-outside-flash'));
                 clone.querySelectorAll('circle[stroke="#0ea5e9"], circle[fill="rgba(14, 165, 233, 0.25)"]').forEach(el => el.remove());
-                clone.querySelectorAll('#safety-zones-layer, #hvac-zones-layer, #map-symbols-layer, #floor-layer, #floor-outline-layer, #eraser-layer, #eraser-defs').forEach(el => el.remove());
+                clone.querySelectorAll('#safety-zones-layer, #hvac-zones-layer, #map-symbols-layer, #floor-layer, #floor-outline-layer, #eraser-layer, #eraser-defs, #user-png-layer, #png-edit-handles').forEach(el => el.remove());
                 clone.querySelectorAll('.selected, .selected-zone').forEach(el => {
                     el.classList.remove('selected');
                     el.classList.remove('selected-zone');

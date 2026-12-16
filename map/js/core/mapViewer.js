@@ -166,6 +166,9 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                     renderFloorUtilityLines();
                     if (isUtilLineDrawingMode) updateUtilLineGuideUI();   // 연결선 그리는 중 층을 옮기면 띠를 새 층으로 (결정 366)
                 }
+                if (typeof renderUserPngLayers === 'function') {
+                    renderUserPngLayers();
+                }
                 if (typeof bringZoneLayersToFront === 'function') {
                     bringZoneLayersToFront();
                 }

@@ -741,7 +741,7 @@ body.map-full header, body.map-full .menu-tab, body.map-full .map-top-left-group
 body.map-full .floating-controls, body.map-full .map-btn-store, body.map-full .map-btn-utility { display: none !important; }
 /* 휴대폰에서는 매장·구역 추가/편집 및 기존 항목 수정을 뺌 (보기·심벌·설비연결만) */
 @media (max-width: 768px) {
-    #menu-item-store, #menu-item-zone, #menu-item-corridor,
+    #menu-item-store, #menu-item-zone, #menu-item-corridor, #menu-item-png,
     #btn-status-edit, #btn-excel-up, .btn-edit-action,
     #btn-map-store, #btn-map-utility { display: none !important; }
 }
@@ -760,3 +760,23 @@ body.map-full .floating-controls, body.map-full .map-btn-store, body.map-full .m
 /* 후방복도 보기 끔 (레이어 메뉴, 결정 380) */
 #map-container.hide-corridor #corridor-layer { display: none; }
 #corridor-layer text { display: none; }
+
+/* 레이어 메뉴: 사용자 레이어 (PNG) */
+#symbol-filter-dropdown-menu { max-height: calc(100vh - 110px); overflow-y: auto; }
+.png-layer-hdr { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--size-s); font-weight: 700; color: var(--navy); margin: var(--sp-2) 0 var(--sp-1); border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.png-add-btn { background: var(--white); color: var(--navy); border: 1px solid var(--navy); border-radius: var(--radius); padding: 2px var(--sp-2); font-size: 12px; font-weight: 700; cursor: pointer; }
+.png-add-btn:hover { background: var(--tint); }
+.png-layer-list { display: flex; flex-direction: column; gap: var(--sp-1); max-height: 180px; overflow-y: auto; }
+.png-empty-msg { font-size: 12px; color: var(--text-sub); padding: var(--sp-1) 0; }
+.png-layer-row { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-1) var(--sp-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+.png-row-main { display: flex; align-items: center; gap: var(--sp-1); min-width: 0; }
+.png-layer-name { font-size: var(--size-s); font-weight: 600; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.png-scope-badge { font-size: 11px; padding: 1px 5px; border-radius: var(--radius); flex-shrink: 0; font-weight: 700; }
+.png-scope-badge.is-local { background: var(--white); color: var(--navy); border: 1px solid var(--navy); }
+.png-scope-badge.is-shared { background: var(--navy); color: var(--white); border: 1px solid var(--navy); }
+.png-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-1); }
+.png-act-btn { background: var(--white); color: var(--navy); border: 1px solid var(--navy); border-radius: var(--radius); padding: 2px var(--sp-2); font-size: 12px; font-weight: 700; cursor: pointer; }
+.png-act-btn:hover:not(:disabled) { background: var(--tint); }
+.png-act-btn.is-pri { background: var(--navy); color: var(--white); }
+.png-act-btn.is-del { color: var(--error); border-color: var(--error); }
+.png-act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
