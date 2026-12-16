@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.141"></script>
-<script>window.WS_VERSION = '0.26.141';</script>
-<script src="offline.js?v=0.26.141"></script>
-<script src="ws-api.js?v=0.26.141"></script>
+<script src="config.js?v=0.26.142"></script>
+<script>window.WS_VERSION = '0.26.142';</script>
+<script src="offline.js?v=0.26.142"></script>
+<script src="ws-api.js?v=0.26.142"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.141' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.142' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1452,11 +1452,6 @@ function renderMain() {
       '<button type="button" class="btn sm pri" id="btnBioPromptReg" onclick="bioRegisterNow()">지문 등록</button>' +
       '<button type="button" class="btn sm" id="btnBioPromptLater" onclick="bioDismissPrompt()">나중에</button></div>'
     : '';
-  const bioFoot = (typeof isMobileBioCapable === 'function' && isMobileBioCapable() && u)
-    ? (bioHasLocal(u.staff_id)
-      ? '<button type="button" class="btn" id="btnBioFoot" onclick="bioRemoveNow()">지문 해제</button>'
-      : '<button type="button" class="btn" id="btnBioFoot" onclick="bioRegisterNow()">지문 등록</button>')
-    : '';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
     '<div class="banner b-gray">이 버전은 테스트판 입니다.' + (S.ver ? ' <b>v' + h(S.ver) + '</b>' : '') + '</div>' +
     bioCard +
@@ -1470,14 +1465,13 @@ function renderMain() {
     t('cad', 'CAD', '도면 보기 · 올리기', ICON.cad) +   // CAD (WS_CAD.md): 전 직원 열람·업로드. 환경설정에서 끄기 가능 (결정 210)
     '</div>' + mainTodo() +
     '<div class="mainfoot"><button class="btn theme-btn" onclick="toggleTheme()">' + themeLabel() + '</button>' +
-    bioFoot +
-    (isBoss() ? '<button class="btn" onclick="openSet()">환경설정</button>' : '') + '</div>' +
+    '<button class="btn" id="btnOpenSet" onclick="openSet()">환경설정</button></div>' +
     '</div>';
 }
 /* ── 지도 (결정 130): 도면 앱(fm/map)을 이 화면 안에 띄움 → 주소창은 업무지원 그대로. 자료는 PIN 로그인 표로만 (supabase/13_map.sql) ── */
 function renderMap() {
   if (typeof themeDark === 'function' && themeDark()) toggleTheme();   // 어둡게 상태에서도 지도 열면 밝게 모드로 강제 전환
-  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.140" title="에비뉴엘 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
+  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.142" title="에비뉴엘 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
     '<button class="btn mapback" onclick="back()">' + ICON.back + '뒤로</button></div>';   // 뒤로는 왼쪽 아래 작은 버튼 (결정 160)
 }
 /** 지도 전체화면: 지도 칸을 화면 가득 + 되면 기기 전체화면 (아이폰은 기기 전체화면이 없어 화면 가득만) */
@@ -1802,6 +1796,7 @@ function tile(k) { if (k === 'inspect') go('inspect'); else if (k === 'docs') go
 const ROLES = ['소장', '부소장', '파트장', '직원', '관리자', '옵저버'];   // 옵저버: 파트 「관리」 고정 (결정 138)
 function isBoss() { return !!S.user && S.user.role === '소장'; }
 async function openSet() {
+  if (!isBoss()) { S.set = { basicOnly: true }; go('set'); return; }
   S.set = null; go('set');
   try {
     const r = await call('adminStaff'); if (!r.ok) { toast(r.error); return back(); }
@@ -1813,10 +1808,23 @@ function renderSet() {
   const r = S.set;
   if (!r) return topbar('업무지원 ›', '환경설정') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
   const secs = [1, 1.5, 2, 2.6, 3, 4, 5];
+  const kwHtml = window.WS_API ? '<h3 class="sth" style="margin-top:var(--sp-2)">장비 전력 · 단가</h3><div class="card strow"><span class="fname"><b>공조기·에어커튼 kW · 전기 단가</b><small>가동시간 리포트의 전력량(kWh)·예상 요금에 씀 · 빈 칸은 환산에서 뺌</small></span><button class="btn sm pri" id="btnSetKw" onclick="openKw()">고치기</button></div>' : '';
+  const offHtml = window.WS_OFFLINE ? '<h3 class="sth" style="margin-top:var(--sp-2)">저장 대기</h3><div class="card strow"><span class="fname"><b>전송 안 된 입력 ' + WS_OFFLINE.count() + '건</b><small>신호가 없을 때 이 기기에 쌓인 입력</small></span><button class="btn sm" id="btnSetOffline" onclick="WS_OFFLINE.open()">목록 보기</button></div>' : '';
+  const bioHtml = (typeof isMobileBioCapable === 'function' && isMobileBioCapable() && S.user)
+    ? '<h3 class="sth" style="margin-top:var(--sp-2)">지문 로그인</h3><div class="card strow"><span class="fname"><b>' + (bioHasLocal(S.user.staff_id) ? '이 휴대폰에 등록됨' : '미등록') + '</b><small>모바일에서만 사용 · PC는 PIN 입력만 지원</small></span>' +
+      (bioHasLocal(S.user.staff_id) ? '<button class="btn sm warn" id="btnSetBioRemove" onclick="bioRemoveNow()">지문 해제</button>' : '<button class="btn sm pri" id="btnSetBioReg" onclick="bioRegisterNow()">지문 등록</button>') + '</div>'
+    : '';
+  const devHtml = (window.WS_API && S.device)
+    ? '<h3 class="sth" style="margin-top:var(--sp-2)">이 기기</h3><div class="card strow"><span class="fname"><b>등록된 계정</b><small>' + h(S.device.email) + (S.device.at ? ' · ' + Number(S.device.at.slice(5, 7)) + '월 ' + Number(S.device.at.slice(8, 10)) + '일 등록' : '') + '</small></span>' +
+      '<button class="btn sm warn" id="btnSetDeviceOff" onclick="deviceOff()">기기 등록 풀기</button></div><small class="devnote">풀면 이 기기에서는 다시 기기 등록을 해야 합니다. 잃어버리거나 바꾼 기기는 관리자에게 알려 주세요.</small>'
+    : '';
+  if (r.basicOnly) {
+    return topbar('업무지원 ›', '환경설정') + '<div class="wrap list">' + kwHtml + offHtml + bioHtml + devHtml + '</div>';
+  }
   return topbar('업무지원 ›', '환경설정') + '<div class="wrap list">' +
     '<h3 class="sth">알림 표시 시간</h3><div class="card" style="padding:var(--sp-3) var(--sp-4)"><small style="color:var(--muted)">저장·동기화가 끝나면 아래에 뜨는 알림이 보이는 시간입니다. 알림이 여러 개면 0.5초 쉬고 다음 알림을 보여 줍니다.</small>' +
     '<div class="seg setseg" role="group" aria-label="알림 표시 시간" style="margin-top:var(--sp-2)">' + secs.map(v => '<button type="button" class="' + (Number(r.toastSec) === v ? 'on' : '') + '" aria-pressed="' + (Number(r.toastSec) === v) + '" onclick="setToastSec(' + v + ')">' + v + '초</button>').join('') + '</div></div>' +
-    (window.WS_API ? '<h3 class="sth" style="margin-top:var(--sp-2)">장비 전력 · 단가</h3><div class="card strow"><span class="fname"><b>공조기·에어커튼 kW · 전기 단가</b><small>가동시간 리포트의 전력량(kWh)·예상 요금에 씀 · 빈 칸은 환산에서 뺌</small></span><button class="btn sm pri" onclick="openKw()">고치기</button></div>' : '') +
+    kwHtml +
     (window.WS_API ? '<h3 class="sth" style="margin-top:var(--sp-2)">TBM 위험성 목록</h3><div class="card strow"><span class="fname"><b>위험성 목록' + (r.riskN != null ? ' ' + r.riskN + '줄' : '') + '</b><small>TBM 작업 내용의 낱말로 위험요인·개선조치를 고르는 표</small></span><button class="btn sm pri" onclick="openRisk()">고치기</button></div>' : '') +
     '<h3 class="sth" style="margin-top:var(--sp-2)">메인 메뉴</h3><div class="card">' + menuSetHtml() +
     '</div><small style="color:var(--muted);line-height:1.6">메뉴 이름을 누르면 하위 메뉴가 펼쳐집니다. 꺼진 메뉴는 직원 화면에서 「작업중」 칸(하위 메뉴는 이름만)으로 보이고 눌리지 않으며, 윗 메뉴를 끄면 하위 메뉴도 모두 막힙니다. <b>소장·관리자·옵저버</b>는 꺼진 메뉴도 열 수 있습니다.</small>' +
@@ -1824,11 +1832,7 @@ function renderSet() {
     '<div class="card">' + r.staff.map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(x.part) + ' · ' + h(x.role) + ' · ' + h(x.staff_id) + '</small></span>' +
       '<button class="btn sm" onclick="staffDlg(\'' + x.staff_id + '\')">편집</button><button class="btn sm" onclick="staffPinDlg(\'' + x.staff_id + '\')">PIN 변경</button>' +
       (x.staff_id === S.user.staff_id ? '' : '<button class="btn sm warn" onclick="staffDel(\'' + x.staff_id + '\')">삭제</button>') + '</div>').join('') + '</div>' +
-    (window.WS_OFFLINE ? '<h3 class="sth" style="margin-top:var(--sp-2)">저장 대기</h3><div class="card strow"><span class="fname"><b>전송 안 된 입력 ' + WS_OFFLINE.count() + '건</b><small>신호가 없을 때 이 기기에 쌓인 입력</small></span><button class="btn sm" onclick="WS_OFFLINE.open()">목록 보기</button></div>' : '') +
-    ((typeof isMobileBioCapable === 'function' && isMobileBioCapable() && S.user) ? '<h3 class="sth" style="margin-top:var(--sp-2)">지문 로그인</h3><div class="card strow"><span class="fname"><b>' + (bioHasLocal(S.user.staff_id) ? '이 휴대폰에 등록됨' : '미등록') + '</b><small>모바일에서만 사용 · PC는 PIN 입력만 지원</small></span>' +
-      (bioHasLocal(S.user.staff_id) ? '<button class="btn sm warn" id="btnSetBioRemove" onclick="bioRemoveNow()">지문 해제</button>' : '<button class="btn sm pri" id="btnSetBioReg" onclick="bioRegisterNow()">지문 등록</button>') + '</div>' : '') +
-    (window.WS_API && S.device ? '<h3 class="sth" style="margin-top:var(--sp-2)">이 기기</h3><div class="card strow"><span class="fname"><b>등록된 계정</b><small>' + h(S.device.email) + (S.device.at ? ' · ' + Number(S.device.at.slice(5, 7)) + '월 ' + Number(S.device.at.slice(8, 10)) + '일 등록' : '') + '</small></span>' +
-      '<button class="btn sm warn" onclick="deviceOff()">기기 등록 풀기</button></div><small class="devnote">풀면 이 기기에서는 다시 기기 등록을 해야 합니다. 잃어버리거나 바꾼 기기는 관리자에게 알려 주세요.</small>' : '') + '</div>';
+    offHtml + bioHtml + devHtml + '</div>';
 }
 /* ── TBM 위험성 목록 편집 (Supabase 이관 3-6, 시안 docs/시안/WS-Supabase_위험성목록) — 목록 전체를 한 번에 저장 ── */
 async function openRisk() {
@@ -7376,7 +7380,7 @@ function render() {
   else if (S.view === 'clim') html = renderClim();
   else if (S.view === 'use') html = renderUse();
   else if (S.view === 'rep' && S.rep) html = renderRep();
-  else if (S.view === 'kw' && isBoss()) html = renderKw();
+  else if (S.view === 'kw') html = renderKw();
   else if (S.view === 'uhr') html = renderUhr();   // 전 직원 (결정 218)
   else if (S.view === 'map') html = renderMap();
   else if (S.view === 'spec') html = S.sp ? renderSpec() : renderMain();
@@ -7399,7 +7403,7 @@ function render() {
   else if (S.view === 'scmp') html = renderScmp();
   else if (S.view === 'status') html = renderStatus();
   else if (S.view === 'floor') html = S.st ? renderFloor() : renderStatus();
-  else if (S.view === 'set' && isBoss()) html = renderSet();
+  else if (S.view === 'set') html = renderSet();
   else if (S.view === 'risk' && isBoss()) html = renderRisk();
   else html = renderMain();
   if (S.view !== 'map') document.body.classList.remove('mapfull');

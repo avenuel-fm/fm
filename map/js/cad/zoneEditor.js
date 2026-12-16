@@ -23,6 +23,7 @@ function onZoneCheckboxChange(category, isChecked) {
     zoneAutoOn.delete(category);
     zoneFilterState[category] = isChecked;
     if (category === 'hvac') return hvacSync();
+    if (category === 'fire' && typeof alarmAllOn !== 'undefined') { alarmAllOn = !!isChecked; if (typeof alarmSyncAll === 'function') alarmSyncAll(); return; }
     if (category === 'floor') {   // 바닥: 도형은 늘 그려져 있고, 켜면 검은 점선 테두리만 보임
         if (typeof mapContainer !== 'undefined' && mapContainer) mapContainer.classList.toggle('show-floor-outline', isChecked);
         return;
@@ -254,6 +255,7 @@ function bringZoneLayersToFront() {
             if (isZoneDrawingMode) {
                 document.body.classList.add('drawing-locked');
                 document.body.classList.add('zone-drawing-mode');
+                if (typeof alarmSyncAll === 'function') alarmSyncAll();
                 btnAddZone?.classList.add('active-mode');
                 btnAddZone?.querySelector('span') && (btnAddZone.querySelector('span').textContent = '구역 종료 (ESC)');
                 viewport.classList.add('crosshair');
@@ -279,6 +281,7 @@ function bringZoneLayersToFront() {
             if (typeof ebSync === 'function') ebSync();
             deselectWallZone();
             document.body.classList.remove('drawing-locked');
+            if (typeof alarmSyncAll === 'function') alarmSyncAll();
             document.body.classList.remove('zone-drawing-mode');
             btnAddZone?.classList.remove('active-mode');
             btnAddZone?.querySelector('span') && (btnAddZone.querySelector('span').textContent = '구역 추가/편집');
@@ -1181,6 +1184,7 @@ function bringZoneLayersToFront() {
             // 방화구역/제연구획 등 안전 구역 레이어를 최상단으로 배치
             bringZoneLayersToFront();
             hvacRender(floorCode);
+            if (typeof alarmSyncAll === 'function') alarmSyncAll();
         }
 
         // 바닥(흰 면, 매장 아래) · 지우개(흰 칠, 맨 위지만 매장·바닥·배관은 비켜 감). 보통은 눌리지 않고, 구역 그리기 중이거나 바닥 레이어를 켰을 때 점선을 눌러 열기

@@ -817,6 +817,7 @@
 
         /* PNG 사용자 레이어 배치 가이드 바 */
         .png-guide-banner { gap: var(--sp-3); }
+        .btn-png-finish { padding: var(--sp-1) var(--sp-3); background: var(--navy); color: var(--white); border: 1px solid var(--navy); border-radius: var(--radius); font-size: var(--size-s); font-weight: 700; cursor: pointer; }
         .png-banner-field { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--size-s); font-weight: 600; color: var(--navy); }
         .png-banner-field input[type="text"] { height: 28px; width: 150px; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); color: var(--navy); font-size: var(--size-s); font-weight: 600; }
         .png-banner-field input[type="range"] { width: 84px; accent-color: var(--navy); cursor: pointer; }

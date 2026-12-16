@@ -545,5 +545,14 @@ svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !i
 #hvac-legend .hvl-none { color: #5F6B7A; margin-bottom: 8px; }
 @media (max-width: 1024px) { #hvac-legend { display: none !important; } }
 @media print { #hvac-legend button { display: none; } }
+
+/* 기능실 주요 기능실 미선택 경고 팝업 (공통 디자인) */
+.util-warn-shade { position: fixed; inset: 0; z-index: 5200; background: var(--overlay); display: flex; align-items: center; justify-content: center; padding: var(--sp-4); }
+.util-warn-box { width: min(360px, 100%); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-4); color: var(--text-main); }
+.util-warn-title { font-size: var(--size-l); font-weight: 700; color: var(--error); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--line); }
+.util-warn-msg { font-size: var(--size-m); line-height: 1.5; margin: var(--sp-3) 0 var(--sp-4); color: var(--text-main); }
+.util-warn-msg strong { color: var(--error); }
+.util-warn-foot { display: flex; justify-content: flex-end; }
+.util-warn-foot button { min-width: 84px; min-height: var(--control-h); }
 .map-btn-hvac { position: relative; top: auto; right: auto; min-width: 82px; justify-content: center; white-space: nowrap; }
 body.map-full .map-btn-hvac { display: none !important; }

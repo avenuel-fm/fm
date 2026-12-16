@@ -73,6 +73,7 @@ body.map-ro #btn-edit-menu,body.map-ro #btn-undo,body.map-ro #btn-status-edit,bo
     function setMode() {
         const ro = mapStore.readOnly();
         document.body.classList.toggle('map-ro', ro);
+        document.body.classList.toggle('map-non-admin', !mapStore.isAdminRole);
         EDIT_BTNS.forEach(id => { const b = document.getElementById(id); if (!b) return;   // 보기 전용이면 편집 버튼 꺼 둠 (결정 136)
             b.disabled = ro;
             if (ro) { if (!b.dataset.t) b.dataset.t = b.title || ''; b.title = mapStore.viewAt ? '지난 기록은 고칠 수 없습니다' : '지도는 소장·부소장·파트장·옵저버만 고칠 수 있습니다'; }

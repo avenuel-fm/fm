@@ -429,6 +429,7 @@ function hvacToggle(store) {
 
 // ---------- AV실 ↔ 알람밸브 영역 (결정 542): 공조실 ↔ 공조기와 같은 방식, 같은 층만 ----------
 var alarmShown = null;      // AV실을 눌러 켠 영역 id (창을 닫으면 null)
+var alarmAllOn = false;     // 메인 AV존 버튼으로 이 층 AV구역 전체 활성화 상태
 var alarmEditIds = [];      // 수정 창에서 고치는 중인 영역 id
 function isAvRoom(store) {
     if (!store || store.type !== 'utility') return false;
@@ -441,14 +442,31 @@ function alarmRoomZones(store) {
     const ids = (it && it.alarms) || [];
     return alarmZonesOf(code).filter(z => ids.includes(z.id));   // 지운 영역은 저절로 빠짐
 }
-function alarmShow(ids) {
-    alarmShown = ids && ids.length ? ids : null;
+function alarmSyncAll() {
+    const on = !!(alarmAllOn || zoneFilterState.fire);
+    const btn = document.getElementById('btn-map-av');
+    btn?.classList.toggle('active-panel-btn', !!alarmAllOn);
+    btn?.setAttribute('aria-pressed', alarmAllOn ? 'true' : 'false');
+    const drawing = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode;
     mapContainer.querySelectorAll('#safety-zones-layer .safety-zone-item[data-zone-category="fire"]').forEach(g => {
         const byAv = !!(alarmShown && alarmShown.includes(g.getAttribute('data-zone-id')));
-        g.style.display = zoneFilterState.fire || byAv ? 'inline' : 'none';
+        g.style.display = on || byAv ? 'inline' : 'none';
+        const pass = !drawing && (byAv || alarmAllOn);
         const shape = g.querySelector('polygon, polyline');
-        if (shape) shape.style.pointerEvents = byAv ? 'none' : '';   // AV실로 켠 영역은 누름이 지나감 → 그 아래 AV실을 다시 눌러 닫음
+        // AV실 또는 AV존 버튼으로 켠 영역의 면은 구역 그리기 중이 아닐 때 클릭 통과 → 아래 매장·AV실 바로 클릭 가능 (이름표 끌기는 유지)
+        if (shape) shape.style.pointerEvents = pass ? 'none' : '';
     });
+}
+function alarmToggleAll(on) {
+    alarmAllOn = on === undefined ? !alarmAllOn : !!on;
+    zoneFilterState.fire = alarmAllOn;
+    const chk = document.getElementById('chk-zone-filter-fire');
+    if (chk) chk.checked = alarmAllOn;
+    alarmSyncAll();
+}
+function alarmShow(ids) {
+    alarmShown = ids && ids.length ? ids : null;
+    alarmSyncAll();
 }
 function alarmToggle(store) {
     const zones = alarmRoomZones(store);

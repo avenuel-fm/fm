@@ -60,6 +60,7 @@ var mapStore = (function () {
         },
         get canEdit() { return canEdit; },
         get canUploadLayer() { return canUploadLayer && !viewAt; },
+        get isAdminRole() { return canUploadLayer; },
         get isBoss() { return isBoss; },
         get canRestore() { return canRestore; },
         get ehLithium() { return ehLithium; },

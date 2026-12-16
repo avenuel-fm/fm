@@ -89,7 +89,9 @@ var lastCreatedStoreId = null;
         }
 
         function onSelectUtilityRadio(val) {
-            // 이름이 비었거나 주요 기능실 이름 그대로(층 빼고)일 때만 「1층 EPS」로 채움 (직접 쓴 이름은 그대로)
+            const radio = document.querySelector(`input[name="util-type-opt"][value="${val}"]`);
+            if (radio) radio.checked = true;
+            // 이름이 비었거나 주요 기능실 이름 그대로(층 빼고)일 때만 「1F EPS」로 채움 (직접 쓴 이름은 그대로)
             const cur = editNameInput ? editNameInput.value.trim() : '';
             if (editNameInput && (!cur || UTIL_KINDS.includes(stripFloorName(cur)))) editNameInput.value = withFloorName(val, FLOORS[currentFloorIdx].code);
             if (val === '영업창고') {
@@ -485,6 +487,26 @@ var lastCreatedStoreId = null;
             closeAllPopovers();
         }
 
+        // 주요 기능실 미선택 경고 팝업 (공통 디자인: 흰 바탕 · 1px 선 · 모서리 2px · 오류 빨강)
+        function showUtilKindWarnModal() {
+            document.getElementById('util-kind-warn-modal')?.remove();
+            const wrap = document.createElement('div');
+            wrap.id = 'util-kind-warn-modal';
+            wrap.className = 'util-warn-shade';
+            wrap.innerHTML = `<div class="util-warn-box" role="alertdialog" aria-modal="true" aria-label="주요 기능실 미선택 경고">
+                <div class="util-warn-title">저장할 수 없습니다</div>
+                <p class="util-warn-msg"><strong>주요 기능실이 선택되지 않았습니다.</strong><br>주요 기능실(EPS · AV · 공조실 · PS · PD · 영업창고) 중 하나를 선택한 뒤 다시 저장해 주세요.</p>
+                <div class="util-warn-foot"><button type="button" class="btn-sm btn-sm-primary" id="btn-util-warn-ok">확인</button></div>
+            </div>`;
+            const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey, true); };
+            const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
+            wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+            wrap.querySelector('#btn-util-warn-ok').onclick = close;
+            document.addEventListener('keydown', onKey, true);
+            document.body.appendChild(wrap);
+            wrap.querySelector('#btn-util-warn-ok').focus();
+        }
+
         // 매장/기능실 정보 저장
         function saveStoreEdit() {
             if (!activeSelectedStore) return;
@@ -492,6 +514,10 @@ var lastCreatedStoreId = null;
                 return showToast('해당 항목은 수정할 수 없습니다.', 1500);
             }
             const isUtil = currentEditType === 'utility';
+            const pickedKind = isUtil ? (document.querySelector('input[name="util-type-opt"]:checked')?.value || '') : '';
+            if (isUtil && !pickedKind) {
+                return showUtilKindWarnModal();
+            }
             let newName = editNameInput.value.trim();
             if (isUtil && newName) newName = withFloorName(newName, FLOORS[currentFloorIdx].code);   // 기능실 이름에 층이 없으면 앞에 붙임 (결정 366)
 
