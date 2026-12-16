@@ -186,6 +186,8 @@ function renderPngEditHandles() {
     const NS = 'http://www.w3.org/2000/svg';
     const g = document.createElementNS(NS, 'g');
     g.id = 'png-edit-handles';
+    g.style.touchAction = 'none';
+    ['mousedown', 'touchstart'].forEach(t => g.addEventListener(t, e => e.stopPropagation()));
     const st = pngEditState;
     const inv = Math.max(1, 1 / (typeof scale === 'number' && scale > 0 ? scale : 1));
     const hs = Math.max(10, Math.round(12 * inv));

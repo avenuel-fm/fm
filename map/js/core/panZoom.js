@@ -32,7 +32,7 @@ var hasDraggedDuringInteraction = false;
 
         // ================= 마우스 드래그 & 휠 줌 & 드로잉 실시간 트래킹 =================
         viewport.addEventListener('mousedown', (e) => {
-            if (e.target.closest('.modal-overlay') || e.target.closest('.floating-controls') || e.target.closest('.map-overlay-btn') || e.target.closest('#freehand-layer')) return;
+            if (e.target.closest('.modal-overlay') || e.target.closest('.floating-controls') || e.target.closest('.map-overlay-btn') || e.target.closest('#freehand-layer') || e.target.closest('#png-edit-handles') || e.target.closest('#png-guide-banner')) return;
 
             hasDraggedDuringInteraction = false;
 
@@ -56,7 +56,7 @@ var hasDraggedDuringInteraction = false;
                 return;
             }
 
-            if (isDrawingMode || isZoneDrawingMode || isFreehandMode || (typeof isSymbolMode !== 'undefined' && isSymbolMode)) return;
+            if (isDrawingMode || isZoneDrawingMode || isFreehandMode || (typeof isSymbolMode !== 'undefined' && isSymbolMode) || (typeof pngEditState !== 'undefined' && pngEditState)) return;
             isDragging = true;
             viewport.classList.add('grabbing');
             startX = e.clientX - panX;
@@ -156,14 +156,15 @@ var hasDraggedDuringInteraction = false;
 
         // ================= 태블릿 터치 & 두 손가락 핀치 줌 (iPadOS / WebKit 최적화) =================
         viewport.addEventListener('touchstart', (e) => {
-            if (e.target.closest('.modal-overlay') || e.target.closest('.floating-controls') || e.target.closest('.map-overlay-btn') || e.target.closest('#freehand-layer')) return;
+            if (e.target.closest('.modal-overlay') || e.target.closest('.floating-controls') || e.target.closest('.map-overlay-btn') || e.target.closest('#freehand-layer') || e.target.closest('#png-edit-handles') || e.target.closest('#png-guide-banner')) return;
 
             // 드로잉/심벌 배치 모드일 때:
             // 한 손가락 터치는 점 찍기/드로잉용이므로 터치패닝을 넘기고, 두 손가락 터치는 자유로운 핀치줌/지도이동을 허용
             const isAnyDrawing = (typeof isDrawingMode !== 'undefined' && isDrawingMode) ||
                                  (typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode) ||
                                  (typeof isSymbolMode !== 'undefined' && isSymbolMode) ||
-                                 (typeof isScaleMeasuring !== 'undefined' && isScaleMeasuring);
+                                 (typeof isScaleMeasuring !== 'undefined' && isScaleMeasuring) ||
+                                 (typeof pngEditState !== 'undefined' && !!pngEditState);
 
             if (isAnyDrawing && e.touches.length !== 2) {
                 hasDraggedDuringInteraction = false;
