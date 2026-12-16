@@ -123,6 +123,15 @@
       const f = await upload('sign', dataUrlToBlob(signPng));
       return rpc('ws_sign_today', { p_token: token, p_sign_url: f.url, p_sign_path: f.path });
     },
+    bioChallenge: (staffId, device, kind) => rpc('ws_bio_challenge', { p_staff_id: staffId || '', p_device: device || '', p_kind: kind || 'auth' }),
+    bioRegister: (token, device, credId, publicKey, challenge, label) => rpc('ws_bio_register', { p_token: token, p_device: device, p_cred_id: credId, p_public_key: publicKey || '', p_challenge: challenge, p_label: label || '' }),
+    bioRemove: (token, device) => rpc('ws_bio_remove', { p_token: token, p_device: device }),
+    bioStatus: (token, device) => rpc('ws_bio_status', { p_token: token, p_device: device }),
+    async bioLogin(staffId, device, credId, challenge, signPng) {
+      let f = null;
+      if (signPng) f = await upload('sign', dataUrlToBlob(signPng));
+      return rpc('ws_bio_login', { p_staff_id: staffId || '', p_device: device || '', p_cred_id: credId || '', p_challenge: challenge || '', p_sign_url: f && f.url, p_sign_path: f && f.path });
+    },
     async bootstrap(token) {
       const [r, m, t] = await Promise.all([rpc('ws_bootstrap', { p_token: token }), rpc('ws_menu', { p_token: token }).catch(() => null),   // 메인 메뉴 켜기·끄기 (결정 148)
         rpc('ws_usage_todo', { p_token: token }).catch(() => null)]);   // 메인 「가동시간 미입력」 (결정 194) — 19_climate.sql 전이면 없음
