@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.142"></script>
-<script>window.WS_VERSION = '0.26.142';</script>
-<script src="offline.js?v=0.26.142"></script>
-<script src="ws-api.js?v=0.26.142"></script>
+<script src="config.js?v=0.26.143"></script>
+<script>window.WS_VERSION = '0.26.143';</script>
+<script src="offline.js?v=0.26.143"></script>
+<script src="ws-api.js?v=0.26.143"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.142' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.143' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1167,18 +1167,26 @@ function bioMap() { try { return JSON.parse(store('ws_bio_map') || '{}') || {}; 
 function bioHasLocal(sid) { return !!(sid && bioMap()[sid]); }
 function bioSetLocal(sid, cid) { if (!sid || !cid) return; const m = bioMap(); m[sid] = String(cid); store('ws_bio_map', JSON.stringify(m)); }
 function bioClearLocal(sid) { if (!sid) return; const m = bioMap(); delete m[sid]; store('ws_bio_map', JSON.stringify(m)); }
+function bioAutoGet(sid) { return !!(sid && store('ws_bio_auto_' + sid) === '1'); }
+function bioAutoSet(sid, on) { if (sid) store('ws_bio_auto_' + sid, on ? '1' : null); }
 function b64uToBuf(s) { const b = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }
 function bufToB64u(buf) { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function renderLogin() {
   ensureLoginNames();
+  if (!S.loginStaff) { const saved = store('ws_last_staff') || ''; if (saved) S.loginStaff = saved; }
   const list = Array.isArray(S.loginNames) ? S.loginNames : [];
   const opts = '<option value="">' + (S.loginNamesBusy ? '직원 목록 불러오는 중…' : '이름을 선택하세요') + '</option>' +
     list.map(x => '<option value="' + h(x.id) + '"' + (S.loginStaff === x.id ? ' selected' : '') + '>' + h(x.name) + (x.part ? ' (' + h(x.part) + ')' : '') + '</option>').join('');
   const dots = [0, 1, 2, 3].map(i => '<span class="pin-dot' + (i < S.pin.length ? ' on' : '') + '"></span>').join('');
   const keys = ['1','2','3','4','5','6','7','8','9'].map(n => '<button class="key" onclick="pinKey(\'' + n + '\')">' + n + '</button>').join('');
   const bioReady = isMobileBioCapable() && bioHasLocal(S.loginStaff);
+  if (bioReady && bioAutoGet(S.loginStaff) && !S.bioAutoTried && !S.bioAutoSkip && !S.busy) {
+    S.bioAutoTried = true;
+    setTimeout(() => { if (S.view === 'login' && !S.busy && isMobileBioCapable() && bioHasLocal(S.loginStaff) && bioAutoGet(S.loginStaff)) doBioLogin(); }, 120);
+  }
   const bioBox = bioReady
     ? '<button type="button" class="btn pri" id="btnBioLogin" onclick="doBioLogin()" style="width:100%;height:var(--control-h)"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '<span class="spin"></span>' : '지문으로 로그인') + '</button>' +
+      '<label style="display:flex;align-items:center;gap:var(--sp-2);font-size:var(--size-s);color:var(--ink);cursor:pointer"><input type="checkbox" id="chkBioAuto"' + (bioAutoGet(S.loginStaff) ? ' checked' : '') + ' onchange="bioAutoSet(S.loginStaff,this.checked)"><span>지문로그인 기본으로</span></label>' +
       '<span style="font-size:var(--size-s);color:var(--muted)">또는 아래 숫자판으로 PIN 입력</span>'
     : '';
   const loginKeyStyle = bioReady
@@ -1297,11 +1305,11 @@ function afterLogin() {
   try { const u = new URL(a, location.href); if (u.origin === location.origin && /\/eq\.html$/.test(u.pathname) && /^[2-9a-km-np-z]{12}$/.test(u.searchParams.get('eq') || '')) { location.href = u.href; return true; } } catch (e) {}
   return false;
 }
-function loggedIn(r, via) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; if (r.user && r.user.staff_id) { S.loginStaff = r.user.staff_id; store('ws_last_staff', r.user.staff_id); S.bioPrompt = (via !== 'bio') && isMobileBioCapable() && !bioHasLocal(r.user.staff_id) && !store('ws_bio_dismiss_' + r.user.staff_id); } S.pin = ''; S.sign = null; idleStart(); }
+function loggedIn(r, via) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; S.bioAutoSkip = false; S.bioAutoTried = false; if (r.user && r.user.staff_id) { S.loginStaff = r.user.staff_id; store('ws_last_staff', r.user.staff_id); S.bioPrompt = (via !== 'bio') && isMobileBioCapable() && !bioHasLocal(r.user.staff_id) && !store('ws_bio_dismiss_' + r.user.staff_id); } S.pin = ''; S.sign = null; idleStart(); }
 const OFFMSG = '이 기기에 저장했습니다. 신호가 잡히면 자동으로 보냅니다';   // 서버에 들어가기 전에는 「저장되었습니다」라고 하지 않음 (결정 222)
 function logoutAsk() { if (window.WS_OFFLINE && WS_OFFLINE.count() && !confirm('아직 전송되지 않은 저장 대기 ' + WS_OFFLINE.count() + '건이 있습니다. 로그아웃해도 이 기기에 남아 있다가, 본인이 다시 로그인하면 보냅니다. 로그아웃할까요?')) return; logout(); }
 if (window.WS_OFFLINE) { WS_OFFLINE.tokenFn = () => S.token; WS_OFFLINE.onSent = n => toast('저장 대기 ' + n + '건을 전송했습니다'); }
-function logout(expired) { idleStop(); store('ws_token', null); store('ws_main', null); SHELL.set(''); bootSeq++; S.token = ''; S.user = null; S.sign = null; S.pin = ''; S.view = 'login'; histReset(); render(); if (expired === 'idle') { const m = '10분간 입력이 없어 자동 로그아웃되었습니다.'; if ($('pinMsg')) $('pinMsg').textContent = m; toast(m); } else if (expired === true) toast('다시 로그인해 주세요.'); }
+function logout(expired) { idleStop(); arcStop(); const last = store('ws_last_staff') || (S.user && S.user.staff_id) || S.loginStaff || ''; if (last) store('ws_last_staff', last); S.loginStaff = last; S.bioAutoSkip = expired === undefined; S.bioAutoTried = false; store('ws_token', null); store('ws_main', null); SHELL.set(''); bootSeq++; S.token = ''; S.user = null; S.sign = null; S.pin = ''; S.view = 'login'; histReset(); render(); if (expired === 'idle') { const m = '10분간 입력이 없어 자동 로그아웃되었습니다.'; if ($('pinMsg')) $('pinMsg').textContent = m; toast(m); } else if (expired === true) toast('다시 로그인해 주세요.'); }
 
 /* ── PC 10분 무입력 자동 로그아웃 (결정 482) — 마우스 PC 화면에서만 동작, 휴대폰·태블릿은 미적용 ── */
 const IDLE_DEFAULT_MS = 10 * 60 * 1000;
@@ -1428,8 +1436,43 @@ async function boot(fromStart) {
   if (r.needSign) { S.sign = { mode: 'token', name: r.user.name, part: r.user.part, busy: false, msg: '' }; S.view = 'sign'; render(); return; }   // 표는 있는데 오늘 서명이 없음
   if (afterLogin()) return;
   idleStart();
+  arcStart();
   if (['login', 'loading', 'retry', 'sign'].indexOf(S.view) !== -1) go('main');
   else if (S.view === 'main') render();   // 먼저 보여 준 지난번 화면을 새 숫자로
+}
+let arcTimer = null, arcBusy = false, arcShownIds = '';
+function arcStop() { if (arcTimer) { clearInterval(arcTimer); arcTimer = null; } arcShownIds = ''; }
+function arcStart() {
+  if (!window.WS_API || !S.token || !S.user || S.user.role !== '소장' || isPcIdleTarget()) { arcStop(); return; }
+  checkArchiveNotices();
+  if (!arcTimer) arcTimer = setInterval(checkArchiveNotices, 30000);
+}
+function fmtGb(b) { const n = Number(b) || 0; return n >= 1073741824 ? (n / 1073741824).toFixed(2) + 'GB' : Math.round(n / 1048576) + 'MB'; }
+async function checkArchiveNotices() {
+  if (arcBusy || !window.WS_API || !S.token || !S.user || S.user.role !== '소장' || isPcIdleTarget()) return;
+  arcBusy = true;
+  try {
+    const r = await run('archiveNoticesGet', S.token);
+    if (!r || !r.ok || !Array.isArray(r.items) || !r.items.length) return;
+    const ids = r.items.map(x => x.id);
+    const key = ids.join(',');
+    if (key === arcShownIds && $('arcNoticeModal')) return;
+    arcShownIds = key;
+    const rows = r.items.map(x => {
+      const ttl = x.phase === 'started' ? '구글 드라이브 백업 시작' : x.phase === 'completed' ? '구글 드라이브 백업 완료' : '구글 드라이브 백업 확인';
+      const msg = x.phase === 'started'
+        ? '사진·PDF 용량(' + fmtGb(x.bytesBefore) + ')이 1.1GB를 넘어 최근 2일 제외 전체 백업을 시작했습니다.'
+        : '백업 완료: ' + x.movedCount + '건 이동 · 남은 용량 ' + fmtGb(x.bytesAfter) + (x.detail ? ' (' + x.detail + ')' : '');
+      return '<div style="padding:var(--sp-2) 0;border-bottom:1px solid var(--line)"><b style="font-size:var(--size-m);color:var(--ink)">' + h(ttl) + '</b><div style="font-size:var(--size-s);color:var(--sub);margin-top:2px">' + h(msg) + '</div>' + (x.createdAt ? '<small style="color:var(--muted)">' + h(x.createdAt) + '</small>' : '') + '</div>';
+    }).join('');
+    dialog('<div id="arcNoticeModal"><h3 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">저장소 자동 백업 알림</h3>' + rows +
+      '<div style="display:flex;justify-content:flex-end;margin-top:var(--sp-4)"><button type="button" class="btn pri" id="btnArcNoticeOk" onclick="ackArchiveNotices([' + ids.join(',') + '])">확인</button></div></div>');
+  } catch (e) {} finally { arcBusy = false; }
+}
+async function ackArchiveNotices(ids) {
+  closeDialog();
+  arcShownIds = '';
+  try { await run('archiveNoticesAck', S.token, ids); } catch (e) {}
 }
 function renderLoading() {
   return '<div class="wrap" style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3)"><span class="spin" style="color:var(--blue);width:32px;height:32px"></span><span style="color:var(--sub)">불러오는 중…</span></div>';

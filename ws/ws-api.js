@@ -62,6 +62,19 @@
     return raw;
   }
 
+  let lastQuotaChk = 0;
+  function maybeTriggerQuotaBackup(ext) {
+    if (!/^(jpg|jpeg|png|webp|pdf)$/.test(String(ext || '').toLowerCase())) return;
+    const now = Date.now();
+    if (now - lastQuotaChk < 30000) return;
+    lastQuotaChk = now;
+    rpc('ws_storage_quota_status', {}).then(st => {
+      if (st && st.over && !st.running && C.WS_GAS_URL) {
+        fetch(C.WS_GAS_URL + '?api=archiveQuota', { mode: 'no-cors' }).catch(() => {});
+      }
+    }).catch(() => {});
+  }
+
   const ALLOWED_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf', 'xlsx', 'dxf']);
   /** 버킷에 올리고 { path, url } — 경로는 영문·숫자만 (한글 경로는 Supabase가 받지 않음). 사진은 먼저 줄임 */
   async function upload(kind, blob, ext) {   // ext 를 주면 줄이지 않고 원본 그대로 (열화상 사진은 줄이면 온도 자료가 사라짐)
@@ -74,6 +87,7 @@
     const path = kind + '/' + k + '/' + rid() + '.' + e;
     const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
     if (error) throw new Error('파일을 올리지 못했습니다: ' + koErr(error));
+    maybeTriggerQuotaBackup(e);
     return { path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
   }
 
@@ -127,6 +141,9 @@
     bioRegister: (token, device, credId, publicKey, challenge, label) => rpc('ws_bio_register', { p_token: token, p_device: device, p_cred_id: credId, p_public_key: publicKey || '', p_challenge: challenge, p_label: label || '' }),
     bioRemove: (token, device) => rpc('ws_bio_remove', { p_token: token, p_device: device }),
     bioStatus: (token, device) => rpc('ws_bio_status', { p_token: token, p_device: device }),
+    storageQuotaStatus: () => rpc('ws_storage_quota_status', {}),
+    archiveNoticesGet: token => rpc('ws_archive_notices_get', { p_token: token }),
+    archiveNoticesAck: (token, ids) => rpc('ws_archive_notices_ack', { p_token: token, p_ids: ids || [] }),
     async bioLogin(staffId, device, credId, challenge, signPng) {
       let f = null;
       if (signPng) f = await upload('sign', dataUrlToBlob(signPng));
