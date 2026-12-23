@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.143"></script>
-<script>window.WS_VERSION = '0.26.143';</script>
-<script src="offline.js?v=0.26.143"></script>
-<script src="ws-api.js?v=0.26.143"></script>
+<script src="config.js?v=0.26.144"></script>
+<script>window.WS_VERSION = '0.26.144';</script>
+<script src="offline.js?v=0.26.144"></script>
+<script src="ws-api.js?v=0.26.144"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.143' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.144' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1463,7 +1463,8 @@ async function checkArchiveNotices() {
       const msg = x.phase === 'started'
         ? '사진·PDF 용량(' + fmtGb(x.bytesBefore) + ')이 1.1GB를 넘어 최근 2일 제외 전체 백업을 시작했습니다.'
         : '백업 완료: ' + x.movedCount + '건 이동 · 남은 용량 ' + fmtGb(x.bytesAfter) + (x.detail ? ' (' + x.detail + ')' : '');
-      return '<div style="padding:var(--sp-2) 0;border-bottom:1px solid var(--line)"><b style="font-size:var(--size-m);color:var(--ink)">' + h(ttl) + '</b><div style="font-size:var(--size-s);color:var(--sub);margin-top:2px">' + h(msg) + '</div>' + (x.createdAt ? '<small style="color:var(--muted)">' + h(x.createdAt) + '</small>' : '') + '</div>';
+      const prevTxt = x.phase === 'completed' ? ' · 이전 백업일시: ' + (x.prevCompletedAt || '없음 (첫 백업)') : '';
+      return '<div style="padding:var(--sp-2) 0;border-bottom:1px solid var(--line)"><b style="font-size:var(--size-m);color:var(--ink)">' + h(ttl) + '</b><div style="font-size:var(--size-s);color:var(--sub);margin-top:2px">' + h(msg) + '</div>' + (x.createdAt || prevTxt ? '<small style="color:var(--muted)">' + h((x.createdAt || '') + prevTxt) + '</small>' : '') + '</div>';
     }).join('');
     dialog('<div id="arcNoticeModal"><h3 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">저장소 자동 백업 알림</h3>' + rows +
       '<div style="display:flex;justify-content:flex-end;margin-top:var(--sp-4)"><button type="button" class="btn pri" id="btnArcNoticeOk" onclick="ackArchiveNotices([' + ids.join(',') + '])">확인</button></div></div>');
@@ -1843,9 +1844,28 @@ async function openSet() {
   S.set = null; go('set');
   try {
     const r = await call('adminStaff'); if (!r.ok) { toast(r.error); return back(); }
-    if (window.WS_API) { const k = await call('riskGet'); r.riskN = k && k.ok ? k.rows.length : null; }   // 위험성 목록은 Supabase 판에서만 (구글 판은 시트에서)
+    if (window.WS_API) {
+      const [k, sm] = await Promise.all([call('riskGet').catch(() => null), run('storageSummary').catch(() => null)]);
+      r.riskN = k && k.ok ? k.rows.length : null;
+      r.summary = sm && sm.ok ? sm : null;
+    }   // 위험성 목록·저장소 요약은 Supabase 판에서만
     S.set = r; if (S.view === 'set') render();
   } catch (e) {}
+}
+async function runManualBackup() {
+  if (!isBoss() || !window.WS_API || !S.token) return;
+  if (!confirm('지금 바로 구글드라이브로 백업하고 Supabase 저장소 파일을 오래된 날짜순으로 삭제할까요? (최근 2일 제외)')) return;
+  const b = $('btnSetBackupNow');
+  if (b) { b.disabled = true; b.textContent = '백업 중…'; }
+  try {
+    const r = await run('archiveManualNow', S.token);
+    if (r && r.ok === false) { toast(r.error || '즉시 백업을 시작하지 못했습니다.'); }
+    else { toast(r && r.done ? ('즉시 백업 완료 (' + (r.n || 0) + '건 이동)') : '즉시 백업을 시작했습니다. 완료되면 팝업으로 알려 드립니다.'); }
+  } catch (e) {
+    toast('즉시 백업 오류: ' + (e && e.message ? e.message : e));
+  } finally {
+    if (b) { b.disabled = false; b.textContent = '즉시 백업'; }
+  }
 }
 function renderSet() {
   const r = S.set;
@@ -1875,7 +1895,13 @@ function renderSet() {
     '<div class="card">' + r.staff.map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(x.part) + ' · ' + h(x.role) + ' · ' + h(x.staff_id) + '</small></span>' +
       '<button class="btn sm" onclick="staffDlg(\'' + x.staff_id + '\')">편집</button><button class="btn sm" onclick="staffPinDlg(\'' + x.staff_id + '\')">PIN 변경</button>' +
       (x.staff_id === S.user.staff_id ? '' : '<button class="btn sm warn" onclick="staffDel(\'' + x.staff_id + '\')">삭제</button>') + '</div>').join('') + '</div>' +
-    offHtml + bioHtml + devHtml + '</div>';
+    offHtml + bioHtml +
+    ((window.WS_API && isBoss()) ? '<h3 class="sth" style="margin-top:var(--sp-2)">저장소 백업</h3><div class="card strow" id="setBackupCard"><span class="fname"><b>Supabase 사진·PDF' +
+      (r.summary ? ' · ' + ((Number(r.summary.storageBytes) || 0) / 1073741824).toFixed(2) + ' / 1.00 GB' : '') +
+      '</b><small>최근 2일 제외 오래된 순으로 구글드라이브 백업 후 삭제' +
+      (r.summary && r.summary.lastBackupAt ? ' · 마지막 백업: ' + h(r.summary.lastBackupAt) : '') + '</small></span>' +
+      '<button class="btn sm pri" id="btnSetBackupNow" onclick="runManualBackup()">즉시 백업</button></div>' : '') +
+    devHtml + '</div>';
 }
 /* ── TBM 위험성 목록 편집 (Supabase 이관 3-6, 시안 docs/시안/WS-Supabase_위험성목록) — 목록 전체를 한 번에 저장 ── */
 async function openRisk() {

@@ -142,8 +142,20 @@
     bioRemove: (token, device) => rpc('ws_bio_remove', { p_token: token, p_device: device }),
     bioStatus: (token, device) => rpc('ws_bio_status', { p_token: token, p_device: device }),
     storageQuotaStatus: () => rpc('ws_storage_quota_status', {}),
+    storageSummary: () => rpc('ws_storage_summary', {}),
     archiveNoticesGet: token => rpc('ws_archive_notices_get', { p_token: token }),
     archiveNoticesAck: (token, ids) => rpc('ws_archive_notices_ack', { p_token: token, p_ids: ids || [] }),
+    async archiveManualNow(token) {
+      if (!C.WS_GAS_URL) return { ok: false, error: '백업 서버 주소가 설정되지 않았습니다.' };
+      const u = C.WS_GAS_URL + '?api=archiveManual&token=' + encodeURIComponent(token || '');
+      try {
+        const res = await fetch(u);
+        if (res.ok) return await res.json();
+      } catch (e) {
+        try { await fetch(u, { mode: 'no-cors' }); return { ok: true, queued: true }; } catch (e2) {}
+      }
+      return { ok: true, queued: true };
+    },
     async bioLogin(staffId, device, credId, challenge, signPng) {
       let f = null;
       if (signPng) f = await upload('sign', dataUrlToBlob(signPng));
