@@ -64,7 +64,7 @@
 
   let lastQuotaChk = 0;
   function maybeTriggerQuotaBackup(ext) {
-    if (!/^(jpg|jpeg|png|webp|pdf)$/.test(String(ext || '').toLowerCase())) return;
+    if (!/^(jpg|jpeg|png|webp|pdf|xlsx|dxf)$/.test(String(ext || '').toLowerCase())) return;
     const now = Date.now();
     if (now - lastQuotaChk < 30000) return;
     lastQuotaChk = now;
@@ -143,6 +143,7 @@
     bioStatus: (token, device) => rpc('ws_bio_status', { p_token: token, p_device: device }),
     storageQuotaStatus: () => rpc('ws_storage_quota_status', {}),
     storageSummary: () => rpc('ws_storage_summary', {}),
+    archiveProgressGet: token => rpc('ws_archive_progress_get', { p_token: token }),
     archiveNoticesGet: token => rpc('ws_archive_notices_get', { p_token: token }),
     archiveNoticesAck: (token, ids) => rpc('ws_archive_notices_ack', { p_token: token, p_ids: ids || [] }),
     async archiveManualNow(token) {
