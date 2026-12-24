@@ -157,6 +157,17 @@
       }
       return { ok: true, queued: true };
     },
+    async archiveStop(token) {
+      if (!C.WS_GAS_URL) return { ok: false, error: '백업 서버 주소가 설정되지 않았습니다.' };
+      const u = C.WS_GAS_URL + '?api=archiveStop&token=' + encodeURIComponent(token || '');
+      try {
+        const res = await fetch(u);
+        if (res.ok) return await res.json();
+      } catch (e) {
+        try { await fetch(u, { mode: 'no-cors' }); return { ok: true, stopped: true }; } catch (e2) {}
+      }
+      return { ok: true, stopped: true };
+    },
     async bioLogin(staffId, device, credId, challenge, signPng) {
       let f = null;
       if (signPng) f = await upload('sign', dataUrlToBlob(signPng));

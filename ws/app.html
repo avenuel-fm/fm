@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.147"></script>
-<script>window.WS_VERSION = '0.26.147';</script>
-<script src="offline.js?v=0.26.147"></script>
-<script src="ws-api.js?v=0.26.147"></script>
+<script src="config.js?v=0.26.148"></script>
+<script>window.WS_VERSION = '0.26.148';</script>
+<script src="offline.js?v=0.26.148"></script>
+<script src="ws-api.js?v=0.26.148"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.147' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.148' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1874,6 +1874,22 @@ async function openSet() {
     S.set = r; if (S.view === 'set') render();
   } catch (e) {}
 }
+async function stopManualBackup() {
+  if (!isBoss() || !window.WS_API || !S.token) return;
+  if (!confirm('진행 중인 백업을 중단할까요?')) return;
+  setBkStop();
+  const b = $('btnSetBackupStop');
+  if (b) { b.disabled = true; b.textContent = '중단 중…'; }
+  try {
+    const r = await run('archiveStop', S.token);
+    if (r && r.ok === false) return toast(r.error || '백업을 중단하지 못했습니다.');
+    if (S.set && S.set.progress) S.set.progress.running = false;
+    if (S.view === 'set') render();
+    toast('진행 중인 백업을 중단했습니다.');
+  } catch (e) {
+    toast('백업 중단 오류: ' + (e && e.message ? e.message : e));
+  }
+}
 async function runManualBackup() {
   if (!isBoss() || !window.WS_API || !S.token) return;
   if (!confirm('지금 바로 구글드라이브(시설팀 통합업무 › 20_업무지원)로 백업하고 Supabase 저장소 파일을 오래된 순으로 300MB 이하가 될 때까지 삭제할까요?')) return;
@@ -1937,7 +1953,7 @@ function renderSet() {
         (r.summary ? ' · ' + ((Number(r.summary.storageBytes) || 0) / 1073741824).toFixed(2) + ' / 1.00 GB' : '') +
         '</b><small>900MB 초과 시 300MB 이하까지 오래된 순 백업·삭제<br>백업 폴더: ' + h(drivePath) +
         (r.summary && r.summary.lastBackupAt ? '<br>마지막 백업: ' + h(r.summary.lastBackupAt) : '') + '</small></span>' +
-        '<button class="btn sm pri" id="btnSetBackupNow" onclick="runManualBackup()"' + (running ? ' disabled' : '') + '>' + (running ? '백업 중…' : '즉시 백업') + '</button></div>' + progBox + '</div>';
+        '<button class="btn sm ' + (running ? 'warn' : 'pri') + '" id="' + (running ? 'btnSetBackupStop' : 'btnSetBackupNow') + '" onclick="' + (running ? 'stopManualBackup()' : 'runManualBackup()') + '">' + (running ? '백업 중단' : '즉시 백업') + '</button></div>' + progBox + '</div>';
     })() : '') +
     devHtml + '</div>';
 }
