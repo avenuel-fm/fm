@@ -399,9 +399,11 @@
       const stores = [];
       for (const s of d.stores || []) {
         const meters = []; for (const m of s.meters) meters.push({ k: m.k, t: m.t, prev: m.prev, v: m.v, photo: d.kind === 'elec' ? await one(m.photo, 'jpg') : null });
-        stores.push({ k: s.k, name: s.name, signer: s.signer, sign: await one(s.sign, 'png'), meters });
+        stores.push({ k: s.k, name: s.name, floor: s.floor || '', signer: s.signer, sign: await one(s.sign, 'png'), meters });
       }
-      return rpc('ws_mt_save', { p_token: token, p_d: { kind: d.kind, ym: d.ym, removed: d.removed || [], stores } });
+      const pd = { kind: d.kind, ym: d.ym, removed: d.removed || [], stores };
+      if (Array.isArray(d.order)) pd.order = d.order;
+      return rpc('ws_mt_save', { p_token: token, p_d: pd });
     },
 
     /* ── 3-6 환경설정 (supabase/08_settings.sql, 소장만). 위험성 목록은 시트 대신 여기서 고침 ── */
