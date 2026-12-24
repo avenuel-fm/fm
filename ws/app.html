@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.149"></script>
-<script>window.WS_VERSION = '0.26.149';</script>
-<script src="offline.js?v=0.26.149"></script>
-<script src="ws-api.js?v=0.26.149"></script>
+<script src="config.js?v=0.26.150"></script>
+<script>window.WS_VERSION = '0.26.150';</script>
+<script src="offline.js?v=0.26.150"></script>
+<script src="ws-api.js?v=0.26.150"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -991,7 +991,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.149' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.150' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1448,6 +1448,14 @@ function arcStart() {
   if (!arcTimer) arcTimer = setInterval(checkArchiveNotices, 30000);
 }
 function fmtGb(b) { const n = Number(b) || 0; return n >= 1073741824 ? (n / 1073741824).toFixed(2) + 'GB' : Math.round(n / 1048576) + 'MB'; }
+function fmtElapsed(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if (s < 60) return s + '초';
+  const m = Math.floor(s / 60), r = s % 60;
+  if (m < 60) return m + '분' + (r ? ' ' + r + '초' : '');
+  const hr = Math.floor(m / 60), rm = m % 60;
+  return hr + '시간' + (rm ? ' ' + rm + '분' : '');
+}
 async function checkArchiveNotices() {
   if (arcBusy || !window.WS_API || !S.token || !S.user || S.user.role !== '소장' || isPcIdleTarget()) return;
   arcBusy = true;
@@ -1461,9 +1469,11 @@ async function checkArchiveNotices() {
     const rows = r.items.map(x => {
       const ttl = x.phase === 'started' ? '구글 드라이브 백업 시작' : x.phase === 'completed' ? '구글 드라이브 백업 완료' : '구글 드라이브 백업 확인';
       const msg = x.phase === 'started'
-        ? '전체 저장소 용량(' + fmtGb(x.bytesBefore) + ')이 900MB를 넘어 300MB 이하가 될 때까지 오래된 순 백업·삭제를 시작했습니다.' + (x.detail ? ' (' + x.detail + ')' : '')
-        : '백업 완료: ' + x.movedCount + '건 이동 · 남은 용량 ' + fmtGb(x.bytesAfter) + (x.detail ? ' (' + x.detail + ')' : '');
-      const prevTxt = x.phase === 'completed' ? ' · 이전 백업일시: ' + (x.prevCompletedAt || '없음 (첫 백업)') : '';
+        ? '전체 저장소 용량(' + fmtGb(x.bytesBefore) + ')이 80%를 넘어 최근 300MB만 남기고 오래된 순 백업·삭제를 시작했습니다.' + (x.detail ? ' (' + x.detail + ')' : '')
+        : '작업내용: ' + x.movedCount + '건 드라이브 백업 · 남은 용량 ' + fmtGb(x.bytesAfter) + (x.detail ? ' (' + x.detail + ')' : '');
+      const prevTxt = x.phase === 'completed'
+        ? (x.elapsedSec ? ' · 경과시간: ' + fmtElapsed(x.elapsedSec) : '') + ' · 이전 백업일시: ' + (x.prevCompletedAt || '없음 (첫 백업)')
+        : '';
       return '<div style="padding:var(--sp-2) 0;border-bottom:1px solid var(--line)"><b style="font-size:var(--size-m);color:var(--ink)">' + h(ttl) + '</b><div style="font-size:var(--size-s);color:var(--sub);margin-top:2px">' + h(msg) + '</div>' + (x.createdAt || prevTxt ? '<small style="color:var(--muted)">' + h((x.createdAt || '') + prevTxt) + '</small>' : '') + '</div>';
     }).join('');
     dialog('<div id="arcNoticeModal"><h3 style="margin:0 0 var(--sp-2);font-size:var(--size-l)">저장소 자동 백업 알림</h3>' + rows +
@@ -1957,7 +1967,7 @@ function renderSet() {
         : '';
       return '<h3 class="sth" style="margin-top:var(--sp-2)">저장소 백업</h3><div class="card" id="setBackupCard"><div class="strow"><span class="fname"><b>Supabase 저장소' +
         (r.summary ? ' · ' + ((Number(r.summary.storageBytes) || 0) / 1073741824).toFixed(2) + ' / 1.00 GB' : '') +
-        '</b><small>900MB 초과 시 300MB 이하까지 오래된 순 백업·삭제<br>백업 폴더: ' + h(drivePath) +
+        '</b><small>80% 초과 시 최근 300MB만 남기고 오래된 순 자동 백업·삭제<br>백업 폴더: ' + h(drivePath) +
         (r.summary && r.summary.lastBackupAt ? '<br>마지막 백업: ' + h(r.summary.lastBackupAt) : '') + '</small></span>' +
         '<button class="btn sm ' + (running ? 'warn' : 'pri') + '" id="' + (running ? 'btnSetBackupStop' : 'btnSetBackupNow') + '" onclick="' + (running ? 'stopManualBackup()' : 'runManualBackup()') + '">' + (running ? '백업 중단' : '즉시 백업') + '</button></div>' + progBox + '</div>';
     })() : '') +
