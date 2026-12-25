@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.154"></script>
-<script>window.WS_VERSION = '0.26.154';</script>
-<script src="offline.js?v=0.26.154"></script>
-<script src="ws-api.js?v=0.26.154"></script>
+<script src="config.js?v=0.26.155"></script>
+<script>window.WS_VERSION = '0.26.155';</script>
+<script src="offline.js?v=0.26.155"></script>
+<script src="ws-api.js?v=0.26.155"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -316,6 +316,12 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ph43 img{max-width:100%;max-height:100%;object-fit:contain}
 .ph2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 .dsheet .ph2 .ph43{height:min(22vh,180px)}
+.miss-grp{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.miss-gh{background:var(--tint);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+.miss-gh b{font-size:var(--size-m)}
+.miss-gh small{font-size:var(--size-s);color:var(--text-sub)}
+.miss-row{padding:var(--sp-2) var(--sp-3);border-top:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-2)}
+.miss-row:first-of-type{border-top:none}
 .sig{border:1px solid var(--line2);border-radius:var(--radius);min-height:64px;display:flex;align-items:center;justify-content:center;padding:var(--sp-1);background:var(--white)}
 .sig img{max-width:100%;max-height:90px}
 .key{min-height:60px;border-radius:var(--radius);border:1px solid var(--line2);background:var(--white);font-size:var(--size-xl);font-weight:500;cursor:pointer}
@@ -534,6 +540,9 @@ button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:n
 .ehli-chk input{width:20px;height:20px;accent-color:var(--navy);flex:none;margin:0}
 .ehli-chk span b{display:block;font-size:var(--size-m);color:var(--navy)}.ehli-chk span small{display:block;font-size:var(--size-s);color:var(--text-sub)}
 .ehli-tag{display:inline-flex;align-items:center;height:20px;padding:0 var(--sp-1);margin-left:var(--sp-1);border-radius:var(--radius);background:var(--navy);color:var(--white);font-size:var(--size-s);font-weight:500;white-space:nowrap;vertical-align:middle}
+.ehpop-box{border:1px solid var(--navy);border-radius:var(--radius);background:var(--tint);padding:var(--sp-3);margin-bottom:var(--sp-2)}
+.ehpop-box .ehpop-t{font-size:var(--size-s);font-weight:600;color:var(--navy);margin-bottom:var(--sp-2)}
+.ehpop-box small{display:block;font-size:var(--size-s);color:var(--text-sub);margin-top:var(--sp-1)}
 .ehtabs{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-3)}
 .ehkpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-3)}
 .ehkpi div{border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);padding:var(--sp-2) var(--sp-3)}
@@ -786,6 +795,7 @@ select.lgin{text-align:center;padding:0}
 .rwres{padding:0;overflow:hidden}.rwg{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3)}
 .rwt{position:relative;min-width:0}.rwim{display:flex;width:100%;border:1px solid var(--line2);padding:0;cursor:pointer}.rwim img{width:100%;height:100%}
 .rwcap{margin-top:2px;font-size:var(--size-xs,11px);line-height:1.3;color:var(--sub);overflow-wrap:anywhere}.rwno{color:var(--muted)}
+.rwcap-b{display:block;width:100%;padding:2px 0;border:0;background:none;text-align:left;font:inherit;cursor:pointer}.rwed{display:inline-block;margin-left:var(--sp-1);color:var(--navy);text-decoration:underline}.csacc.rwsub{padding-left:calc(var(--sp-3) + 14px)}
 .rwx{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;cursor:pointer}
 .rwv{position:fixed;inset:0;z-index:60;background:var(--white);display:flex;flex-direction:column}.rwvh{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line2);font-size:var(--size-s)}.rwvh span{flex:1;min-width:0}
 .rwvb{flex:1;overflow:auto;background:var(--tint)}.rwvb img{display:block;margin:0 auto}.rwvf{display:flex;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3) calc(var(--sp-2) + env(safe-area-inset-bottom));border-top:1px solid var(--line2)}
@@ -1016,7 +1026,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.154' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.155' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -3636,6 +3646,7 @@ function renderHyd() {
     '<div class="mnav"><button class="btn" aria-label="이전 달" ' + (prev ? 'onclick="loadHyd(\'' + prev + '\')"' : 'disabled') + '>‹</button><div><b style="font-size:var(--size-l)">' + ymLabel(st.ym) + '</b><small style="color:var(--muted)">입력 기간 ' + m + '/' + st.window.start + ' ~ ' + m + '/' + st.window.end + '</small></div><button class="btn" aria-label="다음 달" ' + (next ? 'onclick="loadHyd(\'' + next + '\')"' : 'disabled') + '>›</button></div>' +
     periodBanner(st, c, '곳') +
     '<div class="card legend"><span><span class="dot" style="background:var(--green)"></span>점검완료 <b>' + c.ok + '</b></span><span><span class="dot" style="background:var(--orange)"></span>이상 있음 <b>' + c.bad + '</b></span><span><span class="dot" style="background:var(--line)"></span>점검 전 <b>' + c.wait + '</b></span><span><span class="dot" style="background:var(--navy)"></span>미입력 <b>' + c.miss + '</b></span></div>' +
+    missListBtn('eq', st) +
     '<div class="card tree"><div class="tree-root">' + ymLabel(st.ym) + ' · 전체 ' + c.total + '곳 (소화전 ' + nk(st.items, 'hyd') + ' · 소화기 ' + nk(st.items, 'com') + ' · 공기호흡기 ' + nk(st.items, 'air') + ')</div>' +
     (floors || '<div style="padding:var(--sp-3) 0;color:var(--muted);font-size:var(--size-m)">이 달에 등록된 소화전·소화기·공기호흡기가 없습니다. ① QR 관리에서 등록해 주세요.</div>') + '</div>' +
     '<small style="text-align:center;color:var(--muted)">이 화면은 조회만 됩니다. 점검 입력은 소화전·공용부 소화기·공기호흡기에 붙어 있는 QR을 휴대폰으로 찍어서 합니다.</small>' +
@@ -4152,8 +4163,173 @@ function renderStatus() {
     '<div class="mnav"><button class="btn" aria-label="이전 달" ' + (prev ? 'onclick="loadStatus(\'' + prev + '\')"' : 'disabled') + '>‹</button><div><b style="font-size:var(--size-l)">' + ymLabel(st.ym) + '</b><small style="color:var(--muted)">입력 기간 ' + Number(st.ym.slice(5, 7)) + '/' + st.window.start + ' ~ ' + Number(st.ym.slice(5, 7)) + '/' + st.window.end + '</small></div><button class="btn" aria-label="다음 달" ' + (next ? 'onclick="loadStatus(\'' + next + '\')"' : 'disabled') + '>›</button></div>' +
     periodBanner(st, c) +
     '<div class="card legend"><span><span class="dot" style="background:var(--green)"></span>점검완료 <b>' + c.ok + '</b></span><span><span class="dot" style="background:var(--orange)"></span>이상 있음 <b>' + c.bad + '</b></span><span><span class="dot" style="background:var(--line)"></span>점검 전 <b>' + c.wait + '</b></span><span><span class="dot" style="background:var(--navy)"></span>미입력 <b>' + c.miss + '</b></span></div>' +
+    missListBtn('fe', st) +
     '<div class="card tree"><div class="tree-root">' + ymLabel(st.ym) + ' · 전체 ' + c.total + '대</div>' + (floors || '<div style="padding:var(--sp-3) 0;color:var(--muted);font-size:var(--size-m)">이 달에 등록된 소화기가 없습니다.</div>') + '</div>' +
     '<button class="btn" onclick="loadStatus(\'' + st.ym + '\')">새로고침</button></div>';
+}
+/* ── ②·③ 월별 점검 현황 미입력 리스트 보기 + PNG 파일 받기 ── */
+function missData(mode) {
+  const st = mode === 'fe' ? S.st : S.hq;
+  if (!st || !Array.isArray(st.items)) return null;
+  const pend = st.items.filter(i => i.state === 'miss' || i.state === 'wait');
+  const floors = [], byKind = { hyd: 0, com: 0, air: 0 };
+  let storeCount = 0;
+  FLOORS.forEach(fl => {
+    const flItems = pend.filter(i => i.floor === fl);
+    if (!flItems.length) return;
+    const groups = [];
+    if (mode === 'fe') {
+      const stores = [...new Set(flItems.map(i => i.store))];
+      stores.forEach(s => {
+        const list = flItems.filter(i => i.store === s);
+        const pfx = s + '-';
+        groups.push({ group: s, count: list.length, names: list.map(x => x.name.indexOf(pfx) === 0 ? x.name.slice(pfx.length) : x.name), fullNames: list.map(x => x.name) });
+      });
+      storeCount += stores.length;
+    } else {
+      ['hyd', 'com', 'air'].forEach(k => {
+        const list = flItems.filter(i => i.kind === k);
+        if (!list.length) return;
+        byKind[k] += list.length;
+        groups.push({ group: EQ_KIND[k], count: list.length, names: list.map(x => x.name), fullNames: list.map(x => x.name) });
+      });
+    }
+    floors.push({ floor: fl, total: flItems.length, groups });
+  });
+  return { mode, ym: st.ym, total: pend.length, floorCount: floors.length, storeCount, byKind, floors };
+}
+function missListBtn(mode, st) {
+  const pend = (st && st.items ? st.items : []).filter(i => i.state === 'miss' || i.state === 'wait');
+  const u = mode === 'fe' ? '대' : '곳';
+  if (!pend.length) return '<button class="btn" disabled>미입력 없음 (0' + u + ')</button>';
+  const sub = mode === 'fe'
+    ? new Set(pend.map(i => i.floor + '<' + i.store)).size + '개 매장 · ' + pend.length + '대'
+    : new Set(pend.map(i => i.floor)).size + '개 층 · ' + pend.length + '곳';
+  return '<button class="btn pri" onclick="openMissList(\'' + mode + '\')">미입력 리스트 보기 (' + sub + ')</button>';
+}
+function openMissList(mode) {
+  const d = missData(mode);
+  if (!d || !d.total) { toast('미입력 항목이 없습니다'); return; }
+  const u = mode === 'fe' ? '대' : '곳';
+  const sub = mode === 'fe'
+    ? '총 ' + d.floorCount + '개 층 · ' + d.storeCount + '개 매장 · ' + d.total + '대 미입력'
+    : '총 ' + d.total + '곳 (소화전 ' + d.byKind.hyd + ' · 공용부 소화기 ' + d.byKind.com + ' · 공기호흡기 ' + d.byKind.air + ')';
+  const body = d.floors.map(fl =>
+    '<div class="miss-grp"><div class="miss-gh"><b>' + h(fl.floor) + '</b><small>' +
+    (mode === 'fe' ? fl.groups.length + '개 매장 · ' + fl.total + '대' : fl.total + '곳') + '</small></div>' +
+    fl.groups.map(g =>
+      '<div class="miss-row"><div class="fname"><b>' + h(g.group) + '</b><small>' + h(g.fullNames.join(', ')) + '</small></div><span class="chip c-miss">' + g.count + u + '</span></div>'
+    ).join('') + '</div>'
+  ).join('');
+  dialog('<div class="dh"><div class="fname"><b style="font-size:var(--size-l)">' + ymLabel(d.ym) + ' 미입력 리스트</b><small>' + h(sub) + '</small></div><button class="back" onclick="closeDialog()" aria-label="닫기">✕</button></div>' +
+    '<div class="db"><div style="display:flex;flex-direction:column;gap:var(--sp-3);padding-top:var(--sp-3)">' + body + '</div></div>' +
+    '<div class="df"><button class="btn big" style="flex:1" onclick="closeDialog()">닫기</button><button class="btn big pri" style="flex:2" onclick="missListPng(\'' + mode + '\')">PNG 파일 받기</button></div>');
+  document.querySelector('#layer .dialog').classList.add('dsheet');
+}
+function missWrapLines(g, text, maxW) {
+  const words = String(text || '').split(', '), lines = [];
+  let cur = '';
+  const pushCharWrap = s => {
+    let t = '';
+    for (const ch of s) {
+      if (t && g.measureText(t + ch).width > maxW) { lines.push(t); t = ch; } else t += ch;
+    }
+    if (t) lines.push(t);
+  };
+  words.forEach((w, idx) => {
+    const piece = idx < words.length - 1 ? w + ', ' : w;
+    if (!cur) {
+      if (g.measureText(piece).width > maxW) pushCharWrap(piece.trim()); else cur = piece;
+    } else if (g.measureText(cur + piece).width <= maxW) {
+      cur += piece;
+    } else {
+      lines.push(cur.trim());
+      if (g.measureText(piece).width > maxW) { pushCharWrap(piece.trim()); cur = ''; } else cur = piece;
+    }
+  });
+  if (cur.trim()) lines.push(cur.trim());
+  return lines.length ? lines : [''];
+}
+function missDrawPng(d) {
+  const W = 960, PAD = 36, TW = W - PAD * 2, SC = 2;
+  const cols = d.mode === 'fe' ? [92, 220, 86, TW - 398] : [92, 168, 86, TW - 346];
+  const headers = d.mode === 'fe' ? ['층', '매장명', '대수', '미입력 소화기'] : ['층', '종류', '수량', '미입력 장비'];
+  const u = d.mode === 'fe' ? '대' : '곳';
+  const font = '"Noto Sans KR","Malgun Gothic",sans-serif';
+  const tmp = document.createElement('canvas').getContext('2d');
+  const rows = [];
+  d.floors.forEach(fl => fl.groups.forEach(gr => {
+    tmp.font = '600 15px ' + font;
+    const gLines = missWrapLines(tmp, gr.group, cols[1] - 20);
+    tmp.font = '400 14px ' + font;
+    const nLines = missWrapLines(tmp, gr.names.join(', '), cols[3] - 20);
+    const rh = Math.max(40, Math.max(gLines.length, nLines.length) * 21 + 18);
+    rows.push({ floor: fl.floor, gLines, count: gr.count + u, nLines, rh });
+  }));
+  const headH = 82, sumH = 44, thH = 40, footH = 38;
+  const tableH = thH + rows.reduce((s, r) => s + r.rh, 0);
+  const H = PAD + headH + 14 + sumH + 14 + tableH + footH + PAD;
+  const cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC;
+  const g = cv.getContext('2d'); g.scale(SC, SC);
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+  // 상단 제목
+  const nowK = new Date(Date.now() + 9 * 3600000).toISOString().replace('T', ' ').slice(0, 16);
+  const title = ymLabel(d.ym) + (d.mode === 'fe' ? ' 소화기 점검 미입력 리스트' : ' 소화전·소화기·공기호흡기 점검 미입력 리스트');
+  g.fillStyle = '#1E3A5F'; g.font = '700 24px ' + font; g.fillText(title, PAD, PAD + 28);
+  g.fillStyle = '#5F6B7A'; g.font = '400 14px ' + font; g.fillText('에비뉴엘 잠실점 시설팀', PAD, PAD + 56);
+  g.textAlign = 'right'; g.fillText('기준 ' + nowK, W - PAD, PAD + 56); g.textAlign = 'left';
+  g.fillStyle = '#1E3A5F'; g.fillRect(PAD, PAD + headH - 6, TW, 2);
+  // 요약 띠
+  const sumY = PAD + headH + 8;
+  g.fillStyle = '#F1F4F8'; g.fillRect(PAD, sumY, TW, sumH);
+  g.strokeStyle = '#D8DDE5'; g.lineWidth = 1; g.strokeRect(PAD + 0.5, sumY + 0.5, TW - 1, sumH - 1);
+  g.fillStyle = '#5F6B7A'; g.font = '600 15px ' + font; g.fillText('미입력 합계', PAD + 14, sumY + 28);
+  const sumTxt = d.mode === 'fe'
+    ? d.floorCount + '개 층 · ' + d.storeCount + '개 매장 · ' + d.total + '대'
+    : d.floorCount + '개 층 · 총 ' + d.total + '곳 (소화전 ' + d.byKind.hyd + ' · 공용부 소화기 ' + d.byKind.com + ' · 공기호흡기 ' + d.byKind.air + ')';
+  g.fillStyle = '#1E3A5F'; g.font = '700 16px ' + font; g.textAlign = 'right'; g.fillText(sumTxt, W - PAD - 14, sumY + 28); g.textAlign = 'left';
+  // 표 머리줄
+  let y = sumY + sumH + 14;
+  g.fillStyle = '#1E3A5F'; g.fillRect(PAD, y, TW, thH);
+  let x = PAD;
+  g.fillStyle = '#FFFFFF'; g.font = '600 15px ' + font;
+  headers.forEach((hd, i) => {
+    if (i === 0 || i === 2) { g.textAlign = 'center'; g.fillText(hd, x + cols[i] / 2, y + 26); g.textAlign = 'left'; }
+    else g.fillText(hd, x + 12, y + 26);
+    x += cols[i];
+  });
+  y += thH;
+  // 표 본문
+  rows.forEach((r, idx) => {
+    if (idx % 2 === 1) { g.fillStyle = '#F9FAFC'; g.fillRect(PAD, y, TW, r.rh); }
+    g.strokeStyle = '#D8DDE5'; g.lineWidth = 1;
+    let cx = PAD;
+    cols.forEach(cw => { g.strokeRect(cx + 0.5, y + 0.5, cw, r.rh); cx += cw; });
+    g.fillStyle = '#1E3A5F'; g.font = '700 15px ' + font; g.textAlign = 'center';
+    g.fillText(r.floor, PAD + cols[0] / 2, y + 26);
+    g.textAlign = 'left'; g.font = '600 15px ' + font;
+    r.gLines.forEach((ln, k) => g.fillText(ln, PAD + cols[0] + 10, y + 25 + k * 21));
+    g.textAlign = 'center'; g.font = '700 15px ' + font;
+    g.fillText(r.count, PAD + cols[0] + cols[1] + cols[2] / 2, y + 26);
+    g.textAlign = 'left'; g.fillStyle = '#2A3340'; g.font = '400 14px ' + font;
+    r.nLines.forEach((ln, k) => g.fillText(ln, PAD + cols[0] + cols[1] + cols[2] + 10, y + 25 + k * 21));
+    y += r.rh;
+  });
+  g.fillStyle = '#5F6B7A'; g.font = '400 13px ' + font; g.textAlign = 'right';
+  g.fillText('※ 에비뉴엘 잠실점 시설팀 업무지원 앱 출력', W - PAD, y + 28);
+  return cv;
+}
+async function missListPng(mode) {
+  const d = missData(mode);
+  if (!d || !d.total) { toast('미입력 항목이 없습니다'); return; }
+  try { if (document.fonts) await document.fonts.ready; } catch (e) {}
+  const url = missDrawPng(d).toDataURL('image/png');
+  const name = d.ym + (mode === 'fe' ? '_소화기_미입력리스트.png' : '_소화전공기호흡기_미입력리스트.png');
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  dialog('<div style="display:flex;align-items:center;margin-bottom:var(--sp-2)"><div class="fname"><b style="font-size:var(--size-l)">PNG 파일로 저장</b><small>' + h(name) + '</small></div><button class="back" onclick="closeDialog()" aria-label="닫기">✕</button></div>' +
+    '<img class="nwimg" id="missPngImg" src="' + url + '" alt="' + h(ymLabel(d.ym)) + ' 미입력 리스트">' +
+    '<div class="banner b-info" style="margin-top:var(--sp-2)">내려받기가 되지 않으면 위 그림을 <b>길게 눌러 「이미지 저장」</b>을 고르세요.</div>' +
+    '<div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-2)"><button class="btn big" style="flex:1" onclick="openMissList(\'' + mode + '\')">목록으로</button><a class="btn pri big" style="flex:2" href="' + url + '" download="' + h(name) + '">다시 내려받기</a></div>');
 }
 /* ── 매장별 소화기 수량 엑셀 올리기·내려받기 (결정 244) — 시트 이름 = 층, 칸 = NO · 브랜드명 · 소화기 개수.
    올리면 미리보기 뒤 부족한 만큼만 QR 소화기를 새로 등록(feAdd). 많은 것은 지우지 않고 「초과」로만 표시 */
@@ -4442,7 +4618,7 @@ async function detail(id) {
 }
 
 /* ── 전열필증 (WS_전열필증 15.3.20, 결정 96) ── */
-const EH_FLOORS = ['B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '팝업'];
+const EH_FLOORS = ['B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', 'POPUP'];
 const EH_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACkCAYAAAAQXiU7AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyJpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMC1jMDYxIDY0LjE0MDk0OSwgMjAxMC8xMi8wNy0xMDo1NzowMSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENTNS4xIFdpbmRvd3MiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6QUJCRkU2OTREM0Q0MTFFNzkxNjJEQ0ZENDg0NTA3NDUiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6QUJCRkU2OTVEM0Q0MTFFNzkxNjJEQ0ZENDg0NTA3NDUiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDpBQkJGRTY5MkQzRDQxMUU3OTE2MkRDRkQ0ODQ1MDc0NSIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDpBQkJGRTY5M0QzRDQxMUU3OTE2MkRDRkQ0ODQ1MDc0NSIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/Psnz4HoAABOSSURBVHja7J0LcFXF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';   // 롯데 CI — 규정 6×6mm, 프린터가 흑백이라 흑백으로 찍음
 const ehWide = () => window.innerWidth >= 1024;   // 그보다 좁은 PC·태블릿은 휴대폰처럼 매장 상자로
 let ehWas = null;
@@ -4451,6 +4627,8 @@ function ehSelIds() { return Object.keys(S.ehSel || {}).filter(k => S.ehSel[k]);
 function ehDate(d) { return String(d || '').replace(/-/g, '.'); }
 function ehW(w) { return w === '' || w == null ? '' : Number(w).toLocaleString('ko-KR'); }
 function ehToday() { const k = new Date(Date.now() + 9 * 3600e3); return k.toISOString().slice(0, 10); }
+function ehExpired(s) { return !!(s && s.pEnd && ehToday() > s.pEnd); }
+function ehPeriod(s) { return s && s.pEnd ? (s.pStart ? ehDate(s.pStart) + ' ~ ' : '~ ') + ehDate(s.pEnd) : ''; }
 async function openEh() { S.ehSel = {}; S.ehQ = ''; S.ehOpen = S.ehOpen || {}; go('eh'); await loadEh(S.ehFloor || '1F'); }
 async function loadEh(floor) { S.ehBusy = true; render(); try { ehSet(await call('ehList', floor)); } finally { S.ehBusy = false; render(); } }
 function ehSet(r) {
@@ -4462,7 +4640,8 @@ function ehSet(r) {
 }
 function ehStore(id) { return S.eh.stores.find(s => s.id === id); }
 function ehItem(id) { for (const s of S.eh.stores) { const i = s.items.find(x => x.id === id); if (i) return Object.assign({ store: s }, i); } return null; }
-function ehFloorGo(f) { if (S.eh && f === S.eh.floor) return; S.ehSel = {}; loadEh(f); }
+function ehClearSel() { S.ehSel = {}; render(); }
+function ehFloorGo(f) { if (S.eh && f === S.eh.floor) return; S.ehSel = {}; S.ehQ = ''; loadEh(f); }
 function ehJump(f, id) { S.ehQ = ''; S.ehCur = id; S.ehOpen[id] = true; if (S.eh.floor !== f) { S.ehSel = {}; loadEh(f); } else render(); }
 function ehTog(id) { S.ehOpen[id] = !S.ehOpen[id]; S.ehCur = id; render(); }
 function ehPick(id, on) { S.ehSel[id] = on; render(); }
@@ -5256,6 +5435,7 @@ function ehBody() {
       body += '<div class="ehsum"><span><b>' + h(r.floor) + '</b> 매장 ' + fl.stores + '곳 · 기기 ' + fl.items + '대</span>' +
         '<button class="btn sm" onclick="ehLiDlg()">리튬배터리 집계</button>' +
         (CAN_PRINT ? '<button class="btn sm" onclick="ehExportDlg()">엑셀 내려받기</button><button class="btn sm" onclick="ehImportDlg(' + !r.empty + ')">' + (r.empty ? '엑셀 가져오기' : '엑셀 다시 가져오기') + '</button>' : '') +
+        '<button class="btn sm warn" onclick="ehStoreDelPick()"' + (r.stores.length ? '' : ' disabled') + '>매장 삭제</button>' +
         '<button class="btn sm" onclick="ehStoreDlg()">＋ 매장 추가</button></div>';
       if (!r.stores.length) body += '<div class="banner b-gray">' + (r.empty ? '아직 전열기기가 없습니다. ' + (CAN_PRINT ? '[엑셀 가져오기]로 관리대장을 옮기거나 ' : 'PC에서 관리대장 엑셀을 가져오거나 ') + '[＋ 매장 추가]로 시작하세요.' : '이 층에 매장이 없습니다.') + '</div>';
       else body += ehWide() ? ehPc(r) : r.stores.map(ehCard).join('');
@@ -5271,16 +5451,16 @@ function ehRowM(i) {
     '<span class="ehw">' + ehW(i.w) + '<small> W</small></span><button class="btn sm ehed" onclick="ehItemDlg(\'' + i.id + '\')" aria-label="' + h(i.no) + ' 편집">✎</button></div>';
 }
 function ehCard(s) {
-  const open = !!S.ehOpen[s.id], all = s.items.length && s.items.every(i => S.ehSel[i.id]);
+  const open = !!S.ehOpen[s.id], all = s.items.length && s.items.every(i => S.ehSel[i.id]), exp = ehExpired(s), per = ehPeriod(s);
   return '<div class="store ehst" id="st_' + s.id + '"><div class="ehsh"><input type="checkbox" aria-label="' + h(s.name) + ' 기기 모두 고르기" ' + (all ? 'checked' : '') + ' onchange="ehPickStore(\'' + s.id + '\')"' + (s.items.length ? '' : ' disabled') + '>' +
-    '<button class="ehsn" onclick="ehTog(\'' + s.id + '\')" aria-expanded="' + open + '"><b>' + h(s.name) + '</b><span class="ehcnt">' + s.items.length + '대</span><span class="ehchev' + (open ? ' up' : '') + '"></span></button>' +
+    '<button class="ehsn" onclick="ehTog(\'' + s.id + '\')" aria-expanded="' + open + '"><b>' + h(s.name) + '</b>' + (exp ? '<span class="ehli-tag">기간만료</span>' : per ? '<span class="ehcnt">~' + h(ehDate(s.pEnd)) + '</span>' : '') + '<span class="ehcnt">' + s.items.length + '대</span><span class="ehchev' + (open ? ' up' : '') + '"></span></button>' +
     '<button class="btn sm ehmore" onclick="ehStoreMenu(\'' + s.id + '\')" aria-label="' + h(s.name) + ' 매장 메뉴">⋯</button></div>' +
-    (open ? s.items.map(ehRowM).join('') + '<div class="ehadd"><button class="btn" onclick="ehItemDlg(\'\',\'' + s.id + '\')">＋ 이 매장에 기기 추가</button></div>' : '') + '</div>';
+    (open ? (per ? '<div style="padding:var(--sp-1) var(--sp-3);font-size:var(--size-s);color:var(--text-sub);border-top:1px solid var(--line3)">사용기한: <b>' + h(per) + '</b>' + (exp ? ' · <span class="ehli-tag">기간만료 · 사용불가</span>' : '') + '</div>' : '') + s.items.map(ehRowM).join('') + '<div class="ehadd"><button class="btn" onclick="ehItemDlg(\'\',\'' + s.id + '\')">＋ 이 매장에 기기 추가</button></div>' : '') + '</div>';
 }
 function ehPc(r) {
-  const s = ehStore(S.ehCur) || r.stores[0], selN = ehSelIds().length, all = s.items.length && s.items.every(i => S.ehSel[i.id]);
-  return '<div class="ehpc"><div class="card ehside">' + r.stores.map(x => '<button class="ehsrow' + (x.id === s.id ? ' on' : '') + '" onclick="S.ehCur=\'' + x.id + '\';render()" title="' + h(x.name) + '"><span>' + h(x.name) + '</span><small>' + x.items.length + '대</small></button>').join('') + '</div>' +
-    '<div class="card ehpanel"><div class="ehph"><div class="fname"><small>' + h(r.floor) + ' · 매장번호 ' + s.no + '</small><b>' + h(s.name) + ' <span class="ehcnt">' + s.items.length + '대</span></b></div>' +
+  const s = ehStore(S.ehCur) || r.stores[0], selN = ehSelIds().length, all = s.items.length && s.items.every(i => S.ehSel[i.id]), exp = ehExpired(s), per = ehPeriod(s);
+  return '<div class="ehpc"><div class="card ehside">' + r.stores.map(x => '<button class="ehsrow' + (x.id === s.id ? ' on' : '') + '" onclick="S.ehCur=\'' + x.id + '\';render()" title="' + h(x.name) + '"><span>' + h(x.name) + (ehExpired(x) ? ' <span class="ehli-tag">만료</span>' : '') + '</span><small>' + x.items.length + '대</small></button>').join('') + '</div>' +
+    '<div class="card ehpanel"><div class="ehph"><div class="fname"><small>' + h(r.floor) + ' · 매장번호 ' + s.no + (per ? ' · 사용기한 ' + h(per) : '') + '</small><b>' + h(s.name) + ' <span class="ehcnt">' + s.items.length + '대</span>' + (exp ? '<span class="ehli-tag">기간만료 · 사용불가</span>' : '') + '</b></div>' +
     '<div class="ehacts"><button class="btn" onclick="ehItemDlg(\'\',\'' + s.id + '\')">＋ 기기 추가</button>' +
     '<button class="btn" onclick="ehListPrint(\'' + s.id + '\')"' + (s.items.length ? '' : ' disabled') + '>리스트 출력</button>' +
     '<button class="btn pri" onclick="ehPrint()"' + (selN ? '' : ' disabled') + '>' + ICON.print + ' 필증 출력 (' + selN + ')</button>' +
@@ -5292,43 +5472,64 @@ function ehPc(r) {
       : '<div class="banner b-gray">기기가 없습니다. [＋ 기기 추가]로 넣으세요.</div>') + '</div></div>';
 }
 
-/* 매장 추가 · 이름 바꾸기 · 삭제 */
+/* 매장 추가 · 이름/기간 바꾸기 · 삭제 */
+function ehStorePopSync() {
+  const f = $('esF') ? $('esF').value : (S.eh && S.eh.floor);
+  const box = $('esPopBox');
+  if (box) box.style.display = f === 'POPUP' ? '' : 'none';
+}
 function ehStoreDlg(id) {
-  const s = id ? ehStore(id) : null;
-  dialog('<h2 class="ehdh">' + (s ? '매장 이름 바꾸기' : '매장 추가') + '</h2>' +
-    (s ? '<p class="ehdp">' + h(S.eh.floor) + ' · 매장번호 ' + s.no + ' (관리번호는 그대로)</p>' : '<label class="ehf">층<select id="esF" class="inp">' + EH_FLOORS.map(f => '<option' + (f === S.eh.floor ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></label>') +
+  const s = id ? ehStore(id) : null, fl = S.eh.floor, isPop = fl === 'POPUP';
+  const ps = s ? (s.pStart || '') : ehToday(), pe = s ? (s.pEnd || '') : '';
+  dialog('<h2 class="ehdh">' + (s ? (isPop ? 'POPUP 매장 수정' : '매장 이름 바꾸기') : '매장 추가') + '</h2>' +
+    (s ? '<p class="ehdp">' + h(fl) + ' · 매장번호 ' + s.no + ' (관리번호는 그대로)</p>' : '<label class="ehf">층<select id="esF" class="inp" onchange="ehStorePopSync()">' + EH_FLOORS.map(f => '<option' + (f === fl ? ' selected' : '') + '>' + f + '</option>').join('') + '</select></label>') +
     '<label class="ehf">매장명<input id="esN" class="inp" maxlength="30" value="' + h(s ? s.name : '') + '" placeholder="예: 발렌티노"></label>' +
+    '<div id="esPopBox" class="ehpop-box" style="' + (isPop ? '' : 'display:none') + '"><div class="ehpop-t">POPUP 사용기간 (종료일 필수)</div>' +
+    '<div class="ehtwo"><label class="ehf" style="margin:0">시작일<input id="esPS" class="inp" type="date" value="' + h(ps) + '"></label><label class="ehf" style="margin:0">종료일 (사용기한)<input id="esPE" class="inp" type="date" value="' + h(pe) + '"></label></div>' +
+    '<small>종료일이 지나면 필증 QR을 찍을 때 「사용불가」로 표시됩니다.</small></div>' +
     '<small style="color:var(--muted)">' + (s ? '' : '매장번호는 그 층의 다음 번호로 자동으로 붙습니다.') + '</small>' +
     '<div id="esM" role="alert" class="ehmsg"></div>' +
     '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="esB" class="btn big pri" style="flex:2" onclick="ehStoreSaveGo(\'' + (id || '') + '\')">저장</button></div>');
   setTimeout(() => { const n = $('esN'); if (n) n.focus(); }, 50);
 }
 async function ehStoreSaveGo(id) {
-  const d = { id: id, name: $('esN').value, floor: id ? '' : $('esF').value };
+  const fl = id ? S.eh.floor : $('esF').value;
+  const d = { id: id, name: $('esN').value, floor: id ? '' : fl };
+  if (fl === 'POPUP') { d.pStart = $('esPS') ? $('esPS').value : ''; d.pEnd = $('esPE') ? $('esPE').value : ''; }
   $('esB').disabled = true;
   try {
     const r = await call('ehStoreSave', d);
     if (!r.ok) { $('esM').textContent = r.error; $('esB').disabled = false; return; }
     closeDialog(); const s = r.stores.find(x => x.name === d.name.trim().replace(/\s+/g, ' '));
     if (s) { S.ehCur = s.id; S.ehOpen[s.id] = true; }
-    ehSet(r); toast(id ? '매장 이름을 바꿨습니다' : '「' + d.name.trim() + '」 매장 추가');
+    ehSet(r); toast(id ? '매장 정보를 저장했습니다' : '「' + d.name.trim() + '」 매장 추가');
   } catch (e) { $('esB').disabled = false; }
 }
 function ehStoreMenu(id) {
-  const s = ehStore(id);
-  dialog('<h2 class="ehdh">' + h(s.name) + '</h2><p class="ehdp">' + h(S.eh.floor) + ' · 매장번호 ' + s.no + ' · 기기 ' + s.items.length + '대</p>' +
-    '<div class="list"><button class="btn big" onclick="ehStoreDlg(\'' + id + '\')">매장 이름 바꾸기</button>' +
+  const s = ehStore(id), per = ehPeriod(s);
+  dialog('<h2 class="ehdh">' + h(s.name) + '</h2><p class="ehdp">' + h(S.eh.floor) + ' · 매장번호 ' + s.no + ' · 기기 ' + s.items.length + '대' + (per ? '<br>사용기한: ' + h(per) : '') + '</p>' +
+    '<div class="list"><button class="btn big" onclick="ehStoreDlg(\'' + id + '\')">' + (S.eh.floor === 'POPUP' ? '매장 이름 · 기간 수정' : '매장 이름 바꾸기') + '</button>' +
     '<button class="btn big warn" onclick="ehStoreDelDlg(\'' + id + '\')">매장 삭제</button>' +
     '<button class="btn big" onclick="closeDialog()">닫기</button></div>');
 }
+function ehStoreDelPick() {
+  const list = (S.eh && S.eh.stores) || [];
+  if (!list.length) return toast('이 층에 삭제할 매장이 없습니다.');
+  const curId = list.some(s => s.id === S.ehCur) ? S.ehCur : list[0].id;
+  dialog('<h2 class="ehdh">매장 삭제</h2><p class="ehdp">' + h(S.eh.floor) + '에서 삭제할 매장을 골라 주세요.</p>' +
+    '<label class="ehf">매장 선택<select id="esDel" class="inp">' +
+    list.map(s => '<option value="' + h(s.id) + '"' + (s.id === curId ? ' selected' : '') + '>' + h(s.name) + ' (기기 ' + s.items.length + '대)</option>').join('') +
+    '</select></label>' +
+    '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="sdpB" class="btn big warn" style="flex:2" onclick="ehStoreDelDlg($(\'esDel\').value)">매장 삭제</button></div>');
+}
 function ehStoreDelDlg(id) {
-  const s = ehStore(id);
+  const s = ehStore(id); if (!s) return;
   dialog('<h2 class="ehdh">「' + h(s.name) + '」 매장 삭제</h2><p class="ehdp">이 매장과 <b>기기 ' + s.items.length + '대의 필증</b>이 목록에서 빠집니다. 붙어 있는 필증 QR을 찍으면 「삭제된 필증」으로 나옵니다. 시트 기록은 남습니다.</p>' +
     '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="sdB" class="btn big warn" style="flex:2" onclick="ehStoreDelGo(\'' + id + '\')">매장 삭제</button></div>');
 }
 async function ehStoreDelGo(id) {
   $('sdB').disabled = true;
-  try { const r = await call('ehStoreDelete', id); closeDialog(); if (!r.ok) return toast(r.error); toast('매장 삭제 · 기기 ' + r.count + '대'); ehSet(r); } catch (e) { $('sdB').disabled = false; }
+  try { const r = await call('ehStoreDelete', id); closeDialog(); if (!r.ok) return toast(r.error); S.ehSel = {}; toast('매장 삭제 · 기기 ' + r.count + '대'); ehSet(r); } catch (e) { $('sdB').disabled = false; }
 }
 
 /* 기기 추가 · 편집 (관리번호 자동) */
@@ -5375,11 +5576,13 @@ function ehUrl(token) { return ((S.eh && S.eh.execUrl) || EXEC_URL) + '?eh=' + t
 function ehLabel(i) {
   const q = qrImage(i.token, 16.6, ehUrl(i.token), 'L');
   const v = (t, mm, max, wide) => '<div class="v' + (wide ? ' wd' : '') + '" style="font-size:' + ehFit(t, mm, max) + 'pt">' + h(t) + '</div>';
-  return '<div class="ehl' + (i.li ? ' ehli' : '') + '"><div class="ehlh"><img class="ehlogo" src="' + EH_LOGO + '" alt=""><div class="ehlt"><b>전열기기 신고필증</b><span>롯데백화점 에비뉴엘 월드타워점</span></div></div>' +
+  const pe = i.store && i.store.pEnd ? ehDate(i.store.pEnd) : '';
+  const bar = i.li && pe ? '리튬배터리 · 기한 ~' + pe : pe ? '사용기한 ~' + pe + ' (기간 후 사용불가)' : i.li ? '리튬배터리 사용' : '';
+  return '<div class="ehl' + (bar ? ' ehli' : '') + '"><div class="ehlh"><img class="ehlogo" src="' + EH_LOGO + '" alt=""><div class="ehlt"><b>전열기기 신고필증</b><span>롯데백화점 에비뉴엘 월드타워점</span></div></div>' +
     '<div class="ehg"><div class="k">관리번호</div>' + v(i.no, 32, 9, 1) + '<div class="k">사용장소</div>' + v(i.store.name, 32, 7.6, 1) + '<div class="k">책임자</div>' + v(i.m1, 32, 7.6, 1) +
     '<div class="k">승인일자</div>' + v(ehDate(i.date), 15.4, 7.6) + '<div class="q"><img src="' + q.src + '" style="width:' + q.mm + 'mm;height:' + q.mm + 'mm" alt=""></div>' +
     '<div class="k">용량(W)</div>' + v(ehW(i.w) + ' W', 15.4, 7.6) + '<div class="k">승인</div>' + v('시설소장', 15.4, 7.6) + '</div>' +
-    (i.li ? '<div class="ehlibar">리튬배터리 사용</div>' : '') + '</div>';
+    (bar ? '<div class="ehlibar">' + h(bar) + '</div>' : '') + '</div>';
 }
 function ehPrint() {
   if (typeof QRCode === 'undefined') return toast('QR 도구를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.');
@@ -5398,14 +5601,17 @@ function ehDoPrint(one) {
   const ids = one ? S.ehPv.slice(0, 1) : S.ehPv;
   $('print').innerHTML = '<style>@page{size:50mm 50mm;margin:0}</style>' + ids.map(ehItem).filter(Boolean).map(ehLabel).join('');
   closeDialog();
-  setTimeout(() => window.print(), 300);
-  if (!one) call('ehPrinted', ids, S.eh.floor).then(r => { if (r && r.ok) ehSet(r); }).catch(() => {});
+  setTimeout(() => {
+    window.print();
+    if (!one) { S.ehSel = {}; render(); }
+  }, 300);
+  if (!one) call('ehPrinted', ids, S.eh.floor).then(r => { S.ehSel = {}; if (r && r.ok) ehSet(r); else render(); }).catch(() => { S.ehSel = {}; render(); });
 }
 
 /* 엑셀 「전열기 관리대장」 가져오기 (처음 한 번, PC) */
 function ehImportDlg(re) {
   S.ehX = null; S.ehRe = !!re;
-  dialog('<h2 class="ehdh">' + (re ? '엑셀 다시 가져오기' : '엑셀 가져오기 (처음 한 번)') + '</h2><p class="ehdp">「전열기 관리대장.xlsx」를 고르면 층 시트(B3F~6F·팝업)의 매장·기기를 읽습니다. 파일은 올리지 않고 읽은 내용만 저장합니다.</p>' +
+  dialog('<h2 class="ehdh">' + (re ? '엑셀 다시 가져오기' : '엑셀 가져오기 (처음 한 번)') + '</h2><p class="ehdp">「전열기 관리대장.xlsx」를 고르면 층 시트(B3F~6F·POPUP)의 매장·기기를 읽습니다. 파일은 올리지 않고 읽은 내용만 저장합니다.</p>' +
     (re ? '<div class="banner b-red" style="margin-bottom:var(--sp-2)">지금 들어 있는 매장·기기를 <b>모두 지우고</b> 새 엑셀 내용으로 바꿉니다. 앱에서 따로 추가·수정한 것도 엑셀에 없으면 사라집니다. 관리번호가 같은 기기는 QR이 그대로라 붙은 필증은 계속 씁니다.</div>' : '') +
     '<label class="btn" style="width:100%;min-height:64px;border-style:dashed;color:var(--blue);position:relative">' + ICON.clip + ' 엑셀 파일(.xlsx) 고르기<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="ehXFile(this)" style="position:absolute;width:1px;height:1px;opacity:0"></label>' +
     '<div id="ehXo" style="margin-top:var(--sp-3)"></div>');
@@ -5416,7 +5622,7 @@ async function ehXFile(el) {
   try {
     await loadXlsx();
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }), sheets = {};
-    wb.SheetNames.filter(n => /^(B[1-3]F?|[1-6]F|팝업)$/.test(n.trim())).forEach(n => {
+    wb.SheetNames.filter(n => /^(B[1-3]F?|[1-6]F|POPUP|팝업)$/i.test(n.trim())).forEach(n => {
       sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }).map(r => r.slice(0, 12).some(x => String(x).trim()) ? r.slice(0, 12).map(x => String(x)) : []);
     });
     const r = await call('ehImport', sheets, false);
@@ -5441,7 +5647,7 @@ function ehListHtml(floor, s) {
   const liN = s.items.filter(i => i.li).length;
   return '<div class="ehlp"><div class="ehlp-h"><div><h2>매장 전열기기 관리 리스트</h2><small>롯데백화점 에비뉴엘 월드타워점 시설팀</small></div><small>출력일: ' + h(ehDate(ehToday())) + '</small></div>' +
     '<div class="ehlp-m"><div><small>층 / 매장명</small><b>' + h(floor) + ' · ' + h(s.name) + ' (' + h(floor) + '-' + s.no + ')</b></div>' +
-    '<div><small>등록 기기</small><b>총 ' + s.items.length + '대</b></div>' +
+    '<div><small>등록 기기</small><b>총 ' + s.items.length + '대' + (s.pEnd ? ' · ~' + h(ehDate(s.pEnd)) : '') + '</b></div>' +
     '<div><small>총 용량</small><b>' + ehW(totW) + ' W (' + (totW / 1000).toFixed(1) + ' kW)</b></div>' +
     '<div><small>화재 주의</small><b>' + (liN ? '리튬배터리 ' + liN + '대 사용' : '해당 없음') + '</b></div></div>' +
     '<table><thead><tr><th>No</th><th>관리번호</th><th>기기명</th><th>용량(W)</th><th>제조사</th><th>책임자(정/부)</th><th>승인일자</th><th>비고</th></tr></thead><tbody>' +
@@ -5459,7 +5665,10 @@ function ehDoListPrint() {
   if (!S.ehLp) return;
   $('print').innerHTML = '<style>@page{size:A4 portrait;margin:12mm}</style>' + ehListHtml(S.ehLp.floor, S.ehLp.store);
   closeDialog();
-  setTimeout(() => window.print(), 300);
+  setTimeout(() => {
+    window.print();
+    if (ehSelIds().length) { S.ehSel = {}; render(); }
+  }, 300);
 }
 
 /* 매장명 비교 규칙: 같은 층에서 띄어쓰기·영문 대소문자 무시하고 비교(표기 차이는 따로 표시) */
@@ -5546,7 +5755,7 @@ function ehRenderLiDlg() {
 function ehExportDlg() {
   const fl = S.eh ? S.eh.floor : '1F';
   dialog('<h2 class="ehdh">엑셀 내려받기 (.xlsx)</h2><p class="ehdp">삭제된 기기는 빼고, 현재 사용 중인 기기만 엑셀 파일로 저장합니다.</p>' +
-    '<label class="ehopt"><input type="radio" name="ehex" value="all" checked><span><b>전체 층 관리대장 (추천)</b><small>요약 시트 + 층별 시트(B3~6F·팝업) 전체 저장</small></span></label>' +
+    '<label class="ehopt"><input type="radio" name="ehex" value="all" checked><span><b>전체 층 관리대장 (추천)</b><small>요약 시트 + 층별 시트(B3~6F·POPUP) 전체 저장</small></span></label>' +
     '<label class="ehopt"><input type="radio" name="ehex" value="floor"><span><b>현재 보고 있는 층만 (' + h(fl) + ')</b><small>' + h(fl) + ' 매장·기기만 빠르게 저장</small></span></label>' +
     '<label class="ehopt"><input type="radio" name="ehex" value="li"><span><b>리튬배터리 사용 매장 집계만</b><small>층별 집계 시트 + 리튬배터리 기기 목록 시트 (화재주의 보고용)</small></span></label>' +
     '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="ehExB" class="btn big pri" style="flex:2" onclick="ehExportGo()">엑셀 내려받기</button></div>');
@@ -5990,6 +6199,7 @@ async function csMakePdf(k, secs) {
 /* ── 서류작업 › 위험작업신청서 (WS_위험작업신청서, 결정 236): 손으로 쓴 신청서를 찍는 대로 저장 · 일자별 4열 · 검색 · 확대 · 인쇄 A4 ── */
 const RW_FLOORS = ['B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '10F', '외곽'];   // 서버 ws_rw_floors 와 같게
 function rwToday() { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function rwCutDay(n) { const d = new Date(); d.setDate(d.getDate() - n); const p = x => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
 async function openRw() {
   S.rw = S.rw || { list: null, q: '', qv: '', day: rwToday(), co: '', floor: '', open: {}, keys: [], admin: false };
   go('rw'); await loadRw();
@@ -6002,24 +6212,44 @@ async function loadRw() {
 }
 function rwDays(list) { const g = []; list.forEach(x => { const l = g[g.length - 1]; if (l && l.day === x.day) l.list.push(x); else g.push({ day: x.day, list: [x] }); }); return g; }
 function rwDay(d) { return d.slice(0, 4) + '-' + d.slice(5, 7) + '-' + d.slice(8, 10); }
-function rwCap(x) { return '<div class="rwcap">' + (x.co ? h(x.co) : '<span class="rwno">(업체 미입력)</span>') + (x.floor ? ' · ' + h(x.floor) : '') + '<br>' + h(x.at) + '</div>'; }
+function rwCap(x) {
+  return '<button type="button" class="rwcap rwcap-b" onclick="rwEdit(\'' + x.id + '\')" aria-label="문구 수정">' +
+    (x.co ? h(x.co) : '<span class="rwno">(업체 미입력)</span>') + (x.floor ? ' · ' + h(x.floor) : '') +
+    '<br>' + h(x.at) + '<span class="rwed">수정</span></button>';
+}
 function rwTile(x) {
   return '<div class="rwt"><button type="button" class="ph43 rwim" onclick="rwView(\'' + x.id + '\')" aria-label="사진 크게 보기"><img src="' + h(x.src) + '" loading="lazy" alt="위험작업신청서 ' + h(x.day) + '"></button>' +
     (S.rw.admin ? '<button type="button" class="rwx" onclick="rwDel(\'' + x.id + '\')" aria-label="사진 지우기">✕</button>' : '') + rwCap(x) + '</div>';
 }
+function rwDayHtml(d, defOpen, cls) {
+  const k = S.rw, open = d.day in k.open ? k.open[d.day] : defOpen;
+  return '<button type="button" class="csacc' + (cls ? ' ' + cls : '') + (open ? ' on' : '') + '" aria-expanded="' + open + '" onclick="rwAcc(\'' + d.day + '\',' + (defOpen ? 1 : 0) + ')"><b>' + rwDay(d.day) + '</b><span class="csn">' + d.list.length + '장</span><span class="csar" aria-hidden="true"></span></button>' +
+    (open ? '<div class="rwg">' + d.list.map(rwTile).join('') + '</div>' : '');
+}
 function rwResHtml() {
   const k = S.rw; if (!k.list) return '<div class="banner b-gray">불러오는 중…</div>';
   if (!k.list.length) return '<div class="banner b-gray">' + (k.q ? '찾는 사진이 없습니다' : '저장된 사진이 없습니다. 위 버튼으로 신청서를 찍어 주세요') + '</div>';
-  return rwDays(k.list).map((d, i) => {
-    const open = d.day in k.open ? k.open[d.day] : i === 0;
-    return '<button class="csacc' + (open ? ' on' : '') + '" aria-expanded="' + open + '" onclick="rwAcc(\'' + d.day + '\')"><b>' + rwDay(d.day) + '</b><span class="csn">' + d.list.length + '장</span><span class="csar" aria-hidden="true"></span></button>' +
-      (open ? '<div class="rwg">' + d.list.map(rwTile).join('') + '</div>' : '');
-  }).join('');
+  const days = rwDays(k.list);
+  if (k.q) return days.map((d, i) => rwDayHtml(d, i === 0, '')).join('');
+  const cut = rwCutDay(14), recent = [], older = [];
+  days.forEach(d => (d.day >= cut ? recent : older).push(d));
+  const mons = [];
+  older.forEach(d => {
+    const m = d.day.slice(0, 7); let M = mons.find(y => y.m === m);
+    if (!M) mons.push(M = { m, n: 0, days: [] });
+    M.days.push(d); M.n += d.list.length;
+  });
+  return recent.map((d, i) => rwDayHtml(d, i === 0, '')).join('') +
+    mons.map(M => {
+      const key = 'm:' + M.m, open = key in k.open ? k.open[key] : false;
+      return '<button type="button" class="csacc whmo' + (open ? ' on' : '') + '" aria-expanded="' + open + '" onclick="rwAcc(\'' + key + '\',0)"><b>' + M.m.slice(0, 4) + '년 ' + Number(M.m.slice(5)) + '월</b><span class="csn">' + M.n + '장</span><span class="csar" aria-hidden="true"></span></button>' +
+        (open ? M.days.map((d, j) => rwDayHtml(d, j === 0, 'rwsub')).join('') : '');
+    }).join('');
 }
 function rwJobs() { return window.WS_OFFLINE ? WS_OFFLINE.list().filter(j => j.kind === 'rw_add' && j.state !== 'failed') : []; }
 function rwPendHtml() { const n = rwJobs().length; return n ? '<div class="banner b-warn rwpend">올리기 대기 중 ' + n + '장 — 연결되면 자동으로 올라갑니다 <button class="btn sm" onclick="rwFlush()">지금 올리기</button></div>' : ''; }
 function rwRedraw() { const k = S.rw, a = $('rwRes'), b = $('rwPend'); if (a) a.innerHTML = rwResHtml(); if (b) b.innerHTML = rwPendHtml(); const c = $('rwN'); if (c && k.list) c.textContent = k.list.length; }
-function rwAcc(d) { const k = S.rw, cur = d in k.open ? k.open[d] : (k.list[0] && k.list[0].day === d); k.open[d] = !cur; rwRedraw(); }
+function rwAcc(key, defOpen) { const k = S.rw, cur = key in k.open ? k.open[key] : !!defOpen; k.open[key] = !cur; rwRedraw(); }
 function renderRw() {
   const k = S.rw, fl = RW_FLOORS.map(f => '<button type="button" class="rwfl' + (k.floor === f ? ' on' : '') + '" aria-pressed="' + (k.floor === f) + '" onclick="rwFloor(\'' + f + '\')">' + f + '</button>').join('');
   const pick = cam => '<label class="btn' + (cam ? ' pri' : '') + '">' + (cam ? ICON.cam + ' 사진찍기' : ICON.folder + ' 갤러리에서 선택') + '<input type="file" accept="image/*"' + (cam ? ' capture="environment"' : ' multiple') + ' hidden onchange="rwAdd(this)"></label>';
@@ -6029,7 +6259,7 @@ function renderRw() {
     '<label class="rwlb">업체명 · 매장명 (직접 입력, 선택)</label><input id="rwCo" class="inp" maxlength="30" placeholder="예: OO인테리어" value="' + h(k.co) + '" oninput="S.rw.co=this.value">' +
     '<label class="rwlb">위치 (선택)</label><div class="rwfls">' + fl + '</div><small class="rwhint">비워 둬도 저장됩니다. 이후 저장하는 사진에 같은 값이 붙습니다.</small></div>' +
     '<div id="rwPend">' + rwPendHtml() + '</div>' +
-    '<div class="cssec">' + (k.q ? '「' + h(k.q) + '」 검색 결과' : '최근 60일') + ' · <span id="rwN">' + (k.list ? k.list.length : '…') + '</span>장</div>' +
+    '<div class="cssec">' + (k.q ? '「' + h(k.q) + '」 검색 결과' : '최근 15일 · 이전 월별') + ' · <span id="rwN">' + (k.list ? k.list.length : '…') + '</span>장</div>' +
     '<div id="rwRes" class="card rwres">' + rwResHtml() + '</div>' +
     '<div class="nwbar"><button class="btn" onclick="rwPrint()">' + ICON.print + '인쇄 A4</button></div></div>';
 }
@@ -6080,20 +6310,71 @@ async function rwDel(id) {
 function rwView(id) { const k = S.rw, i = k.list.findIndex(x => x.id === id); if (i < 0) return; k.v = { i, z: 1 }; rwViewDraw(); }
 function rwViewDraw() {
   const k = S.rw, v = k.v, x = k.list[v.i];
-  $('layer').innerHTML = '<div class="rwv" role="dialog" aria-modal="true"><div class="rwvh"><span>' + h(rwDay(x.day)) + ' · ' + h(x.co || '(업체 미입력)') + (x.floor ? ' · ' + h(x.floor) : '') + ' · ' + h(x.at) + '</span><button class="btn sm" onclick="rwClose()">닫기</button></div>' +
+  $('layer').innerHTML = '<div class="rwv" role="dialog" aria-modal="true"><div class="rwvh"><span>' + h(rwDay(x.day)) + ' · ' + h(x.co || '(업체 미입력)') + (x.floor ? ' · ' + h(x.floor) : '') + ' · ' + h(x.at) + '</span><button type="button" class="btn sm" onclick="rwEdit(\'' + x.id + '\')">수정</button><button type="button" class="btn sm" onclick="rwClose()">닫기</button></div>' +
     '<div class="rwvb"><img src="' + h(x.src) + '" style="width:' + v.z * 100 + '%" alt="신청서 사진"></div>' +
     '<div class="rwvf"><button class="btn sm" onclick="rwNav(-1)"' + (v.i ? '' : ' disabled') + '>이전</button><button class="btn sm" onclick="rwZoom(-0.5)" aria-label="작게">−</button><b>' + Math.round(v.z * 100) + '%</b><button class="btn sm" onclick="rwZoom(0.5)" aria-label="크게">＋</button><button class="btn sm" onclick="rwNav(1)"' + (v.i < k.list.length - 1 ? '' : ' disabled') + '>다음</button></div></div>';
 }
 function rwClose() { S.rw.v = null; closeDialog(); }
 function rwNav(d) { const v = S.rw.v; v.i = Math.max(0, Math.min(S.rw.list.length - 1, v.i + d)); v.z = 1; rwViewDraw(); }
 function rwZoom(d) { const v = S.rw.v; v.z = Math.max(1, Math.min(4, v.z + d)); rwViewDraw(); }
-/* 인쇄 = A4 세로. 지금 화면에 보이는 사진(검색 결과)을 일자별로, 한 줄 4장 */
+/* 저장된 사진 문구(날짜·업체명·위치) 수정 */
+function rwEdit(id) {
+  const k = S.rw, x = k && k.list && k.list.find(y => y.id === id); if (!x) return;
+  k.ed = { id: x.id, day: x.day, co: x.co || '', floor: x.floor || '', fromView: !!k.v, busy: false };
+  rwEditDraw();
+}
+function rwEditDraw() {
+  const e = S.rw.ed; if (!e) return;
+  const fl = RW_FLOORS.map(f => '<button type="button" class="rwfl' + (e.floor === f ? ' on' : '') + '" aria-pressed="' + (e.floor === f) + '" onclick="rwEdFloor(\'' + f + '\')">' + f + '</button>').join('');
+  dialog('<h2 class="ehdh">신청서 문구 수정</h2>' +
+    '<label class="rwlb" for="rwEdDay">날짜 태그</label><input id="rwEdDay" class="inp" type="date" value="' + h(e.day) + '" onchange="S.rw.ed.day=this.value">' +
+    '<label class="rwlb" for="rwEdCo">업체명 · 매장명</label><input id="rwEdCo" class="inp" maxlength="30" placeholder="예: OO인테리어" value="' + h(e.co) + '" oninput="S.rw.ed.co=this.value" onkeydown="if(event.key===\'Enter\')rwEditSave()">' +
+    '<label class="rwlb">위치 (선택)</label><div class="rwfls">' + fl + '</div>' +
+    '<div class="ehda"><button type="button" class="btn big" style="flex:1" onclick="rwEditClose()">취소</button><button type="button" class="btn pri big" style="flex:1" onclick="rwEditSave()"' + (e.busy ? ' disabled' : '') + '>저장</button></div>');
+}
+function rwEdFloor(f) { const e = S.rw.ed; if (!e) return; e.floor = e.floor === f ? '' : f; rwEditDraw(); }
+function rwEditClose() {
+  const k = S.rw, e = k && k.ed; k.ed = null;
+  if (e && e.fromView) rwView(e.id); else closeDialog();
+}
+async function rwEditSave() {
+  const k = S.rw, e = k && k.ed; if (!e || e.busy) return;
+  e.busy = true; rwEditDraw();
+  const r = await call('rwUpdate', e.id, e.day, e.co.trim(), e.floor);
+  e.busy = false;
+  if (!r.ok) { rwEditDraw(); return toast(r.error || '수정하지 못했습니다'); }
+  const i = k.list.findIndex(x => x.id === r.item.id);
+  if (i >= 0) k.list[i] = r.item;
+  k.list.sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : 0);
+  k.ed = null; rwRedraw();
+  if (e.fromView) rwView(r.item.id); else closeDialog();
+  toast('수정했습니다');
+}
+/* 현재 화면에 펼쳐져(활성화) 있는 날짜 묶음만 추림 */
+function rwOpenDays() {
+  const k = S.rw; if (!k || !k.list || !k.list.length) return [];
+  const days = rwDays(k.list), isOn = (key, def) => key in k.open ? k.open[key] : def;
+  if (k.q) return days.filter((d, i) => isOn(d.day, i === 0));
+  const cut = rwCutDay(14), recent = [], older = [];
+  days.forEach(d => (d.day >= cut ? recent : older).push(d));
+  const out = recent.filter((d, i) => isOn(d.day, i === 0)), mons = [];
+  older.forEach(d => {
+    const m = d.day.slice(0, 7); let M = mons.find(y => y.m === m);
+    if (!M) mons.push(M = { m, days: [] }); M.days.push(d);
+  });
+  mons.forEach(M => { if (isOn('m:' + M.m, false)) M.days.forEach((d, j) => { if (isOn(d.day, j === 0)) out.push(d); }); });
+  return out;
+}
+/* 인쇄 = A4 세로. 현재 펼쳐져 있는(활성화된) 날짜의 사진만 일자별로, 한 줄 4장 */
 function rwPrint() {
   const k = S.rw; if (!k.list || !k.list.length) return toast('인쇄할 사진이 없습니다');
+  const days = rwOpenDays();
+  if (!days.length) return toast('인쇄할 날짜를 먼저 펼쳐 주세요');
+  const total = days.reduce((s, d) => s + d.list.length, 0);
   $('print').innerHTML = '<style>@page{size:A4;margin:10mm}.rwpr{font-family:"Noto Sans KR",sans-serif;color:#000}.rwpr h1{font-size:15pt;margin:0 0 1mm}.rwpr h2{font-size:11pt;margin:4mm 0 2mm;border-bottom:.3mm solid #000}' +
     '.rwpr .g{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}.rwpr .t{break-inside:avoid;font-size:7pt;line-height:1.3}.rwpr .b{aspect-ratio:4/3;background:#eceff3;display:flex;align-items:center;justify-content:center}.rwpr img{max-width:100%;max-height:100%;display:block}</style>' +
-    '<div class="rwpr"><h1>위험작업신청서</h1><div style="font-size:8pt">에비뉴엘 잠실점 시설팀 · ' + (k.q ? '검색: ' + h(k.q) + ' · ' : '') + '출력 ' + rwToday() + ' · ' + k.list.length + '장</div>' +
-    rwDays(k.list).map(d => '<h2>' + rwDay(d.day) + ' (' + d.list.length + '장)</h2><div class="g">' + d.list.map(x => '<div class="t"><div class="b"><img src="' + h(x.src) + '" alt=""></div>' + (x.co ? h(x.co) : '(업체 미입력)') + (x.floor ? ' · ' + h(x.floor) : '') + ' ' + h(x.at.slice(6)) + '</div>').join('') + '</div>').join('') + '</div>';
+    '<div class="rwpr"><h1>위험작업신청서</h1><div style="font-size:8pt">에비뉴엘 잠실점 시설팀 · ' + (k.q ? '검색: ' + h(k.q) + ' · ' : '') + '출력 ' + rwToday() + ' · ' + total + '장</div>' +
+    days.map(d => '<h2>' + rwDay(d.day) + ' (' + d.list.length + '장)</h2><div class="g">' + d.list.map(x => '<div class="t"><div class="b"><img src="' + h(x.src) + '" alt=""></div>' + (x.co ? h(x.co) : '(업체 미입력)') + (x.floor ? ' · ' + h(x.floor) : '') + ' ' + h(x.at.slice(6)) + '</div>').join('') + '</div>').join('') + '</div>';
   const im = [...$('print').querySelectorAll('img')];
   Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => setTimeout(() => window.print(), 100));
 }

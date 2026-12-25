@@ -127,6 +127,7 @@ function themeLabel() { return themeDark() ? '밝게' : '어둡게'; }
 (function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var row = function (k, x) { return '<tr><th>' + k + '</th><td>' + esc(x) + '</td></tr>'; };
+  var per = function (a, b) { return (a ? String(a).replace(/-/g, '.') + ' ~ ' : '~ ') + String(b).replace(/-/g, '.'); };
   var bad = function (e, no) { return '<div class="banner">' + esc(e) + (no ? '<br><small>' + esc(no) + '</small>' : '') + '</div>'; };
   var out = document.getElementById('b');
   var m = location.search.match(/[?&]eh=([^&#]*)/), qr = m ? decodeURIComponent(m[1]) : '';
@@ -137,8 +138,11 @@ function themeLabel() { return themeDark() ? '밝게' : '어둡게'; }
     var v = r.data, i = v.item || {};
     out.innerHTML = v.ok
       ? '<table class="eht">' + row('관리번호', i.no) + row('사용장소', i.floor + ' · ' + i.store) + row('기기명', i.name) + row('용량', i.w ? Number(i.w).toLocaleString() + ' W' : '') +
-        row('제조사', i.maker) + row('책임자', i.m1 + (i.m2 ? ' / ' + i.m2 : '')) + row('승인일자', String(i.date).replace(/-/g, '.')) + (i.li ? row('배터리', '리튬배터리 사용') : '') + row('승인', '시설소장') + '</table>'
-      : bad(v.error, v.no);
+        row('제조사', i.maker) + row('책임자', i.m1 + (i.m2 ? ' / ' + i.m2 : '')) + row('승인일자', String(i.date).replace(/-/g, '.')) +
+        (i.pEnd ? row('사용기한', per(i.pStart, i.pEnd)) : '') + (i.li ? row('배터리', '리튬배터리 사용') : '') + row('승인', '시설소장') + '</table>'
+      : (v.expired
+        ? '<div class="banner"><b>사용불가 (사용기한 만료)</b><br>' + esc(v.error) + '<br><small>' + esc(v.no) + ' · ' + esc(v.floor + ' ' + v.store) + ' · 사용기한 ' + esc(per(v.pStart, v.pEnd)) + '</small></div>'
+        : bad(v.error, v.no));
   }).catch(function (e) { out.innerHTML = bad('필증 정보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); });
 })();
 </script>

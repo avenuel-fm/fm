@@ -354,6 +354,7 @@
       let blob; try { blob = dataUrlToBlob(dataUri); } catch (e) { return { ok: false, error: '사진을 읽지 못했습니다. 다시 찍어 주세요.' }; }
       return rpc('ws_rw_add', { p_token: token, p_day: day || '', p_co: co || '', p_floor: floor || '', p_file: await upload('risk_photo', blob, 'jpg'), p_cid: cid || '' });
     },
+    rwUpdate: (token, id, day, co, floor) => rpc('ws_rw_update', { p_token: token, p_id: String(id || ''), p_day: day || '', p_co: co || '', p_floor: floor || '' }),
     rwDelete: (token, id) => rpc('ws_rw_delete', { p_token: token, p_id: String(id || '') }),
 
     /* ── 주간/야간 작업내역 (supabase/26_workhist.sql): 사진은 버킷 dw_photo/ 에 먼저 — 화면이 이미 줄여 보내므로 그대로 ── */
@@ -515,7 +516,7 @@
   }
 
   /* ── 전열기 관리대장 엑셀 → 매장·기기 (Code.gs ehParse_ · ehW_ · ehDate_ 그대로) ── */
-  const EH_FLOORS = ['B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '팝업'], EH_NO = /^(B[1-3]|[1-6]F|팝업)-(\d+)-(\d+)$/;
+  const EH_FLOORS = ['B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', 'POPUP'], EH_NO = /^(B[1-3]|[1-6]F|POPUP|팝업)-(\d+)-(\d+)$/;
   const clean = (s, max) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
   const ehSeq = no => { const m = EH_NO.exec(no); return m ? Number(m[3]) : 0; };
   function ehW(s) { const m = /\d+(\.\d+)?/.exec(String(s).replace(/,/g, '')); return m ? m[0] : ''; }
@@ -529,9 +530,9 @@
   function ehParse(sheets) {
     const stores = [], key = {}, items = [];
     Object.keys(sheets).forEach(sn => {
-      const fm = /^(B[1-3])F?$|^([1-6]F)$|^(팝업)$/.exec(String(sn).trim());
+      const fm = /^(B[1-3])F?$|^([1-6]F)$|^(POPUP|팝업)$/i.exec(String(sn).trim());
       if (!fm) return;
-      const floor = fm[1] || fm[2] || fm[3], rows = sheets[sn] || [];
+      const floor = fm[1] || fm[2] || 'POPUP', rows = sheets[sn] || [];
       let cur = null, col = null;
       rows.forEach((r, i) => {
         const c = (r || []).map(x => String(x == null ? '' : x).trim());
