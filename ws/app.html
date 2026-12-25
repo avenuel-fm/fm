@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.153"></script>
-<script>window.WS_VERSION = '0.26.153';</script>
-<script src="offline.js?v=0.26.153"></script>
-<script src="ws-api.js?v=0.26.153"></script>
+<script src="config.js?v=0.26.154"></script>
+<script>window.WS_VERSION = '0.26.154';</script>
+<script src="offline.js?v=0.26.154"></script>
+<script src="ws-api.js?v=0.26.154"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -963,7 +963,9 @@ select.lgin{text-align:center;padding:0}
 .mtm{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)}.mts{padding:var(--sp-2);margin-bottom:var(--sp-3);scroll-margin-top:84px}.mts.w{padding:0;overflow:hidden}.mts-body{padding:var(--sp-2)}
 .mtf{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}.mtf .inp{flex:1;min-width:0}.mtf .btn{flex:none;padding:0 var(--sp-3)}.mtf .btn.on{background:var(--tint);border-color:var(--navy);color:var(--navy);font-weight:600}
 .mtn{display:flex;gap:var(--sp-1);margin-bottom:var(--sp-2)}.mtn .inp{flex:1;min-width:0}
-.mtn-b{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);background:var(--navy);color:var(--white)}.mtn-b .fl{font-size:var(--size-s);font-weight:700;padding-right:var(--sp-2);border-right:1px solid #4A698E;flex:none}.mtn-b .nm{font-size:16px;font-weight:700}
+.mtn-b{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);background:var(--navy);color:var(--white)}.mtn-b .mtfl-tag{font-size:var(--size-s);font-weight:700;padding-right:var(--sp-2);border-right:1px solid #4A698E;color:var(--white);flex:none}.mtn-b .nm{font-size:16px;font-weight:700;min-width:0}.mtn-b .mtmeta{margin-left:auto;font-size:12px;color:var(--white);opacity:.9;white-space:nowrap;flex:none}
+.mte-grid{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--sp-3);align-items:start}.mte-grid small:first-child{margin-top:0}
+.mtnote{margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--line)}.mtnote small{display:block;color:var(--text-sub);margin:0 0 var(--sp-1)}
 .mtg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}@media (min-width:768px){.mtg{grid-template-columns:repeat(4,minmax(0,1fr))}}.mtg.w{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mtc{min-width:0}.mtc small{display:block;color:var(--text-sub);margin-top:var(--sp-1)}.mtc .whim img{width:100%;height:100%;object-fit:cover;cursor:pointer}.mtg.w .dfph .dfcam{width:94%;padding:0}
 .mth{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-1);min-height:32px;margin-bottom:var(--sp-1)}.mth select{min-width:0;flex:1}.mth .mttype{font-size:var(--size-m);font-weight:700;line-height:1.2}
@@ -992,11 +994,12 @@ select.lgin{text-align:center;padding:0}
 .mtmgr-chk{display:inline-flex;align-items:center;gap:4px;min-height:var(--control-h);padding:0 var(--sp-2);border:1px solid var(--line);border-radius:var(--radius);background:var(--white);font-size:var(--size-s);cursor:pointer;user-select:none}
 .mtmgr-chk input{width:16px;height:16px;margin:0;accent-color:var(--navy)}.mtmgr-chk.on{background:var(--tint);border-color:var(--navy)}
 .mtmgr-del{flex:none;padding:0 var(--sp-3);border-color:var(--error);color:var(--error)}
-@media (max-width:640px){.mtmgr-row{padding:var(--sp-2);gap:var(--sp-1)}.mtmgr-grip{width:24px}.mtmgr-fl{width:72px}.mtmgr-nm{flex:1 1 calc(100% - 110px)}.mtmgr-types{flex:1}.mtmgr-chk{flex:1;justify-content:center;padding:0 var(--sp-1)}.mtmgr-del{padding:0 var(--sp-2)}}
+.mtmgr-row.elec{align-items:flex-end}.mtmgr-mulw{display:flex;flex-direction:column;gap:2px;width:76px;flex:none}.mtmgr-mulw small{font-size:11px;color:var(--text-sub);line-height:1.2;text-align:center}.mtmgr-mul{width:100%;text-align:right}.mtmgr-kind{width:84px;min-height:var(--control-h);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--sp-2);background:var(--white);font-size:var(--size-m);flex:none}
+@media (max-width:640px){.mtmgr-row{padding:var(--sp-2);gap:var(--sp-1)}.mtmgr-grip{width:24px}.mtmgr-fl{width:72px}.mtmgr-nm{flex:1 1 calc(100% - 110px)}.mtmgr-row.elec .mtmgr-nm{flex:1 1 calc(100% - 106px)}.mtmgr-mulw{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-mulw small{text-align:left}.mtmgr-kind{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-types{flex:1}.mtmgr-chk{flex:1;justify-content:center;padding:0 var(--sp-1)}.mtmgr-del{padding:0 var(--sp-2)}}
 .mtfsep{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-3) 0 var(--sp-2);color:var(--navy);font-weight:700;font-size:var(--size-m)}.mtfsep::after{content:'';flex:1;height:2px;background:var(--navy)}.mtfsep:first-child{margin-top:0}
 .mtl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.mtl td,.mtl th{border-bottom:1px solid var(--line);padding:9px var(--sp-2);text-align:right;overflow-wrap:anywhere}
 .mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-3)}
-.mtl .n{text-align:left}.mtl.w th.n{width:32%}.mtl.w th:nth-child(2),.mtl.w th:nth-child(3),.mtl.w th:nth-child(4){width:18%}.mtl.w th:last-child,.mtl.w td:last-child{width:14%;text-align:center;padding-right:var(--sp-3)}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.mtl .n{text-align:left}.mtl.w th.n{width:32%}.mtl.w th:nth-child(2),.mtl.w th:nth-child(3),.mtl.w th:nth-child(4){width:18%}.mtl.w th:last-child,.mtl.w td:last-child{width:14%;text-align:center;padding-right:var(--sp-3)}.mtl.e th.n{width:42%}.mtl.e th:nth-child(2),.mtl.e td:nth-child(2){width:14%;text-align:center}.mtl.e th:nth-child(3){width:24%}.mtl.e th:last-child,.mtl.e td:last-child{width:20%;padding-right:var(--sp-3)}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
 .mtl tr.mtfl td{background:var(--tint);color:var(--navy);font-weight:600;font-size:var(--size-s);text-align:left;padding:6px var(--sp-3);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}.mtl tr.mtfl:first-of-type td{border-top:1px solid var(--line)}
 .mtl .mtdel-col{width:64px;text-align:center;padding-right:var(--sp-3)}.mtl .mtdel-inline{min-height:30px;padding:0 var(--sp-2);font-size:var(--size-s);border-color:var(--error);color:var(--error);width:auto;text-align:center}
 @media (max-width:600px){.mtl td,.mtl th{padding:9px var(--sp-1)}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl.w th:last-child,.mtl.w td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}}
@@ -1013,7 +1016,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.153' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.154' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -6802,8 +6805,11 @@ function mtZone(s) { const fl = mtFloor(s); if (fl) return MT_ZONE1.includes(fl)
 function mtTypeCls(t) { return t === '냉수' ? 't-c' : t === '온수' ? 't-h' : t === '환수' ? 't-r' : ''; }
 const MT_NUM = /^(\d{1,9}(\.\d{1,3})?)?$/;
 function mtKey() { return Math.random().toString(36).slice(2, 10); }
-function mtMeter(t) { return { k: mtKey(), t: t || '', prev: '', v: '', broken: false, photo: null }; }
-function mtStore(kind) { return { k: mtKey(), name: '', floor: '', signer: '', sign: null, meters: kind === 'water' ? MT_TYPES.map(mtMeter) : [mtMeter(MT_NAMES[0])] }; }
+function mtMeter(t) { return { k: mtKey(), t: t || '', mul: '', prev: '', v: '', broken: false, photo: null }; }
+function mtStore(kind) {
+  const m = kind === 'water' ? MT_TYPES.map(mtMeter) : [Object.assign(mtMeter(MT_NAMES[0]), { mul: '1' })];
+  return { k: mtKey(), name: '', floor: '', note: '', signer: '', sign: null, meters: m };
+}
 function openMeter() {
   if (!window.WS_API) return toast('계량기 검침은 바로가기 앱(Supabase)에서만 열립니다');
   go('meter');
@@ -6813,7 +6819,7 @@ function renderMeter() {
   return topbar('점검 ›', '계량기 검침') + '<div class="wrap list">' + R('elec', MT_KIND.elec, '사진 · 검침값 · 엑셀 받기') + R('water', MT_KIND.water, '냉수·온수·환수 · 매장 서명 · PDF') + '</div>';
 }
 async function openMt(kind) {
-  mtClear(); S.mt = { kind, ym: rwToday().slice(0, 7), stores: null, ph: {}, avg3: {}, q: '', del: false, mgr: false, removed: [], reordered: false }; go('mt'); await mtLoad(S.mt.ym);
+  mtClear(); S.mt = { kind, ym: rwToday().slice(0, 7), stores: null, ph: {}, avg3: {}, mgr: false, removed: [], reordered: false }; go('mt'); await mtLoad(S.mt.ym);
 }
 function mtClear() { if (S.mt && S.mt.ph) { Object.values(S.mt.ph).forEach(u => URL.revokeObjectURL(u)); S.mt.ph = {}; } }
 function mtSet(r) {
@@ -6854,12 +6860,12 @@ function mtBack() {
     const dirty = g.dirty || g.reordered || (g.removed && g.removed.length);
     if (dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return;
     store(mtDraftKey(), null);
-    g.mgr = false; g.dirty = false; g.reordered = false; g.removed = []; g.q = ''; g.list = true;
+    g.mgr = false; g.dirty = false; g.reordered = false; g.removed = []; g.list = true;
     if (dirty) { mtClear(); g.stores = null; render(); mtLoad(g.ym, true); }
     else { render(); window.scrollTo(0, 0); }
     return;
   }
-  if (g && !g.list && (g.kind === 'water' || g.saved)) {
+  if (g && !g.list) {
     const wasDirty = g.dirty;
     if (!mtLeaveOk()) return;
     g.dirty = false; g.list = true;
@@ -6890,22 +6896,29 @@ function mtUnsign(i) {
   mtSignClear(i); toast('값이 바뀌어 ' + (s.name || '매장') + ' 서명을 다시 받아야 합니다');
 }
 function mtName(i, el) { S.mt.stores[i].name = el.value; mtTouch(i); }
+function mtNote(i, el) { S.mt.stores[i].note = el.value; mtTouch(i); }
+function mtMul(m) {
+  const s = String((m && m.mul) || '').replace(/,/g, '').trim();
+  const n = s && MT_NUM.test(s) ? Number(s) : 1;
+  return n > 0 ? n : 1;
+}
 function mtLow(m) { return !m.broken && m.v !== '' && m.prev !== '' && mtNum(m.v) < mtNum(m.prev); }   // 계량기 교체일 수 있어 알리기만 함
 function mtDrop(m) {
   if (m.broken || m.v === '' || m.prev === '' || mtLow(m)) return false;
   const vs = String(m.v).replace(/,/g, ''), ps = String(m.prev).replace(/,/g, '');
   if (!MT_NUM.test(vs) || !MT_NUM.test(ps)) return false;
   const avg = Number((S.mt && S.mt.avg3 && S.mt.avg3[m.k]) || 0);
-  return avg > 0 && (Number(vs) - Number(ps)) <= avg * 0.7;
+  const use = (Number(vs) - Number(ps)) * mtMul(m);
+  return avg > 0 && use <= avg * 0.7;
 }
 function mtWarn(m) { return mtLow(m) ? '전월보다 적은 값입니다' : mtDrop(m) ? '사용량이 줄었으니 계량기 이상 확인바람' : ''; }
 function mtUsage(m) {
-  if (m.broken) return { txt: '고장', bad: true };
+  if (m.broken) return { txt: '고장', bad: true, val: null };
   const vs = String(m.v || '').replace(/,/g, '').trim(), ps = String(m.prev || '').replace(/,/g, '').trim();
-  if (!vs || !ps || !MT_NUM.test(vs) || !MT_NUM.test(ps)) return { txt: '-', bad: false };
-  const d = Number(vs) - Number(ps);
+  if (!vs || !ps || !MT_NUM.test(vs) || !MT_NUM.test(ps)) return { txt: '-', bad: false, val: null };
+  const d = Math.round((Number(vs) - Number(ps)) * mtMul(m) * 1000) / 1000;
   const txt = Number.isInteger(d) ? d.toLocaleString('ko-KR') : Number(d.toFixed(3)).toLocaleString('ko-KR');
-  return { txt, bad: d < 0 };
+  return { txt, bad: d < 0, val: d };
 }
 function mtBroken(i, j, checked) {
   const m = S.mt.stores[i].meters[j];
@@ -6993,28 +7006,36 @@ function mtSignClear(i) {
   if (e) { e.innerHTML = mtSignBox(s, i); mtPad(i); }
 }
 function mtCell(s, i, m, j) {
-  const g = S.mt, w = g.kind === 'water', src = w ? g.ph[m.k] : m.photo && m.photo.src, nm = h((s.name || '매장 ' + (i + 1)) + ' ' + (m.t || '계량기 ' + (j + 1)) + (w ? '' : ' ' + (j + 1))), warn = mtWarn(m), u = mtUsage(m);
+  const g = S.mt, w = g.kind === 'water', src = w ? g.ph[m.k] : m.photo && m.photo.src, nm = h((s.name || '매장 ' + (i + 1)) + ' ' + (w ? (m.t || '계량기 ' + (j + 1)) : '검침값')), warn = mtWarn(m), u = mtUsage(m);
   const pick = cam => '<label class="btn dfbt' + (cam ? ' dfcam' : '') + '">' + (cam ? ICON.cam + ' 카메라' : ICON.folder + ' 파일') + '<input type="file" accept="image/*"' + (cam ? ' capture="environment"' : '') + ' hidden onchange="mtPhoto(' + i + ',' + j + ',this)"></label>';
   const inp = (f, label) => '<input class="inp mtv" data-f="' + f + '" inputmode="decimal" maxlength="12" placeholder="' + label + '" aria-label="' + nm + ' ' + label + '" value="' + h(m[f]) + '" oninput="mtIn(' + i + ',' + j + ',\'' + f + '\',this)"' + (f === 'v' ? ' onblur="mtBlur(' + i + ',' + j + ')"' : '') + '>';
-  const head = w
-    ? '<span class="mttype ' + mtTypeCls(m.t) + '">' + h(m.t) + '</span><label class="mtbrk' + (m.broken ? ' on' : '') + '"><input type="checkbox"' + (m.broken ? ' checked' : '') + ' onchange="mtBroken(' + i + ',' + j + ',this.checked)">고장</label>'
-    : '<input class="inp mtname' + (MT_NAMES.includes(m.t) ? ' def' : '') + '" maxlength="20" aria-label="' + h(s.name || '매장 ' + (i + 1)) + ' 계량기 ' + (j + 1) + ' 이름" value="' + h(m.t) + '" onfocus="this.select()" oninput="mtLabel(' + i + ',' + j + ',this)" onblur="mtLabelEnd(' + i + ',' + j + ',this)"><button class="btn sm" onclick="mtRmMeter(' + i + ',' + j + ')" aria-label="' + nm + ' 지우기">' + ICON.x + '</button>';
-  const curInp = w && m.broken ? '<input class="inp mtv" data-f="v" aria-label="' + nm + ' 금월" value="고장" disabled>' : inp('v', w ? '금월' : '검침값');
-  const useRow = (w || m.prev !== '') ? '<div class="mtuse' + (u.bad ? ' bad' : '') + '"><span>사용량</span><b>' + h(u.txt) + '</b></div>' : '';
-  return '<div class="mtc' + (warn ? ' low' : '') + '"><div class="mth">' + head + '</div>' +
-    '<div class="whim dfph">' + (src ? '<img src="' + h(src) + '" alt="' + nm + ' 사진" onclick="mtAsk(' + i + ',' + j + ')">' : pick(1)) + '</div><div class="whbs">' + (src ? pick(1) + '<button class="btn sm mtphdel" onclick="mtRmPhoto(' + i + ',' + j + ')" aria-label="' + nm + ' 사진 지우기">삭제</button>' : pick(0)) + '</div>' +
-    (w ? '<small>전월</small>' + inp('prev', '전월') + '<small>금월</small>' + curInp + useRow + '<small class="mtlow" role="status">' + h(warn) + '</small>' : (m.prev !== '' ? '<small class="mtprev">전월 ' + mtFmt(m.prev) + '</small>' : '') + curInp + useRow + '<small class="mtlow" role="status">' + h(warn) + '</small>') + '</div>';
+  const curInp = m.broken ? '<input class="inp mtv" data-f="v" aria-label="' + nm + ' 금월" value="고장" disabled>' : inp('v', '금월');
+  const mul = !w ? mtMul(m) : 1;
+  const useLbl = !w && mul !== 1 ? '사용량 (×' + mtFmt(String(mul)) + ')' : '사용량';
+  const useRow = '<div class="mtuse' + (u.bad ? ' bad' : '') + '"><span>' + useLbl + '</span><b>' + h(u.txt) + '</b></div>';
+  const brk = '<label class="mtbrk' + (m.broken ? ' on' : '') + '"><input type="checkbox"' + (m.broken ? ' checked' : '') + ' onchange="mtBroken(' + i + ',' + j + ',this.checked)">고장</label>';
+  if (w) {
+    const head = '<span class="mttype ' + mtTypeCls(m.t) + '">' + h(m.t) + '</span>' + brk;
+    return '<div class="mtc' + (warn ? ' low' : '') + '"><div class="mth">' + head + '</div>' +
+      '<div class="whim dfph">' + (src ? '<img src="' + h(src) + '" alt="' + nm + ' 사진" onclick="mtAsk(' + i + ',' + j + ')">' : pick(1)) + '</div><div class="whbs">' + (src ? pick(1) + '<button class="btn sm mtphdel" onclick="mtRmPhoto(' + i + ',' + j + ')" aria-label="' + nm + ' 사진 지우기">삭제</button>' : pick(0)) + '</div>' +
+      '<small>전월</small>' + inp('prev', '전월') + '<small>금월</small>' + curInp + useRow + '<small class="mtlow" role="status">' + h(warn) + '</small></div>';
+  }
+  return '<div class="mtc' + (warn ? ' low' : '') + '"><div class="mth"><span class="mttype">검침값</span>' + brk + '</div>' +
+    '<div class="mte-grid"><div><div class="whim dfph">' + (src ? '<img src="' + h(src) + '" alt="' + nm + ' 사진" onclick="mtAsk(' + i + ',' + j + ')">' : pick(1)) + '</div><div class="whbs">' + (src ? pick(1) + '<button class="btn sm mtphdel" onclick="mtRmPhoto(' + i + ',' + j + ')" aria-label="' + nm + ' 사진 지우기">삭제</button>' : pick(0)) + '</div></div>' +
+    '<div><small>전월</small>' + inp('prev', '전월') + '<small>금월</small>' + curInp + useRow + '<small class="mtlow" role="status">' + h(warn) + '</small></div></div></div>';
 }
 function mtCard(s, i) {
+  const fl = mtFloor(s);
   if (S.mt.kind === 'water') {
-    const fl = mtFloor(s);
-    return '<div class="card mts w" id="mtc-' + s.k + '"><div class="mtn-b">' + (fl ? '<span class="fl">' + h(fl) + '</span>' : '') + '<span class="nm">' + h(s.name || '이름 없는 매장') + '</span></div>' +
+    return '<div class="card mts w" id="mtc-' + s.k + '"><div class="mtn-b">' + (fl ? '<span class="mtfl-tag">' + h(fl) + '</span>' : '') + '<span class="nm">' + h(s.name || '이름 없는 매장') + '</span></div>' +
       '<div class="mts-body"><div class="mtg w">' + s.meters.map((m, j) => mtCell(s, i, m, j)).join('') + '</div>' +
       '<b class="mtsl">매장 직원 서명</b><div id="mtsg-' + s.k + '">' + mtSignBox(s, i) + '</div></div></div>';
   }
-  return '<div class="card mts" id="mtc-' + s.k + '"><div class="mtn">' + (mtFloor(s) ? '<b>' + mtFloor(s) + '</b>' : '') + '<input class="inp" maxlength="40" placeholder="매장명 입력" aria-label="매장명 ' + (i + 1) + '" value="' + h(s.name) + '" oninput="mtName(' + i + ',this)"></div>' +
-    '<div class="mtg">' + s.meters.map((m, j) => mtCell(s, i, m, j)).join('') + '</div><button class="btn mtadd" onclick="mtAddMeter(' + i + ')">+ 계량기 추가</button>' +
-    '<button class="btn sm mtdel" onclick="mtRmStore(' + i + ')"' + (S.mt.busy ? ' disabled' : '') + '>매장 삭제</button></div>';
+  const m0 = s.meters[0] || (s.meters = [mtMeter(MT_NAMES[0])])[0];
+  const meta = ['배율 ' + mtFmt(String(mtMul(m0))), m0.t].filter(Boolean).join(' · ');
+  return '<div class="card mts w" id="mtc-' + s.k + '"><div class="mtn-b">' + (fl ? '<span class="mtfl-tag">' + h(fl) + '</span>' : '') + '<span class="nm">' + h(s.name || '이름 없는 매장') + '</span>' + (meta ? '<span class="mtmeta">' + h(meta) + '</span>' : '') + '</div>' +
+    '<div class="mts-body">' + mtCell(s, i, m0, 0) +
+    '<div class="mtnote"><small>특이사항</small><input class="inp" maxlength="200" placeholder="특이사항 입력 (다음 달에도 이어짐)" aria-label="' + h(s.name || '매장 ' + (i + 1)) + ' 특이사항" value="' + h(s.note || '') + '" oninput="mtNote(' + i + ',this)"></div></div></div>';
 }
 // 저장한 달은 목록으로 보여 줌 (결정 424). 매장명을 누르면 입력 화면의 그 매장으로 (상단 머리줄 아래로 여유 있게 스크롤)
 function mtScrollCard(k) {
@@ -7027,26 +7048,16 @@ function mtEdit(k) {
   S.mt.list = false; S.mt.mgr = false; render();
   mtScrollCard(k);
 }
-function mtMatches(s) {
-  const g = S.mt, q = (g.q || '').trim().toLowerCase();
-  if (q && !(s.name || '').toLowerCase().includes(q) && !mtFloor(s).toLowerCase().includes(q)) return false;
-  return true;
-}
-function mtFilter(v) {
-  S.mt.q = v;
-  const b = $('mtBody');
-  if (b) { b.innerHTML = S.mt.mgr ? mtMgrBody() : mtBody(); if (!S.mt.list && !S.mt.mgr) mtPads(); }
-}
-// 수도계량기 매장 관리 (추가 · 삭제 · 층 · 매장명 · 냉수/온수/환수 · 마우스 드래그 순서 이동)
+// 매장 관리 (수도·전기 공통: 추가 · 삭제 · 층 · 매장명 · 계량기 종류/배율 · 마우스 드래그 순서 이동)
 let mtDragIdx = -1;
 function mtMgrOpen() {
   const g = S.mt;
-  g.mgr = true; g.q = ''; g.removed = []; g.reordered = false;
+  g.mgr = true; g.removed = []; g.reordered = false;
   render(); window.scrollTo(0, 0);
 }
 function mtMgrAdd() {
   const g = S.mt; if (g.stores.length >= 200) return toast('매장은 200곳까지 넣을 수 있습니다');
-  const s = mtStore('water'); g.stores.push(s); g.q = ''; g.ch[s.k] = 1; g.dirty = true; g.reordered = true;
+  const s = mtStore(g.kind); g.stores.push(s); g.ch[s.k] = 1; g.dirty = true; g.reordered = true;
   render();
   const row = document.querySelector('.mtmgr-row[data-k="' + s.k + '"]');
   if (row) { row.scrollIntoView({ block: 'center' }); const inp = row.querySelector('.mtmgr-nm'); if (inp) inp.focus(); }
@@ -7056,6 +7067,14 @@ function mtMgrFloor(i, v) {
 }
 function mtMgrName(i, v) {
   S.mt.stores[i].name = v; mtTouch(i);
+}
+function mtMgrMul(i, v) {
+  const s = S.mt.stores[i], m0 = s.meters[0] || (s.meters = [mtMeter(MT_NAMES[0])])[0];
+  m0.mul = v.trim(); mtTouch(i);
+}
+function mtMgrKind(i, v) {
+  const s = S.mt.stores[i], m0 = s.meters[0] || (s.meters = [mtMeter(MT_NAMES[0])])[0];
+  m0.t = v; mtTouch(i);
 }
 function mtMgrType(i, t, on) {
   const s = S.mt.stores[i];
@@ -7116,6 +7135,10 @@ function mtMgrMove(from, to) {
 async function mtMgrSave() {
   const g = S.mt; if (g.busy) return;
   if (g.stores.some(s => !s.name.trim())) return toast('매장명을 입력해 주세요');
+  if (g.kind === 'elec') {
+    const badMul = g.stores.find(s => s.meters.some(m => m.mul && !MT_NUM.test(String(m.mul).replace(/,/g, ''))));
+    if (badMul) return toast(badMul.name + ': 배율은 숫자만 넣어 주세요');
+  }
   const changed = g.stores.filter(s => g.ch[s.k]);
   if (!changed.length && !(g.removed && g.removed.length) && !g.reordered) {
     g.mgr = false; g.list = true; render(); window.scrollTo(0, 0); return;
@@ -7128,82 +7151,90 @@ async function mtMgrSave() {
     g.busy = false;
     if (!r.ok) { render(); return toast(r.error || '저장하지 못했습니다'); }
     store(mtDraftKey(), null); mtSet(r);
-    g.mgr = false; g.list = true; g.removed = []; g.reordered = false; g.q = '';
+    g.mgr = false; g.list = true; g.removed = []; g.reordered = false;
     render(); window.scrollTo(0, 0); toast('매장 정보를 저장했습니다');
   } catch (e) { g.busy = false; render(); }
 }
 function mtMgrBody() {
-  const g = S.mt, canDrag = !(g.q || '').trim();
+  const g = S.mt, w = g.kind === 'water';
   let lastFl = null, out = '';
   g.stores.forEach((s, i) => {
-    if (!mtMatches(s)) return;
     const fl = mtFloor(s), sec = fl || '층 미지정';
     if (sec !== lastFl) { out += '<div class="mtmgr-sec">' + h(sec) + '</div>'; lastFl = sec; }
     const opts = MT_FLOORS.map(f => '<option value="' + h(f) + '"' + (f === fl ? ' selected' : '') + '>' + (f || '층') + '</option>').join('');
-    const chks = MT_TYPES.map(t => {
-      const on = s.meters.some(m => m.t === t);
-      return '<label class="mtmgr-chk' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="mtMgrType(' + i + ',\'' + t + '\',this.checked)"><span class="' + mtTypeCls(t) + '">' + t + '</span></label>';
-    }).join('');
-    const dragAttr = canDrag ? ' draggable="true" ondragstart="mtDragStart(event,' + i + ')" ondragover="mtDragOver(event,' + i + ')" ondragleave="mtDragLeave(this)" ondrop="mtDropRow(event,' + i + ')" ondragend="mtDragEnd()"' : '';
-    out += '<div class="mtmgr-row" data-k="' + s.k + '" data-i="' + i + '"' + dragAttr + '>' +
-      '<span class="mtmgr-grip" title="' + (canDrag ? '끌어서 순서 변경' : '검색어를 지우면 순서를 바꿀 수 있습니다') + '">⋮⋮</span>' +
-      '<select class="mtmgr-fl" aria-label="층" onchange="mtMgrFloor(' + i + ',this.value)">' + opts + '</select>' +
-      '<input class="inp mtmgr-nm" maxlength="40" placeholder="매장명 입력" aria-label="매장명" value="' + h(s.name) + '" oninput="mtMgrName(' + i + ',this.value)">' +
-      '<div class="mtmgr-types">' + chks + '</div>' +
-      '<button class="btn sm mtmgr-del" onclick="mtMgrRm(' + i + ')"' + (g.busy ? ' disabled' : '') + '>삭제</button></div>';
+    const dragAttr = ' draggable="true" ondragstart="mtDragStart(event,' + i + ')" ondragover="mtDragOver(event,' + i + ')" ondragleave="mtDragLeave(this)" ondrop="mtDropRow(event,' + i + ')" ondragend="mtDragEnd()"';
+    if (w) {
+      const chks = MT_TYPES.map(t => {
+        const on = s.meters.some(m => m.t === t);
+        return '<label class="mtmgr-chk' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="mtMgrType(' + i + ',\'' + t + '\',this.checked)"><span class="' + mtTypeCls(t) + '">' + t + '</span></label>';
+      }).join('');
+      out += '<div class="mtmgr-row" data-k="' + s.k + '" data-i="' + i + '"' + dragAttr + '>' +
+        '<span class="mtmgr-grip" title="끌어서 순서 변경">⋮⋮</span>' +
+        '<select class="mtmgr-fl" aria-label="층" onchange="mtMgrFloor(' + i + ',this.value)">' + opts + '</select>' +
+        '<input class="inp mtmgr-nm" maxlength="40" placeholder="매장명 입력" aria-label="매장명" value="' + h(s.name) + '" oninput="mtMgrName(' + i + ',this.value)">' +
+        '<div class="mtmgr-types">' + chks + '</div>' +
+        '<button class="btn sm mtmgr-del" onclick="mtMgrRm(' + i + ')"' + (g.busy ? ' disabled' : '') + '>삭제</button></div>';
+    } else {
+      const m0 = s.meters[0] || (s.meters = [mtMeter(MT_NAMES[0])])[0];
+      const kinds = ['일반', '비상', ''];
+      const kopts = kinds.map(k => '<option value="' + h(k) + '"' + (k === (m0.t || '') ? ' selected' : '') + '>' + (k || '구분없음') + '</option>').join('');
+      out += '<div class="mtmgr-row elec" data-k="' + s.k + '" data-i="' + i + '"' + dragAttr + '>' +
+        '<span class="mtmgr-grip" title="끌어서 순서 변경">⋮⋮</span>' +
+        '<select class="mtmgr-fl" aria-label="층" onchange="mtMgrFloor(' + i + ',this.value)">' + opts + '</select>' +
+        '<input class="inp mtmgr-nm" maxlength="40" placeholder="구분(매장명) 입력" aria-label="매장명" value="' + h(s.name) + '" oninput="mtMgrName(' + i + ',this.value)">' +
+        '<div class="mtmgr-mulw"><small>배율입력</small><input class="inp mtmgr-mul" inputmode="decimal" maxlength="8" placeholder="1" aria-label="배율입력" value="' + h(m0.mul || '') + '" oninput="mtMgrMul(' + i + ',this.value)"></div>' +
+        '<select class="mtmgr-kind" aria-label="종류" onchange="mtMgrKind(' + i + ',this.value)">' + kopts + '</select>' +
+        '<button class="btn sm mtmgr-del" onclick="mtMgrRm(' + i + ')"' + (g.busy ? ' disabled' : '') + '>삭제</button></div>';
+    }
   });
-  return out ? '<div class="card">' + out + '</div>' : '<div class="banner b-gray">조건에 맞는 매장이 없습니다</div>';
+  return out ? '<div class="card">' + out + '</div>' : '<div class="banner b-gray">등록된 매장이 없습니다</div>';
 }
 function mtBody() {
-  const g = S.mt, w = g.kind === 'water';
-  if (g.list) return mtList(g.stores.filter(mtMatches));
+  const g = S.mt;
+  if (g.list) return mtList(g.stores);
   let lastFl = null, out = '';
   g.stores.forEach((s, i) => {
-    if (!mtMatches(s)) return;
-    if (w) {
-      const fl = mtFloor(s) || '추가 매장';
-      if (fl !== lastFl) { out += '<div class="mtfsep">' + h(fl) + '</div>'; lastFl = fl; }
-    }
+    const fl = mtFloor(s) || '추가 매장';
+    if (fl !== lastFl) { out += '<div class="mtfsep">' + h(fl) + '</div>'; lastFl = fl; }
     out += mtCard(s, i);
   });
-  return out || '<div class="banner b-gray">조건에 맞는 매장이 없습니다</div>';
+  return out || '<div class="banner b-gray">등록된 매장이 없습니다</div>';
 }
 function mtList(stores) {
-  const g = S.mt, w = g.kind === 'water', del = !w && !!g.del, no = '<span class="mtno">미입력</span>';
-  const val = m => '<div><b' + (m.broken || mtWarn(m) ? ' class="mtno"' : '') + '>' + (m.broken ? '고장' : (mtFmt(m.v) || no)) + '</b><small>' + (w ? '전 ' + (mtFmt(m.prev) || '-') : h(m.t) + (m.prev !== '' ? ' · 전 ' + mtFmt(m.prev) : '')) + '</small></div>';
+  const g = S.mt, w = g.kind === 'water', no = '<span class="mtno">미입력</span>';
+  const val = m => '<div><b' + (m.broken || mtWarn(m) ? ' class="mtno"' : '') + '>' + (m.broken ? '고장' : (mtFmt(m.v) || no)) + '</b><small>전 ' + (mtFmt(m.prev) || '-') + '</small></div>';
   let lastFl = null;
   const rows = stores.filter(s => s.name.trim()).map(s => {
+    const fl = mtFloor(s) || '추가 매장';
     let sep = '';
+    if (fl !== lastFl) { sep = '<tr class="mtfl"><td colspan="' + (w ? 5 : 4) + '">' + h(fl) + '</td></tr>'; lastFl = fl; }
     if (w) {
-      const fl = mtFloor(s) || '추가 매장';
-      if (fl !== lastFl) { sep = '<tr class="mtfl"><td colspan="5">' + h(fl) + '</td></tr>'; lastFl = fl; }
+      return sep + '<tr><td class="n"><button onclick="mtEdit(\'' + s.k + '\')">' + h(s.name) + (mtFloor(s) ? '<small>' + mtFloor(s) + '</small>' : '') + '</button></td>' +
+        MT_TYPES.map(t => '<td>' + (s.meters.filter(m => m.t === t).map(val).join('') || '-') + '</td>').join('') +
+        '<td aria-label="' + (s.sign ? '서명 받음' : '서명 전') + '">' + (s.sign ? '✓' : '–') + '</td></tr>';
     }
-    const idx = g.stores.indexOf(s);
-    const delBtn = '<button class="btn sm mtdel-inline" onclick="mtRmStore(' + idx + ')"' + (g.busy ? ' disabled' : '') + '>삭제</button>';
-    return sep + '<tr><td class="n"><button onclick="mtEdit(\'' + s.k + '\')">' + h(s.name) + (mtFloor(s) ? '<small>' + mtFloor(s) + '</small>' : '') + '</button></td>' +
-      (w ? MT_TYPES.map(t => '<td>' + (s.meters.filter(m => m.t === t).map(val).join('') || '-') + '</td>').join('') +
-        '<td aria-label="' + (s.sign ? '서명 받음' : '서명 전') + '">' + (s.sign ? '✓' : '–') + '</td>'
-        : '<td>' + s.meters.map(val).join('') + '</td>' + (del ? '<td class="mtdel-col">' + delBtn + '</td>' : '')) + '</tr>';
+    const m0 = s.meters[0] || mtMeter(''), u = mtUsage(m0), sub = [mtFloor(s), m0.t].filter(Boolean).join(' · ');
+    return sep + '<tr><td class="n"><button onclick="mtEdit(\'' + s.k + '\')">' + h(s.name) + (sub ? '<small>' + h(sub) + '</small>' : '') + '</button></td>' +
+      '<td>' + h(mtFmt(String(mtMul(m0)))) + '</td><td>' + val(m0) + '</td><td><b' + (u.bad ? ' class="mtno"' : '') + '>' + h(u.txt) + '</b></td></tr>';
   }).join('');
-  if (!rows) return '<div class="banner b-gray">' + (g.q ? '조건에 맞는 매장이 없습니다' : '저장한 매장이 없습니다') + '</div>';
-  return '<div class="card"><table class="mtl' + (w ? ' w' : '') + '"><tr><th class="n">매장명</th>' + (w ? MT_TYPES.map(t => '<th class="' + mtTypeCls(t) + '">' + t + '</th>').join('') + '<th>서명</th>' : '<th>검침값</th>' + (del ? '<th class="mtdel-col">삭제</th>' : '')) + '</tr>' + rows + '</table></div>';
+  if (!rows) return '<div class="banner b-gray">저장한 매장이 없습니다</div>';
+  return '<div class="card"><table class="mtl ' + (w ? 'w' : 'e') + '"><tr><th class="n">' + (w ? '매장명' : '구분') + '</th>' + (w ? MT_TYPES.map(t => '<th class="' + mtTypeCls(t) + '">' + t + '</th>').join('') + '<th>서명</th>' : '<th>배율</th><th>검침값</th><th>사용량</th>') + '</tr>' + rows + '</table></div>';
 }
 function renderMt() {
   const g = S.mt, w = g.kind === 'water', [y, m] = g.ym.split('-');
   const nav = '<div class="mtm"><button class="btn" onclick="mtMonth(-1)" aria-label="이전 달">‹</button><b>' + y + '년 ' + Number(m) + '월 검침</b><button class="btn" onclick="mtMonth(1)" aria-label="다음 달"' + (g.ym >= rwToday().slice(0, 7) ? ' disabled' : '') + '>›</button></div>';
   if (!g.stores) return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + nav + '<div class="banner b-gray">불러오는 중…</div></div>';
-  if (w && g.mgr) {
-    const hd = '<div class="mtmgr-hd"><b>수도계량기 매장 관리 (' + g.stores.length + '곳)</b><small>왼쪽 ⋮⋮ 를 끌어 순서를 바꿀 수 있습니다</small></div>';
-    const top = '<div class="mtmgr-top"><input class="inp" id="mtq" type="search" placeholder="매장명·층 찾기" aria-label="매장명 또는 층 찾기" value="' + h(g.q || '') + '" oninput="mtFilter(this.value)"><button class="btn" onclick="mtMgrAdd()">+ 매장 추가</button></div>';
+  if (g.mgr) {
+    const hd = '<div class="mtmgr-hd"><b>' + (w ? '수도계량기' : '전기계량기') + ' 매장 관리 (' + g.stores.length + '곳)</b><small>왼쪽 ⋮⋮ 를 끌어 순서를 바꿀 수 있습니다</small></div>';
+    const act = '<div class="mtact"><button class="btn" onclick="mtMgrAdd()">+ 매장 추가</button></div>';
     const dirty = g.dirty || g.reordered || (g.removed && g.removed.length);
     const bar = '<div class="nwbar"><span>총 ' + g.stores.length + '곳' + (dirty ? ' · <b>저장 안 함</b>' : '') + '</span><button class="btn pri" onclick="mtMgrSave()"' + (g.busy ? ' disabled' : '') + '>' + (g.busy ? '<span class="spin"></span>' : '저장') + '</button></div>';
-    return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + hd + top + '<div id="mtBody">' + mtMgrBody() + '</div>' + bar + '</div>';
+    return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + hd + act + '<div id="mtBody">' + mtMgrBody() + '</div>' + bar + '</div>';
   }
   const bar = '<div class="nwbar"><span id="mtState">' + mtState() + '</span><button class="btn" onclick="' + (w ? 'mtPdf()' : 'mtExcel()') + '"' + (g.busy ? ' disabled' : '') + '>' + (w ? (g.pdfUrl ? 'PDF 보기' : 'PDF 저장') : '엑셀 받기') + '</button>' +
     '<button class="btn pri" onclick="' + (g.list ? 'mtEdit()' : 'mtSave()') + '"' + (g.busy ? ' disabled' : '') + '>' + (g.busy ? '<span class="spin"></span>' : g.list ? '수정' : '저장') + '</button></div>';
-  const filt = '<div class="mtf"><input class="inp" id="mtq" type="search" placeholder="매장명·층 찾기" aria-label="매장명 또는 층 찾기" value="' + h(g.q || '') + '" oninput="mtFilter(this.value)">' + (w ? '<button class="btn" onclick="mtMgrOpen()">매장 관리</button>' : '') + '</div>';
-  const act = w ? '' : '<div class="mtact"><button class="btn" onclick="mtAddStore()">+ 매장 추가</button>' + (g.list ? '<button class="btn' + (g.del ? ' on' : '') + '" aria-pressed="' + (!!g.del) + '" onclick="mtDelToggle()">' + (g.del ? '매장 삭제 완료' : '매장 삭제') + '</button>' : '') + '</div>';
-  return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + nav + filt + act + '<div id="mtBody">' + mtBody() + '</div>' + bar + '</div>';
+  const act = '<div class="mtact"><button class="btn" onclick="mtMgrOpen()">매장 관리</button></div>';
+  return topbar('계량기 검침 ›', MT_KIND[g.kind]) + '<div class="wrap list">' + nav + act + '<div id="mtBody">' + mtBody() + '</div>' + bar + '</div>';
 }
 async function mtSave(quiet) {
   const g = S.mt; if (g.busy) return false;
@@ -7224,21 +7255,100 @@ async function mtSave(quiet) {
   } catch (e) { g.busy = false; render(); return false; }
 }
 function mtNum(v) { return v === '' ? '' : Number(String(v).replace(/,/g, '')); }
+function mtExcelModel() {
+  const g = S.mt, [y, m] = g.ym.split('-').map(Number);
+  const pm = m === 1 ? 12 : m - 1;
+  const items = [];
+  g.stores.filter(s => s.name.trim()).forEach(s => {
+    const m0 = s.meters[0] || mtMeter('');
+    const u = mtUsage(m0);
+    items.push({
+      floor: mtFloor(s),
+      name: s.name.trim(),
+      mul: mtMul(m0),
+      kind: m0.t || '',
+      prev: m0.prev !== '' ? mtNum(m0.prev) : '',
+      cur: m0.broken ? '고장' : (m0.v !== '' ? mtNum(m0.v) : ''),
+      use: m0.broken ? '고장' : (u.val !== null ? u.val : ''),
+      note: (s.note || '').trim()
+    });
+  });
+  return { title: y + '년 수검침 매장 전력사용량', prevLbl: pm + '월지침', curLbl: m + '월지침', ym: g.ym, items };
+}
 async function mtExcel() {
   if (!await mtSave(true)) return;
-  const g = S.mt, rows = g.stores.filter(s => s.name.trim()).flatMap(s => s.meters.map(m => [s.name, m.t, mtNum(m.v)]));
-  if (!rows.length) return toast('매장과 검침값을 먼저 넣어 주세요');
-  try { await loadXlsx(); } catch (e) { return toast(e.message); }
-  const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['매장명', '구분', '검침값']].concat(rows)); ws['!cols'] = [{ wch: 24 }, { wch: 10 }, { wch: 14 }];
-  XLSX.utils.book_append_sheet(wb, ws, g.ym); XLSX.writeFile(wb, '전기검침_' + g.ym + '.xlsx');
+  const md = mtExcelModel();
+  if (!md.items.length) return toast('매장과 검침값을 먼저 넣어 주세요');
+  try { await loadExcelJs(); } catch (e) { return toast(e.message); }
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(md.ym);
+  const bd = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+  const bdSoft = { top: { style: 'thin' }, bottom: { style: 'thin', color: { argb: 'FFCBD2DB' } }, left: { style: 'thin' }, right: { style: 'thin' } };
+  ws.columns = [{ width: 10 }, { width: 28 }, { width: 9 }, { width: 9 }, { width: 15 }, { width: 15 }, { width: 28 }];
+  ws.mergeCells('A1:G1');
+  const tCell = ws.getCell('A1'); tCell.value = md.title; tCell.font = { name: '맑은 고딕', bold: true, size: 15 }; tCell.alignment = { vertical: 'middle' }; ws.getRow(1).height = 28;
+  const hdr = ws.addRow(['층', '구 분', '배율', '종류', md.prevLbl, md.curLbl, '특이사항']);
+  hdr.height = 24;
+  hdr.eachCell(c => { c.font = { name: '맑은 고딕', bold: true, size: 11 }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCEAF7' } }; c.alignment = { horizontal: 'center', vertical: 'middle' }; c.border = bd; });
+  let rIdx = 3;
+  const spans = [];
+  md.items.forEach((it, idx) => {
+    const r1 = rIdx, r2 = rIdx + 1;
+    const row1 = ws.addRow([it.floor, it.name, it.mul, it.kind, it.prev, it.cur, it.note]);
+    const row2 = ws.addRow(['', '', '사용량', '', '', it.use, '']);
+    row1.height = 22; row2.height = 22;
+    ws.mergeCells(r2, 3, r2, 4);
+    ws.mergeCells(r1, 7, r2, 7);
+    const sameNext = idx + 1 < md.items.length && md.items[idx + 1].floor === it.floor && md.items[idx + 1].name === it.name;
+    row1.eachCell((c, col) => {
+      c.font = { name: '맑은 고딕', bold: col <= 2, size: 10 };
+      c.alignment = { horizontal: col === 5 || col === 6 ? 'right' : col === 7 ? 'left' : 'center', vertical: 'middle', wrapText: col === 7 };
+      if ((col === 5 || col === 6) && typeof c.value === 'number') c.numFmt = '#,##0.###';
+      c.border = bd;
+    });
+    row2.eachCell((c, col) => {
+      c.font = { name: '맑은 고딕', bold: true, size: 10 };
+      if (col >= 3 && col <= 6) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAF1DD' } };
+      c.alignment = { horizontal: col === 5 || col === 6 ? 'right' : 'center', vertical: 'middle' };
+      if ((col === 5 || col === 6) && typeof c.value === 'number') c.numFmt = '#,##0.###';
+      c.border = sameNext && col >= 3 && col <= 6 ? bdSoft : bd;
+    });
+    spans.push({ floor: it.floor, name: it.name, r1, r2 });
+    rIdx += 2;
+  });
+  // 같은 층 세로 병합 (층 칸 배경색 없음 = 흰 바탕), 같은 매장명(같은 층+이름) 세로 병합 (구분선 없이 한 칸)
+  for (let i = 0; i < spans.length; ) {
+    let j = i;
+    while (j + 1 < spans.length && spans[j + 1].floor === spans[i].floor) j++;
+    if (spans[j].r2 > spans[i].r1) ws.mergeCells(spans[i].r1, 1, spans[j].r2, 1);
+    const fc = ws.getCell(spans[i].r1, 1);
+    fc.alignment = { horizontal: 'center', vertical: 'middle' }; fc.font = { name: '맑은 고딕', bold: true, size: 10 }; fc.border = bd;
+    i = j + 1;
+  }
+  for (let i = 0; i < spans.length; ) {
+    let j = i;
+    while (j + 1 < spans.length && spans[j + 1].floor === spans[i].floor && spans[j + 1].name === spans[i].name) j++;
+    ws.mergeCells(spans[i].r1, 2, spans[j].r2, 2);
+    const nc = ws.getCell(spans[i].r1, 2);
+    nc.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; nc.font = { name: '맑은 고딕', bold: true, size: 10 }; nc.border = bd;
+    i = j + 1;
+  }
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = '전기검침_' + md.ym + '.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 const MT_CSS = '.mtp{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#000;background:#fff}.mtp *{box-sizing:border-box}' +
-  '.mtp .pg{width:1123px;height:793px;padding:36px 40px;overflow:hidden;background:#fff;page-break-after:always;break-after:page}.mtp .pg:last-child{page-break-after:auto;break-after:auto}' +
+  '.mtp .pg{width:1123px;height:793px;padding:34px 36px;overflow:hidden;background:#fff;page-break-after:always;break-after:page}.mtp .pg:last-child{page-break-after:auto;break-after:auto}' +
   '.mtp h1{margin:0;text-align:center;font-size:22px}.mtp .sub{display:flex;justify-content:space-between;font-size:12px;margin:6px 0}.mtp h3{margin:4px 0 6px;font-size:14px}' +
-  '.mtp table{width:100%;border-collapse:collapse;table-layout:fixed}.mtp td,.mtp th{border:1px solid #000;height:29px;padding:0 6px;font-size:13px;text-align:center;vertical-align:middle;overflow:hidden}.mtp th{background:#eee}' +
-  '.mtp td.l{text-align:left}.mtp td.r{text-align:right}.mtp td.b{font-weight:700}.mtp img{display:block;margin:0 auto;max-width:110px;max-height:25px}';
+  '.mtp table{width:100%;border-collapse:collapse;table-layout:fixed}.mtp td,.mtp th{border:1px solid #000;height:29px;padding:0 5px;font-size:12px;text-align:center;vertical-align:middle;overflow:hidden;white-space:nowrap}.mtp th{background:#eee}' +
+  '.mtp td.l{text-align:left}.mtp td.r{text-align:right}.mtp td.b{font-weight:700}.mtp td.u{background:#f7f9fc;font-weight:700}.mtp img{display:block;margin:0 auto;max-width:95px;max-height:25px}';
 function mtFmt(v) { return v === '' ? '' : h(Number(String(v).replace(/,/g, '')).toLocaleString('ko-KR', { maximumFractionDigits: 3 })); }
-// A4 가로: 구역마다 따로 시작, 한 쪽 20줄. 같은 종류 계량기가 더 있으면 그 매장만 줄이 늘어남
+function mtPdfUse(m) {
+  if (!m || m.broken || m.prev === '' || m.v === '') return '';
+  const p = mtNum(m.prev), c = mtNum(m.v);
+  if (p === '' || c === '' || isNaN(p) || isNaN(c)) return '';
+  return mtFmt(Math.round((c - p) * 1000) / 1000);
+}
+// A4 가로: 구역마다 따로 시작, 한 쪽 20줄. 같은 종류 계량기가 더 있으면 그 매장만 줄이 늘어남 (냉·온·환 각각 오른쪽에 사용량)
 function mtPages() {
   const g = S.mt, [y, m] = g.ym.split('-'), pages = [];
   MT_ZONE.forEach((zn, z) => {
@@ -7249,12 +7359,12 @@ function mtPages() {
       n += c;
       for (let j = 0; j < c; j++) {
         const span = (v, cls) => j ? '' : '<td rowspan="' + c + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td>';
-        pages[pages.length - 1].rows.push('<tr>' + span(mtFloor(s)) + span(h(s.name), 'l') + by.map(a => '<td class="r">' + (a[j] ? mtFmt(a[j].prev) : '') + '</td><td class="r b">' + (a[j] ? (a[j].broken ? '고장' : mtFmt(a[j].v)) : '') + '</td>').join('') + span(s.sign ? '<img src="' + h(s.sign.src) + '" alt="">' : '') + '</tr>');
+        pages[pages.length - 1].rows.push('<tr>' + span(mtFloor(s)) + span(h(s.name), 'l') + by.map(a => '<td class="r">' + (a[j] ? mtFmt(a[j].prev) : '') + '</td><td class="r b">' + (a[j] ? (a[j].broken ? '고장' : mtFmt(a[j].v)) : '') + '</td><td class="r u">' + mtPdfUse(a[j]) + '</td>').join('') + span(s.sign ? '<img src="' + h(s.sign.src) + '" alt="">' : '') + '</tr>');
       }
     });
   });
   return pages.map((p, k) => '<div class="pg"><h1>수도계량기 검침표</h1><div class="sub"><span>에비뉴엘 잠실점 시설팀 · ' + y + '년 ' + Number(m) + '월</span><span>확인자 ' + h((S.user && S.user.name) || '') + ' · ' + (k + 1) + '/' + pages.length + '쪽</span></div><h3>백 검침 ' + p.zn.replace('~', ' ~ ') + '</h3>' +
-    '<table><tr><th style="width:52px">층</th><th style="width:230px">매장명</th><th>전냉</th><th>금냉</th><th>전온</th><th>금온</th><th>전환</th><th>금환</th><th style="width:130px">매장 서명</th></tr>' + p.rows.join('') + '</table></div>').join('');
+    '<table><tr><th style="width:44px">층</th><th style="width:170px">매장명</th><th>전냉</th><th>금냉</th><th>사용량</th><th>전온</th><th>금온</th><th>사용량</th><th>전환</th><th>금환</th><th>사용량</th><th style="width:105px">매장 서명</th></tr>' + p.rows.join('') + '</table></div>').join('');
 }
 async function mtPdf() {
   const g = S.mt; if (g.busy) return;
