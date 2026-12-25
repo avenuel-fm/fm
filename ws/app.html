@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.155"></script>
-<script>window.WS_VERSION = '0.26.155';</script>
-<script src="offline.js?v=0.26.155"></script>
-<script src="ws-api.js?v=0.26.155"></script>
+<script src="config.js?v=0.26.156"></script>
+<script>window.WS_VERSION = '0.26.156';</script>
+<script src="offline.js?v=0.26.156"></script>
+<script src="ws-api.js?v=0.26.156"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -536,6 +536,13 @@ button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:n
 .ehtwo{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .ehmsg{color:var(--red);font-size:var(--size-s);min-height:18px}
 .ehda{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
+.ehxl{margin-top:var(--sp-3);border:1px solid var(--line2);border-radius:var(--radius);background:var(--white)}
+.ehxl summary{cursor:pointer;padding:var(--sp-2) var(--sp-3);font-size:var(--size-m);font-weight:600;min-height:40px;display:flex;align-items:center}
+.ehxlb{max-height:220px;overflow:auto;border-top:1px solid var(--line3)}
+.ehxr{display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3);min-height:40px;border-bottom:1px solid var(--line3);font-size:var(--size-m);cursor:pointer}
+.ehxr:last-child{border-bottom:0}
+.ehxr small{margin-left:auto;color:var(--sub);font-size:var(--size-s)}
+.ehfx{margin:var(--sp-2) 0 0;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line3);border-radius:var(--radius);background:var(--tint);font-size:var(--size-s);color:var(--sub);line-height:1.6}
 .ehli-chk{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--control-h);padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);margin-bottom:var(--sp-2);cursor:pointer}
 .ehli-chk input{width:20px;height:20px;accent-color:var(--navy);flex:none;margin:0}
 .ehli-chk span b{display:block;font-size:var(--size-m);color:var(--navy)}.ehli-chk span small{display:block;font-size:var(--size-s);color:var(--text-sub)}
@@ -796,6 +803,7 @@ select.lgin{text-align:center;padding:0}
 .rwt{position:relative;min-width:0}.rwim{display:flex;width:100%;border:1px solid var(--line2);padding:0;cursor:pointer}.rwim img{width:100%;height:100%}
 .rwcap{margin-top:2px;font-size:var(--size-xs,11px);line-height:1.3;color:var(--sub);overflow-wrap:anywhere}.rwno{color:var(--muted)}
 .rwcap-b{display:block;width:100%;padding:2px 0;border:0;background:none;text-align:left;font:inherit;cursor:pointer}.rwed{display:inline-block;margin-left:var(--sp-1);color:var(--navy);text-decoration:underline}.csacc.rwsub{padding-left:calc(var(--sp-3) + 14px)}
+#rwBar{justify-content:flex-end}#rwBar .back-in{flex:none;margin-right:auto}#rwBar .btn:not(.back-in){flex:none;padding:0 var(--sp-4)}
 .rwx{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;cursor:pointer}
 .rwv{position:fixed;inset:0;z-index:60;background:var(--white);display:flex;flex-direction:column}.rwvh{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line2);font-size:var(--size-s)}.rwvh span{flex:1;min-width:0}
 .rwvb{flex:1;overflow:auto;background:var(--tint)}.rwvb img{display:block;margin:0 auto}.rwvf{display:flex;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3) calc(var(--sp-2) + env(safe-area-inset-bottom));border-top:1px solid var(--line2)}
@@ -1026,7 +1034,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.155' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.156' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -5625,19 +5633,42 @@ async function ehXFile(el) {
     wb.SheetNames.filter(n => /^(B[1-3]F?|[1-6]F|POPUP|팝업)$/i.test(n.trim())).forEach(n => {
       sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }).map(r => r.slice(0, 12).some(x => String(x).trim()) ? r.slice(0, 12).map(x => String(x)) : []);
     });
-    const r = await call('ehImport', sheets, false);
+    S.ehX = sheets; S.ehEx = null; S.ehXL = null;
+    const r = await ehXCheck();
     if (!r.ok) { $('ehXo').innerHTML = '<div class="banner b-red">' + h(r.error) + '</div>'; return; }
-    S.ehX = sheets; const c = r.check;
-    $('ehXo').innerHTML = '<table class="atst"><tr><th>층</th><th>매장</th><th>기기</th></tr>' + c.floors.filter(x => x[1]).map(x => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>').join('') +
+    const c = r.check;
+    $('ehXo').innerHTML = '<div id="ehXsum">' + ehXSumHtml(c) + '</div>' +
+      '<details class="ehxl" open><summary id="ehXls"></summary><div class="ehxlb">' + c.list.map((a, i) => [a, i, S.ehEx.indexOf(a[0] + '|' + a[1]) >= 0]).sort((x, y) => (y[2] ? 1 : 0) - (x[2] ? 1 : 0) || x[1] - y[1]).map(([a, i, on]) => '<label class="ehxr"><input type="checkbox" aria-label="' + h(a[1]) + ' 제외"' + (on ? ' checked' : '') + ' onchange="ehXTog(' + i + ',this.checked)"><span>' + h(a[0]) + ' · ' + h(a[1]) + '</span><small>' + a[2] + '대</small></label>').join('') + '</div></details>' +
+      '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="ehXb" class="btn big ' + (S.ehRe ? 'warn' : 'pri') + '" style="flex:2" onclick="ehXSave()">' + (S.ehRe ? '모두 바꿔 넣기' : '가져오기') + '</button></div>';
+    ehXLs(c);
+  } catch (e) { $('ehXo').innerHTML = '<div class="banner b-red">' + h(e && e.message ? e.message : e) + '</div>'; }
+}
+/* 엑셀 가져오기 미리보기 — 2026-12 엑셀에서 회색으로 칠한 6F 매장 3곳은 처음부터 「제외」에 체크 (사용자가 풀 수 있음) */
+const EH_GRAY = ['6F|두레', '6F|크리스탈제이드', '6F|M스테이크 하우스'];
+async function ehXCheck() {
+  const r = await call('ehImport', S.ehX, false, false, S.ehEx || EH_GRAY);
+  if (r && r.ok && !S.ehEx) { S.ehXL = r.check.list; S.ehEx = EH_GRAY.filter(k => r.check.list.some(a => a[0] + '|' + a[1] === k)); }
+  return r;
+}
+function ehXLs(c) { const e = $('ehXls'); if (e) e.textContent = '제외할 매장 고르기 · ' + S.ehEx.length + '곳 제외 (기기 ' + c.excluded + '대)'; }
+async function ehXTog(i, on) {
+  const a = S.ehXL[i], k = a[0] + '|' + a[1];
+  S.ehEx = S.ehEx.filter(x => x !== k); if (on) S.ehEx.push(k);
+  const r = await ehXCheck();
+  if (!r.ok) { $('ehXsum').innerHTML = '<div class="banner b-red">' + h(r.error) + '</div>'; return; }
+  $('ehXsum').innerHTML = ehXSumHtml(r.check); ehXLs(r.check);
+}
+function ehXSumHtml(c) {
+  return '<table class="atst"><tr><th>층</th><th>매장</th><th>기기</th></tr>' + c.floors.filter(x => x[1]).map(x => '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>').join('') +
       '<tr class="sum"><td>합계</td><td>' + c.stores + '</td><td>' + c.items + '</td></tr></table>' +
       '<p class="ehdp" style="margin-top:var(--sp-2)">· 관리번호 그대로 ' + (c.items - c.renumbered) + '대 (지하 B1F- → B1- ' + c.bfix + '대)<br>· 번호 없음·겹침 → <b>새 번호 ' + c.renumbered + '대</b><br>· 「폐기·매장철수」 표시 <b>' + c.gone + '대</b>는 삭제 상태로 넣음<br>· 승인일자 빈칸 ' + c.noDate + '대</p>' +
-      '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="ehXb" class="btn big ' + (S.ehRe ? 'warn' : 'pri') + '" style="flex:2" onclick="ehXSave()">' + (S.ehRe ? '모두 바꿔 넣기' : '가져오기') + '</button></div>';
-  } catch (e) { $('ehXo').innerHTML = '<div class="banner b-red">' + h(e && e.message ? e.message : e) + '</div>'; }
+      '<div class="ehfx"><b>엑셀 오타 자동 보정</b><br>· 번호만 있고 기기명이 빈 줄 <b>' + c.blank + '줄</b>은 뺌 · 기기 없는 매장 ' + c.emptyStores + '곳은 뺌<br>· 용량 kW·점 표기 <b>' + c.kw + '곳</b>을 W로 바꿈 · 승인일자 오타 <b>' + c.dateFix + '곳</b> 바로잡음' +
+      (c.fixes.length ? '<br>· 매장명 <b>' + c.fixes.length + '곳</b>을 기기의 사용처 이름으로 바로잡음<br>' + c.fixes.map(x => '&nbsp;&nbsp;' + h(x)).join('<br>') : '') + '</div>';
 }
 async function ehXSave() {
   $('ehXb').disabled = true; $('ehXb').innerHTML = '<span class="spin"></span> 저장 중 (1~2분)';
   const back = () => { $('ehXb').disabled = false; $('ehXb').textContent = S.ehRe ? '모두 바꿔 넣기' : '가져오기'; };
-  try { const r = await call('ehImport', S.ehX, true, S.ehRe); if (!r.ok) { toast(r.error); back(); return; } closeDialog(); S.ehX = null; S.ehSel = {}; toast('매장 ' + r.check.stores + '곳 · 기기 ' + r.check.items + '대 가져옴' + (r.kept != null && S.ehRe ? ' (QR 그대로 ' + r.kept + '대)' : '')); ehSet(r); }
+  try { const r = await call('ehImport', S.ehX, true, S.ehRe, S.ehEx || []); if (!r.ok) { toast(r.error); back(); return; } closeDialog(); S.ehX = null; S.ehSel = {}; toast('매장 ' + r.check.stores + '곳 · 기기 ' + r.check.items + '대 가져옴' + (r.kept != null && S.ehRe ? ' (QR 그대로 ' + r.kept + '대)' : '')); ehSet(r); }
   catch (e) { back(); }
 }
 
@@ -6261,7 +6292,7 @@ function renderRw() {
     '<div id="rwPend">' + rwPendHtml() + '</div>' +
     '<div class="cssec">' + (k.q ? '「' + h(k.q) + '」 검색 결과' : '최근 15일 · 이전 월별') + ' · <span id="rwN">' + (k.list ? k.list.length : '…') + '</span>장</div>' +
     '<div id="rwRes" class="card rwres">' + rwResHtml() + '</div>' +
-    '<div class="nwbar"><button class="btn" onclick="rwPrint()">' + ICON.print + '인쇄 A4</button></div></div>';
+    '<div class="nwbar" id="rwBar"><button type="button" class="btn pri" id="rwSaveB" onclick="rwSave()"' + (k.pdfBusy ? ' disabled' : '') + '>' + (k.pdfBusy ? '<span class="spin"></span>' : '저장') + '</button><button type="button" class="btn" onclick="rwPrint()">' + ICON.print + '인쇄 A4</button></div></div>';
 }
 function rwFloor(f) { const k = S.rw; k.floor = k.floor === f ? '' : f; render(); }
 function rwSearch() { const k = S.rw; k.q = k.qv.trim(); k.open = {}; loadRw(); }
@@ -6365,16 +6396,49 @@ function rwOpenDays() {
   mons.forEach(M => { if (isOn('m:' + M.m, false)) M.days.forEach((d, j) => { if (isOn(d.day, j === 0)) out.push(d); }); });
   return out;
 }
+function rwPrintHtml(days) {
+  const k = S.rw, total = days.reduce((s, d) => s + d.list.length, 0);
+  return '<style>@page{size:A4;margin:10mm}.rwpr{font-family:"Noto Sans KR",sans-serif;color:#000}.rwpr h1{font-size:15pt;margin:0 0 1mm}.rwpr h2{font-size:11pt;margin:4mm 0 2mm;border-bottom:.3mm solid #000}' +
+    '.rwpr .g{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}.rwpr .t{break-inside:avoid;font-size:7pt;line-height:1.3}.rwpr .b{aspect-ratio:4/3;background:#eceff3;display:flex;align-items:center;justify-content:center}.rwpr img{max-width:100%;max-height:100%;display:block}</style>' +
+    '<div class="rwpr"><h1>위험작업신청서</h1><div style="font-size:8pt">에비뉴엘 잠실점 시설팀 · ' + (k.q ? '검색: ' + h(k.q) + ' · ' : '') + '출력 ' + rwToday() + ' · ' + total + '장</div>' +
+    days.map(d => '<h2>' + rwDay(d.day) + ' (' + d.list.length + '장)</h2><div class="g">' + d.list.map(x => '<div class="t"><div class="b"><img src="' + h(x.src) + '" alt=""></div>' + (x.co ? h(x.co) : '(업체 미입력)') + (x.floor ? ' · ' + h(x.floor) : '') + ' ' + h(x.at.slice(6)) + '</div>').join('') + '</div>').join('') + '</div>';
+}
+/* 저장 = 현재 펼쳐져 있는(활성화된) 날짜의 사진을 A4 PDF 파일로 내려받기 */
+async function rwSave() {
+  const k = S.rw; if (!k || k.pdfBusy) return;
+  if (!k.list || !k.list.length) return toast('저장할 사진이 없습니다');
+  const days = rwOpenDays();
+  if (!days.length) return toast('저장할 날짜를 먼저 펼쳐 주세요');
+  k.pdfBusy = true; render();
+  const name = (days.length === 1 ? days[0].day : rwToday()) + '_위험작업신청서.pdf';
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;z-index:-1';
+  wrap.innerHTML = '<div class="rwpdf" style="width:794px;padding:28px;background:#fff;box-sizing:border-box">' + rwPrintHtml(days) + '</div>';
+  document.body.appendChild(wrap);
+  try {
+    await loadH2p();
+    const im = [...wrap.querySelectorAll('img')];
+    await Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : null));
+    const keepY = window.scrollY; window.scrollTo(0, 0);
+    let out;
+    try {
+      out = await html2pdf().set({ margin: 0, filename: name, image: { type: 'jpeg', quality: 0.9 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 794 },
+        jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }, pagebreak: { mode: ['css'] } }).from(wrap.querySelector('.rwpdf')).outputPdf('blob');
+    } finally { window.scrollTo(0, keepY); }
+    const isBlob = out instanceof Blob, url = isBlob ? URL.createObjectURL(out) : out;
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('PDF로 저장했습니다');
+  } catch (e) { toast('저장하지 못했습니다: ' + (e && e.message ? e.message : e)); }
+  finally { k.pdfBusy = false; wrap.remove(); if (S.view === 'rw') render(); }
+}
 /* 인쇄 = A4 세로. 현재 펼쳐져 있는(활성화된) 날짜의 사진만 일자별로, 한 줄 4장 */
 function rwPrint() {
   const k = S.rw; if (!k.list || !k.list.length) return toast('인쇄할 사진이 없습니다');
   const days = rwOpenDays();
   if (!days.length) return toast('인쇄할 날짜를 먼저 펼쳐 주세요');
-  const total = days.reduce((s, d) => s + d.list.length, 0);
-  $('print').innerHTML = '<style>@page{size:A4;margin:10mm}.rwpr{font-family:"Noto Sans KR",sans-serif;color:#000}.rwpr h1{font-size:15pt;margin:0 0 1mm}.rwpr h2{font-size:11pt;margin:4mm 0 2mm;border-bottom:.3mm solid #000}' +
-    '.rwpr .g{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}.rwpr .t{break-inside:avoid;font-size:7pt;line-height:1.3}.rwpr .b{aspect-ratio:4/3;background:#eceff3;display:flex;align-items:center;justify-content:center}.rwpr img{max-width:100%;max-height:100%;display:block}</style>' +
-    '<div class="rwpr"><h1>위험작업신청서</h1><div style="font-size:8pt">에비뉴엘 잠실점 시설팀 · ' + (k.q ? '검색: ' + h(k.q) + ' · ' : '') + '출력 ' + rwToday() + ' · ' + total + '장</div>' +
-    days.map(d => '<h2>' + rwDay(d.day) + ' (' + d.list.length + '장)</h2><div class="g">' + d.list.map(x => '<div class="t"><div class="b"><img src="' + h(x.src) + '" alt=""></div>' + (x.co ? h(x.co) : '(업체 미입력)') + (x.floor ? ' · ' + h(x.floor) : '') + ' ' + h(x.at.slice(6)) + '</div>').join('') + '</div>').join('') + '</div>';
+  $('print').innerHTML = rwPrintHtml(days);
   const im = [...$('print').querySelectorAll('img')];
   Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : null)).then(() => setTimeout(() => window.print(), 100));
 }

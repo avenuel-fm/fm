@@ -314,8 +314,8 @@
     ehPrinted: async (token, ids, floor) => fePage(await rpc('ws_eh_printed', { p_token: token, p_ids: ids || [], p_floor: floor || '' })),
     ehAll: async token => rpc('ws_eh_all', { p_token: token }),
     /** 엑셀은 여기서 나눠 읽고(Code.gs ehParse_ 와 같음) 저장할 때 매장·기기 목록만 DB에 */
-    async ehImport(token, sheets, save, replace) {
-      const P = ehParse(sheets || {});
+    async ehImport(token, sheets, save, replace, excl) {
+      const P = ehParse(sheets || {}, excl);
       if (!P.items.length) return { ok: false, error: '전열기기를 찾지 못했습니다. 「2026년 전열기 관리대장」 엑셀이 맞는지 확인해 주세요.' };
       if (!save) return { ok: true, check: P.check };
       const r = await rpc('ws_eh_import', { p_token: token, p_data: { replace: !!replace,
@@ -519,44 +519,97 @@
   const EH_FLOORS = ['B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', 'POPUP'], EH_NO = /^(B[1-3]|[1-6]F|POPUP|팝업)-(\d+)-(\d+)$/;
   const clean = (s, max) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
   const ehSeq = no => { const m = EH_NO.exec(no); return m ? Number(m[3]) : 0; };
-  function ehW(s) { const m = /\d+(\.\d+)?/.exec(String(s).replace(/,/g, '')); return m ? m[0] : ''; }
-  function ehDate(s) {
-    const m = /(\d{2,4})\s*[.,\-\/]\s*(\d{1,2})\s*[.,\-\/]\s*(\d{1,2})/.exec(String(s));
-    if (!m) return '';
-    const y = m[1].length === 2 ? '20' + m[1] : m[1], mo = Number(m[2]), d = Number(m[3]);
-    if (y.length !== 4 || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
-    return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+  /** 용량: 10.1KW → 10100 · 1.200W(천 단위 점) → 1200 · 그냥 숫자는 그대로 */
+  function ehW(s, fx) {
+    s = String(s == null ? '' : s).replace(/,/g, '');
+    const m = /\d+(\.\d+)?/.exec(s); if (!m) return '';
+    if (/kw/i.test(s)) { if (fx) fx.kw++; return String(Math.round(Number(m[0]) * 1000)); }
+    if (/^\d{1,3}\.\d{3}\s*W?$/i.test(s.trim())) { if (fx) fx.kw++; return m[0].replace('.', ''); }
+    return m[0];
   }
-  function ehParse(sheets) {
-    const stores = [], key = {}, items = [];
+  function ehDateOk(y, mo, d) { return y.length === 4 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2) : ''; }
+  /** 2014.12.26 · 23.02.01 → YYYY-MM-DD. 오타(2024.0.1.13 · 20.25.09.03 · 20224.08.20)는 숫자만 모아 바로잡음 */
+  function ehDate(s, fx) {
+    s = String(s == null ? '' : s);
+    const m = /(\d{2,5})\s*[.,\-\/]\s*(\d{1,2})\s*[.,\-\/]\s*(\d{1,2})/.exec(s);
+    if (m && m[1].length <= 4) { const r = ehDateOk(m[1].length === 2 ? '20' + m[1] : m[1], Number(m[2]), Number(m[3])); if (r) return r; }
+    const t = s.replace(/\D/g, '');
+    let r = '';
+    if (t.length === 8) r = ehDateOk(t.slice(0, 4), Number(t.slice(4, 6)), Number(t.slice(6)));
+    else if (m && m[1].length === 5 && m[1].slice(0, 2) === '20') r = ehDateOk('20' + m[1].slice(3), Number(m[2]), Number(m[3]));
+    if (r && fx) fx.dateFix++;
+    return r;
+  }
+  const EH_NOPAT = /^(B[1-3]F?|[1-6]F|POPUP|팝업)-\d+-\d+/;
+  /** 머리줄 → 칸 위치. 「관리번호」 머리칸이 빈 쪽(B1F 일부)은 No 바로 옆 칸을 관리번호로 읽음 */
+  function ehHead(c) {
+    const col = {};
+    c.forEach((x, j) => { x = x.replace(/\s/g, ''); if (x && col[x] === undefined) col[x] = j; });
+    if (col['관리번호'] === undefined && col['No'] !== undefined && c[col['No'] + 1] === '') col['관리번호'] = col['No'] + 1;
+    return col;
+  }
+  /** 기기 줄인가: No 가 숫자이거나, No 는 비었어도 관리번호 모양이 맞음 */
+  function ehRow(c, col) { return /^\d+$/.test(c[0]) || (c[0] === '' && col['관리번호'] !== undefined && EH_NOPAT.test(c[col['관리번호']] || '')); }
+  const ehCells = r => (r || []).map(x => String(x == null ? '' : x).trim());
+  /** 「층 :」 줄 아래 한 매장 칸(다음 「층 :」 전까지)의 사용처가 한 가지뿐이면 그 이름 */
+  function ehUseOf(rows, i) {
+    let col = null; const use = {};
+    for (let k = i + 1; k < rows.length; k++) {
+      const c = ehCells(rows[k]);
+      if (c.some(x => /^층\s*:/.test(x))) break;
+      if (c[0] === 'No') { col = ehHead(c); continue; }
+      if (!col || col['사용처'] === undefined || !ehRow(c, col)) continue;
+      const u = c[col['사용처']];
+      if (u && u[0] !== '#' && u !== '0' && u !== '\uc0ac\uc6a9\ucc98') use[u] = 1;
+    }
+    const ks = Object.keys(use); return ks.length === 1 ? ks[0] : '';
+  }
+  function ehParse(sheets, excl) {
+    let stores = [], items = []; const key = {}, fx = { fixes: [], blank: 0, kw: 0, dateFix: 0 };
     Object.keys(sheets).forEach(sn => {
       const fm = /^(B[1-3])F?$|^([1-6]F)$|^(POPUP|팝업)$/i.exec(String(sn).trim());
       if (!fm) return;
       const floor = fm[1] || fm[2] || 'POPUP', rows = sheets[sn] || [];
       let cur = null, col = null;
       rows.forEach((r, i) => {
-        const c = (r || []).map(x => String(x == null ? '' : x).trim());
+        const c = ehCells(r);
         if (c.some(x => /^층\s*:/.test(x))) {
           const nx = (rows[i + 1] || []).map(x => String(x == null ? '' : x).trim()).filter(String);
           // 2026-11 새 양식: 「매장명 :」 칸 옆 칸에 이름. 옛 양식: 한 칸에 「매장명 : 이름」 또는 이름만
-          const name = clean(String((/^매장명\s*:?$/.test(nx[0]) ? nx[1] : nx[0]) || '').replace(/^매장명\s*:\s*/, ''), 30);
-          if (!name || name === '0') { cur = null; return; }
+          let name = clean(String((/^매장명\s*:?$/.test(nx[0]) ? nx[1] : nx[0]) || '').replace(/^매장명\s*:\s*/, ''), 30);
+          if (name === '0') name = '';
+          // 매장명 칸이 비었거나(라콘차) 복사 잘못(샤넬 아래 루이비통)·오타(시셜사무실)면, 그 칸 기기들의 사용처 이름을 따름
+          const use = ehUseOf(rows, i);
+          if (use && use.replace(/\s/g, '') !== name.replace(/\s/g, '')) { fx.fixes.push(floor + ' · ' + (name || '(빈칸)') + ' → ' + use); name = clean(use, 30); }
+          if (!name) { cur = null; return; }
           const k = floor + '|' + name;
           if (key[k] === undefined) { key[k] = stores.length; stores.push({ floor, name, nos: {} }); }
           cur = key[k];
           return;
         }
-        if (c[0] === 'No') { col = {}; c.forEach((x, j) => { x = x.replace(/\s/g, ''); if (x && col[x] === undefined) col[x] = j; }); return; }
-        if (cur === null || !col || !/^\d+$/.test(c[0])) return;
+        if (c[0] === 'No') { col = ehHead(c); return; }
+        if (cur === null || !col || !ehRow(c, col)) return;
         const g = h => col[h] === undefined ? '' : (c[col[h]] || '');
         const no = g('관리번호'), name = g('기기명');
         if (!no && !name) return;
+        if (!name && !g('용량(W)') && !g('제조사') && !g('승인일자')) { fx.blank++; return; }   // 번호만 미리 매겨 둔 빈 줄
         items.push({ floor, store: cur, raw: no, name: clean(name.replace(/\n/g, ' '), 40) || '(이름 없음)',
-          w: ehW(g('용량(W)')), maker: clean(g('제조사').replace(/\(?폐기\)?/g, ''), 40),
+          w: ehW(g('용량(W)'), fx), maker: clean(g('제조사').replace(/\(?폐기\)?/g, ''), 40),
           m1: clean(g('관리책임자'), 30), m2: col['관리책임자'] === undefined ? '' : clean(c[col['관리책임자'] + 1], 30),
-          date: ehDate(g('승인일자')), gone: /폐기|매장철수/.test(c.join(' ')) });
+          date: ehDate(g('승인일자'), fx), gone: /폐기|매장철수/.test(c.join(' ')) });
       });
     });
+    // 기기 없는 매장은 빼고, 사용자가 고른 매장(excl = ['6F|두레', …])은 기기째 뺌
+    const ex = {}; (excl || []).forEach(k => { ex[k] = 1; });
+    const cnt = stores.map(() => 0); items.forEach(x => { cnt[x.store]++; });
+    const list = stores.map((s, i) => [s.floor, s.name, cnt[i]]).filter(a => a[2]);
+    const remap = {}, ns = []; let excluded = 0, emptyStores = 0;
+    stores.forEach((s, i) => {
+      if (!cnt[i]) { emptyStores++; return; }
+      if (ex[s.floor + '|' + s.name]) { excluded += cnt[i]; return; }
+      remap[i] = ns.length; ns.push(s);
+    });
+    items = items.filter(x => remap[x.store] !== undefined); items.forEach(x => { x.store = remap[x.store]; }); stores = ns;
     const seen = {};
     let fixed = 0;
     items.forEach(x => {
@@ -583,7 +636,7 @@
       x.no = head + (n + 1); seen[x.no] = 1; renumbered++;
     });
     const check = { stores: stores.length, items: items.length, renumbered, bfix: fixed, gone: items.filter(x => x.gone).length,
-      noDate: items.filter(x => !x.date).length,
+      noDate: items.filter(x => !x.date).length, blank: fx.blank, kw: fx.kw, dateFix: fx.dateFix, fixes: fx.fixes, excluded, emptyStores, list,
       floors: EH_FLOORS.map(f => [f, stores.filter(s => s.floor === f).length, items.filter(x => x.floor === f).length]) };
     return { stores, items, check };
   }
