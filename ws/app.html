@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.159"></script>
-<script>window.WS_VERSION = '0.26.159';</script>
-<script src="offline.js?v=0.26.159"></script>
-<script src="ws-api.js?v=0.26.159"></script>
+<script src="config.js?v=0.26.160"></script>
+<script>window.WS_VERSION = '0.26.160';</script>
+<script src="offline.js?v=0.26.160"></script>
+<script src="ws-api.js?v=0.26.160"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -232,23 +232,27 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .scmp-foot{padding:var(--sp-3) var(--sp-4);background:var(--tint);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
 .scmp-finfo{font-size:var(--size-s);color:var(--ink)}
 .scmp-fbtns{display:flex;gap:var(--sp-2);flex-wrap:wrap}
-.verbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:6px var(--sp-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);font-size:var(--size-s);color:var(--sub)}
+.verbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:2px 2px;font-size:var(--size-s);color:var(--sub)}
 .verbar b{color:var(--ink)}
+.verbar-gear{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.verbar-gear:hover{border-color:var(--navy);background:var(--tint)}
 .grid6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 @media(min-width:640px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:960px){.grid6{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{background:var(--white);border:1px solid var(--line2);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:60px;cursor:pointer;text-align:left}
+.tile{background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:60px;cursor:pointer;text-align:left}
 .tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d)}
 .tile .ttx{flex:1;min-width:0}
 .tile b{display:block;font-size:var(--size-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.on{border:2px solid var(--blue);padding:var(--sp-2) var(--sp-3)}
-/* WS-25: 메뉴 칸 선 아이콘, 「준비 중」·자재현황 칸은 점선·회색 */
-.tile.soon{background:var(--tint);border-style:dashed;cursor:default}
-.tile.soon .ico{background:var(--white);color:var(--muted)}
-.tile.soon b{color:var(--sub)}
-.cs-quick{width:100%;min-height:44px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
-.cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy)}.cs-quick-l svg{width:18px;height:18px;flex:none}
+/* WS-25: 메뉴 칸 선 아이콘, 자재현황 칸은 남색 점선 */
+.tile.soon{background:var(--tint);border:1px dashed var(--navy);cursor:default}
+.tile.soon .ico{background:var(--white);color:var(--navy)}
+.tile.soon b{color:var(--navy)}
+.cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+@media(min-width:860px){.cs-quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cs-quick{width:100%;min-height:46px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
+.cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-quick-l svg{width:18px;height:18px;flex:none}
 .cs-quick-r{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
 .ops4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 @media(min-width:860px){.ops4{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -261,26 +265,46 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .optag.hot{background:var(--navy);color:var(--white);border-color:var(--navy)}
 .optag.lock{border-color:var(--line);color:var(--sub);background:var(--white)}
 .op-calwrap{display:grid;grid-template-columns:1fr;gap:var(--sp-3);align-items:start}
-@media(min-width:760px){.op-calwrap{grid-template-columns:1.35fr 1fr}}
+@media(min-width:760px){.op-calwrap{grid-template-columns:1.45fr 1fr}}
 .op-calnav{display:inline-flex;gap:4px;align-items:center}
-.op-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
+.op-calym{font-size:12px;font-weight:700;color:var(--sub);margin-right:4px}
+.op-caldow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
 .op-calh{background:var(--tint);padding:7px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);border-right:1px solid var(--line2);border-bottom:1px solid var(--line)}
-.op-calh:nth-child(7n){border-right:0}
-.op-cald{appearance:none;-webkit-appearance:none;border:0;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);background:var(--white);min-height:62px;padding:6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;cursor:pointer;font-family:inherit;color:var(--ink);position:relative}
-.op-cald:nth-child(7n){border-right:0}
+.op-calh:last-child{border-right:0}
+.op-calw{border-bottom:1px solid var(--line2);position:relative}
+.op-calw:last-child{border-bottom:0}
+.op-caldays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
+.op-cald{appearance:none;-webkit-appearance:none;border:0;border-right:1px solid var(--line2);background:var(--white);min-height:60px;padding:5px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:3px;cursor:pointer;font-family:inherit;color:var(--ink);position:relative}
+.op-cald:last-child{border-right:0}
 .op-cald.empty{background:var(--tint);cursor:default}
 .op-cald:not(.empty):hover{background:var(--tint)}
 .op-cald.on{background:var(--tint);outline:2px solid var(--navy);outline-offset:-2px;z-index:1}
 .op-cald.sun b{color:var(--sub)}
 .op-cald.today b{color:var(--navy)}
-.op-caltop{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.op-cald b{font-size:13px;font-weight:700;color:var(--ink)}
-.op-today{font-size:10px;font-weight:700;color:var(--navy);border:1px solid var(--navy);border-radius:var(--radius);padding:0 4px;line-height:15px;background:var(--white)}
-.op-cnt{display:inline-block;font-size:11px;font-weight:700;padding:2px 5px;border-radius:var(--radius);text-align:center;align-self:flex-start;line-height:1.25;white-space:nowrap;background:var(--white);color:var(--navy);border:1px solid var(--line)}
+.op-caltop{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.op-cald b{font-size:12px;font-weight:700;color:var(--ink)}
+.op-today{font-size:10px;font-weight:700;color:var(--navy);border:1px solid var(--navy);border-radius:var(--radius);padding:0 3px;line-height:14px;background:var(--white)}
+.op-cbadges{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.op-cnt{display:inline-block;font-size:11px;font-weight:700;padding:1px 4px;border-radius:var(--radius);text-align:center;line-height:1.25;white-space:nowrap;background:var(--white);color:var(--navy);border:1px solid var(--line)}
 .op-cnt.hot{background:var(--navy);color:var(--white);border-color:var(--navy)}
-.op-calleg{padding:8px 14px;border-top:1px solid var(--line2);background:var(--white);display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--sub);align-items:center}
-.op-calleg span{display:inline-flex;align-items:center;gap:5px}
-@media(max-width:520px){.op-cald{min-height:52px;padding:4px}.op-cnt{font-size:10px;padding:1px 3px}}
+.op-dwchip{display:inline-block;font-size:10px;font-weight:700;padding:1px 4px;border-radius:var(--radius);line-height:1.25;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-dwchip.rev{background:var(--white);color:var(--navy);border:1px dashed var(--navy)}
+.op-dwchip.fire{background:var(--tint);color:var(--navy);border:1px solid var(--navy)}
+.op-lanes{display:flex;flex-direction:column;gap:3px;padding:3px 0 5px;background:var(--white);border-top:1px solid var(--line2)}
+.op-lane{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;min-height:20px}
+.op-span{position:relative;display:flex;align-items:center;justify-content:center;height:20px;padding:0 4px;cursor:pointer;background:none;border:0;font-family:inherit}
+.op-sline{position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;background:var(--navy)}
+.op-sline.cont-l{left:0}.op-sline.cont-r{right:0}
+.op-scap-l,.op-scap-r{position:absolute;top:50%;width:2px;height:8px;margin-top:-4px;background:var(--navy)}
+.op-scap-l{left:2px}.op-scap-r{right:2px}
+.op-sbox{position:relative;z-index:1;background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:0 6px;font-size:11px;font-weight:700;color:var(--navy);line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.op-span:hover .op-sbox{background:var(--navy);color:var(--white)}
+.op-bsec{padding:6px 12px;background:var(--tint);border-bottom:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--navy)}
+.op-calleg{padding:8px 12px;border-top:1px solid var(--line2);background:var(--white);display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:var(--sub);align-items:center}
+.op-calleg>span{display:inline-flex;align-items:center;gap:4px}
+.op-legspan{display:inline-flex;align-items:center;position:relative;padding:0 8px}
+.op-legspan::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--navy)}
+@media(max-width:520px){.op-cald{min-height:50px;padding:3px}.op-cnt,.op-dwchip{font-size:9px;padding:0 2px}.op-sbox{font-size:10px;padding:0 4px;line-height:15px}}
 .seg.menuseg{width:150px;flex:none}.seg.menuseg button{flex:1}
 .menuacc{display:flex;align-items:center;gap:var(--sp-2);flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.menuacc .chev{display:inline-flex;width:18px;transition:transform .15s}.menuacc .chev.open{transform:rotate(90deg)}.menuacc .chev svg{width:18px;height:18px}.strow.menusub{padding-left:var(--sp-8);background:var(--tint)}
 .ico{width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center}
@@ -1073,7 +1097,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.159' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.160' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1590,9 +1614,10 @@ function renderMain() {
     : '';
   const csN = S.ops && typeof S.ops.csCount === 'number' ? S.ops.csCount : null;
   const csBtn = (menuOff('inspect') || menuOff('inspect.cs')) ? '' :
-    '<button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l">' + ICON.hat + '금일 공사장 점검</span><span class="cs-quick-r">' + (csN != null ? '진행 현장 ' + csN + '곳 · ' : '') + '바로가기 ›</span></button>';
+    '<div class="cs-quick-row"><button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l">' + ICON.hat + '금일 공사장 점검</span><span class="optag">' + (csN != null ? csN + '곳 ›' : '바로가기 ›') + '</span></button></div>';
+  const gearSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
-    '<div class="verbar"><span><b>Test ver</b>' + (S.ver ? ' v' + h(S.ver) : '') + '</span><button class="btn sm" id="btnOpenSet" onclick="openSet()">환경설정</button></div>' +
+    '<div class="verbar"><span><b>Test ver</b>' + (S.ver ? ' v' + h(S.ver) : '') + '</span><button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></div>' +
     bioCard +
     '<div class="grid6">' +
     t('docs', '서류작업', 'TBM' + (S.docs ? ' · 오늘 서명 ' + S.docs.signs + '명' : ' · 명일 작업 예정'), ICON.docs) +
@@ -1601,7 +1626,6 @@ function renderMain() {
     t('map', '지도', '에비뉴엘 도면', ICON.map) +
     t('cad', 'CAD', '도면 보기 · 올리기', ICON.cad) +   // CAD (WS_CAD.md): 전 직원 열람·업로드. 환경설정에서 끄기 가능 (결정 210)
     (menuOff('mat') ? '' : soon('자재현황', '준비중', ICON.box)) +
-    soon() +
     '</div>' + csBtn + mainTodo() + (typeof renderMainOps === 'function' ? renderMainOps() : '') +
     '</div>';
 }
@@ -2350,43 +2374,94 @@ function renderMainOps() {
     '<button type="button" class="opbtn' + (opsActive === 'repeat' ? ' on' : '') + '" onclick="opsToggle(\'repeat\')"><span><b>반복고장</b><small>90일 TOP 5</small></span><span class="optag">조회</span></button>' +
     '</div>';
 
-  // 8번 외주·협력업체 캘린더 & 당일 현황판
+  // 8번 외부업체 작업 현황 캘린더 & 금일 작업 예정 현황
   const ym = (o && o.ym) || rwToday().slice(0, 7);
   const [yy, mm] = ym.split('-').map(Number);
   const firstDow = new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay();
   const lastDay = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
   const calList = (o && o.calendar) || [];
+  const dwList = (o && o.dwSchedules) || [];
   const byDay = {};
   calList.forEach(ev => { (byDay[ev.day] = byDay[ev.day] || []).push(ev); });
   const todayStr = rwToday();
   const selD = opsCalSel || (o && o.day) || todayStr;
   const selEvs = byDay[selD] || [];
-  const cells = [];
-  for (let i = 0; i < firstDow; i++) cells.push('<div class="op-cald empty"></div>');
-  for (let d = 1; d <= lastDay; d++) {
-    const ds = ym + '-' + String(d).padStart(2, '0'), evs = byDay[ds] || [];
-    const dow = (firstDow + d - 1) % 7;
-    const isToday = ds === todayStr;
-    const hasDanger = evs.some(x => x.type === '위험');
-    const cls = 'op-cald' + (dow === 0 ? ' sun' : '') + (isToday ? ' today' : '') + (ds === selD ? ' on' : '');
-    cells.push('<button type="button" class="' + cls + '" onclick="opsCalSelect(\'' + ds + '\')">' +
-      '<span class="op-caltop"><b>' + d + '</b>' + (isToday ? '<span class="op-today">오늘</span>' : '') + '</span>' +
-      (evs.length ? '<span class="op-cnt' + (hasDanger ? ' hot' : '') + '">' + evs.length + '건</span>' : '<span></span>') + '</button>');
+
+  const slots = [];
+  for (let i = 0; i < firstDow; i++) slots.push(null);
+  for (let d = 1; d <= lastDay; d++) slots.push(d);
+  while (slots.length % 7 !== 0) slots.push(null);
+
+  const weekRows = [];
+  for (let i = 0; i < slots.length; i += 7) {
+    const wk = slots.slice(i, i + 7);
+    const daysHtml = wk.map((d, idx) => {
+      if (!d) return '<div class="op-cald empty"></div>';
+      const ds = ym + '-' + String(d).padStart(2, '0'), evs = byDay[ds] || [];
+      const isToday = ds === todayStr, hasDanger = evs.some(x => x.type === '위험');
+      const revs = dwList.filter(s => s.review === ds);
+      const fires = dwList.filter(s => s.fire === ds);
+      const badges = [
+        evs.length ? '<span class="op-cnt' + (hasDanger ? ' hot' : '') + '">' + evs.length + '건</span>' : '',
+        ...revs.map(s => '<span class="op-dwchip rev" title="도면협의 검토일">검토·' + h(s.tenant || s.name) + '</span>'),
+        ...fires.map(s => '<span class="op-dwchip fire" title="소방 점검 예정일">소방·' + h(s.tenant || s.name) + '</span>')
+      ].filter(Boolean).join('');
+      const cls = 'op-cald' + (idx === 0 ? ' sun' : '') + (isToday ? ' today' : '') + (ds === selD ? ' on' : '');
+      return '<button type="button" class="' + cls + '" onclick="opsCalSelect(\'' + ds + '\')">' +
+        '<span class="op-caltop"><b>' + d + '</b>' + (isToday ? '<span class="op-today">오늘</span>' : '') + '</span>' +
+        '<span class="op-cbadges">' + badges + '</span></button>';
+    }).join('');
+
+    const valid = wk.filter(Boolean);
+    const wMinStr = ym + '-' + String(valid[0]).padStart(2, '0');
+    const wMaxStr = ym + '-' + String(valid[valid.length - 1]).padStart(2, '0');
+    const spans = dwList.filter(s => s.start && (s.end || s.start) >= wMinStr && s.start <= wMaxStr);
+    const lanesHtml = spans.length ? '<div class="op-lanes">' + spans.map(s => {
+      const sStart = s.start < wMinStr ? wMinStr : s.start;
+      const sEndRaw = s.end || s.start;
+      const sEnd = sEndRaw > wMaxStr ? wMaxStr : sEndRaw;
+      const d1 = Number(sStart.slice(8, 10)), d2 = Number(sEnd.slice(8, 10));
+      const c1 = wk.indexOf(d1) + 1, c2 = wk.indexOf(d2) + 1;
+      if (c1 < 1 || c2 < c1) return '';
+      const contL = s.start < wMinStr, contR = sEndRaw > wMaxStr;
+      return '<div class="op-lane"><button type="button" class="op-span" onclick="openCs()" style="grid-column:' + c1 + ' / span ' + (c2 - c1 + 1) + '" title="' + h(s.name) + ' 공사기간 (' + h(s.start) + '~' + h(sEndRaw) + ')">' +
+        '<span class="op-sline' + (contL ? ' cont-l' : '') + (contR ? ' cont-r' : '') + '"></span>' +
+        (contL ? '' : '<span class="op-scap-l"></span>') +
+        (contR ? '' : '<span class="op-scap-r"></span>') +
+        '<span class="op-sbox">' + h(s.name) + '</span></button></div>';
+    }).join('') + '</div>' : '';
+
+    weekRows.push('<div class="op-calw"><div class="op-caldays">' + daysHtml + '</div>' + lanesHtml + '</div>');
   }
-  const tail = (7 - ((firstDow + lastDay) % 7)) % 7;
-  for (let i = 0; i < tail; i++) cells.push('<div class="op-cald empty"></div>');
+
+  const selRevs = dwList.filter(s => s.review === selD);
+  const selFires = dwList.filter(s => s.fire === selD);
+  const selWorks = dwList.filter(s => s.start && selD >= s.start && selD <= (s.end || s.start));
+  const dwBoard = [
+    ...selRevs.map(s => '<div class="strow"><span class="fname"><b>' + h(s.name) + '</b><small>도면협의 검토일' + (s.co ? ' · ' + h(s.co) : '') + '</small></span><span class="op-dwchip rev">검토일</span></div>'),
+    ...selFires.map(s => '<div class="strow"><span class="fname"><b>' + h(s.name) + '</b><small>소방 점검 예정일' + (s.co ? ' · ' + h(s.co) : '') + '</small></span><span class="op-dwchip fire">소방예정</span></div>'),
+    ...selWorks.map(s => '<div class="strow"><span class="fname"><b>' + h(s.name) + '</b><small>공사기간 (' + h(s.start) + '~' + h(s.end || s.start) + ')' + (s.co ? ' · ' + h(s.co) : '') + '</small></span><span class="optag">공사중</span></div>')
+  ].join('');
+  const workBoard = selEvs.map(e => '<div class="strow"><span class="fname"><b>' + h(e.fl) + ' · ' + h(e.co) + '</b><small>' + h(e.desc) + '</small></span><span class="optag' + (e.type === '위험' ? ' hot' : '') + '">' + h(e.type) + '</span></div>').join('');
+  const boardCnt = selEvs.length + selRevs.length + selFires.length;
+
   const calHtml = '<div class="op-calwrap">' +
-    '<div class="card"><div class="card-hd"><span>' + yy + '년 ' + mm + '월 외주·협력업체 작업 캘린더</span>' +
-      '<div class="op-calnav"><button type="button" class="btn sm" onclick="opsCalMove(-1)" title="이전 달">‹</button>' +
+    '<div class="card"><div class="card-hd"><span>외부업체 작업 현황</span>' +
+      '<div class="op-calnav"><span class="op-calym">' + yy + '년 ' + mm + '월</span><button type="button" class="btn sm" onclick="opsCalMove(-1)" title="이전 달">‹</button>' +
       '<button type="button" class="btn sm" onclick="opsCalToday()">오늘</button>' +
       '<button type="button" class="btn sm" onclick="opsCalMove(1)" title="다음 달">›</button></div></div>' +
-      '<div class="op-cal">' + ['일', '월', '화', '수', '목', '금', '토'].map(w => '<div class="op-calh">' + w + '</div>').join('') + cells.join('') + '</div>' +
-      '<div class="op-calleg"><span><span class="op-cnt">15건</span> 일반 작업일 (테두리)</span>' +
-      '<span><span class="op-cnt hot">18건</span> 위험작업 포함 (채움)</span>' +
-      '<span><span class="op-today">오늘</span> 오늘 날짜</span></div></div>' +
-    '<div class="card"><div class="card-hd"><span>' + h(selD) + ' 층별 외부 작업 현황판</span><span class="optag">' + selEvs.length + '건</span></div>' +
-      (selEvs.length ? selEvs.map(e => '<div class="strow"><span class="fname"><b>' + h(e.fl) + ' · ' + h(e.co) + '</b><small>' + h(e.desc) + '</small></span><span class="optag' + (e.type === '위험' ? ' hot' : '') + '">' + h(e.type) + '</span></div>').join('')
-      : '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 외부 작업이 없습니다.</small></span></div>') +
+      '<div class="op-caldow">' + ['일', '월', '화', '수', '목', '금', '토'].map(w => '<div class="op-calh">' + w + '</div>').join('') + '</div>' +
+      weekRows.join('') +
+      '<div class="op-calleg"><span><span class="op-cnt">15건</span> 일반</span>' +
+      '<span><span class="op-cnt hot">18건</span> 위험포함</span>' +
+      '<span><span class="op-today">오늘</span> 오늘</span>' +
+      '<span><span class="op-legspan"><span class="op-sbox">현장명</span></span> 공사기간</span>' +
+      '<span><span class="op-dwchip rev">검토·매장</span> 검토일</span>' +
+      '<span><span class="op-dwchip fire">소방·매장</span> 소방예정</span></div></div>' +
+    '<div class="card"><div class="card-hd"><span>금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
+      (dwBoard ? '<div class="op-bsec">도면협의 일정 (' + h(selD) + ')</div>' + dwBoard : '') +
+      (workBoard ? '<div class="op-bsec">외부업체 작업 (' + h(selD) + ')</div>' + workBoard : '') +
+      (!dwBoard && !workBoard ? '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 일정이 없습니다.</small></span></div>' : '') +
     '</div></div>';
 
   return opsBtns + renderOpsPanel() + calHtml;
@@ -6156,7 +6231,6 @@ function renderCs() {
   return topbar('점검 ›', '공사장 점검') + '<div class="wrap list">' +
     '<div class="card cshd"><div style="display:flex;align-items:center;gap:var(--sp-2)"><div style="flex:1;min-width:0"><b>' + csDay(r.day) + ' 공사장 점검</b><small>현장 ' + sites.length + '곳 · 하루 2번 (오후점검 · 퇴실점검)</small></div>' +
     (bad ? '<span class="cschip bad">미흡 ' + bad + '건</span>' : '') + '</div><div class="csrsum">' + sum + '</div></div>' +
-    '<div class="cssec">오늘 점검할 현장<label class="cssrch"><input id="csQ" type="search" enterkeyhint="search" placeholder="현장명·업체·날짜 검색" aria-label="현장명·업체·날짜 검색" value="' + h(S.csQ || '') + '" oninput="csSearch(this.value)"></label></div>' +
     '<div id="csRes" class="list">' + csResHtml() + '</div></div>';
 }
 function csSitesToday() {
@@ -6214,11 +6288,20 @@ function csMon(m) { S.csMon = m; S.csOpen = {}; csRedraw(); }
 function csRowHtml(s, g, date, no) {
   const pdf = g && csDayPdf(g.list), sub = no ? [s.work, s.co].filter(Boolean).join(' · ') : '';
   const round = no ? '' : ',' + Math.min.apply(null, g.list.map(c => c.round));   // 지난 점검은 첫 회차부터 (위 칸으로 다른 회차)
+  const dwPdfBtn = (no && s.live)
+    ? (s.dwPdf ? pdfBtn('sm', '도면협의서 보기', s.dwPdf, { name: s.name + '_도면협의서.pdf', sub: '공사장 점검 ›' })
+      : '<button type="button" class="btn sm" onclick="csNoDwPdf()">도면협의서 보기</button>')
+    : '';
   return '<div class="csrow"><button class="csgo" onclick="csOpen(\'' + date + '\',\'' + h(s.id) + '\'' + round + ')">' + (no ? '<span class="csno">' + no + '</span>' : '') +
     '<span class="fname"><b>' + h(s.name) + '</b>' + (sub ? '<small>' + h(sub) + '</small>' : '') +
     '<span class="csrd">' + csRds(g && g.r[3]).map(n => csRdChip(g && g.r[n], n)).join('') + '</span></span></button>' +
+    dwPdfBtn +
     (pdf ? pdfBtn('sm', 'PDF', pdf.url, { name: date + '_공사장점검-' + s.name + '.pdf', sub: '공사장 점검 ›' }) : '') +
     (no && s.live ? '<button class="btn sm ehmore" onclick="csSiteMenu(\'' + h(s.id) + '\')" aria-label="' + h(s.name) + ' 고치기·공사 완료">⋯</button>' : '') + '</div>';
+}
+function csNoDwPdf() {
+  dialog('<h3 class="ehdh">안내</h3><p class="ehdp">해당 현장의 도면협의서 PDF가 아직 생성되지 않았습니다.<br>도면협의앱에서 협의서 PDF를 먼저 생성한 뒤 다시 확인해 주세요.</p>' +
+    '<div class="ehda"><button type="button" class="btn big pri" style="flex:1" onclick="closeDialog()">확인</button></div>');
 }
 function csSiteOpen(id) {
   const s = (id && S.cs.sites.find(x => x.id === id)) || { name: '', work: '', co: '' };
