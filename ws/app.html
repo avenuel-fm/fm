@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.2"></script>
-<script>window.WS_VERSION = '0.3.2';</script>
-<script src="offline.js?v=0.3.2"></script>
-<script src="ws-api.js?v=0.3.2"></script>
+<script src="config.js?v=0.3.3"></script>
+<script>window.WS_VERSION = '0.3.3';</script>
+<script src="offline.js?v=0.3.3"></script>
+<script src="ws-api.js?v=0.3.3"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -251,7 +251,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile.soon b{color:var(--navy)}
 .cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line);align-items:start}
 @media(min-width:860px){.cs-quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}.cs-alert-box{grid-column:2/span 3}}
-.cs-quick{width:100%;min-height:46px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
+.cs-quick{width:100%;min-height:56px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
 .cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-quick-l svg{width:18px;height:18px;flex:none}
 .cs-quick-r{display:inline-flex;align-items:center;gap:4px;flex:none}
 .cs-alert-box{border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);overflow:hidden}
@@ -262,7 +262,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .cs-alert-go{font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap}
 .ops4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 @media(min-width:860px){.ops4{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.opbtn{border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);padding:var(--sp-2) var(--sp-3);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left;min-height:50px}
+.opbtn{border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);padding:var(--sp-2) var(--sp-3);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left;min-height:56px}
 .opbtn b{display:block;font-size:var(--size-m);color:var(--ink)}.opbtn small{display:block;font-size:11px;color:var(--sub)}
 .opbtn.on{background:var(--navy);color:var(--white)}.opbtn.on b,.opbtn.on small{color:var(--white)}
 .opbtn.locked{border-color:var(--line);background:var(--tint);color:var(--muted);cursor:not-allowed}.opbtn.locked b{color:var(--sub)}
@@ -1122,7 +1122,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.2' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.3' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2506,7 +2506,7 @@ function renderMainOps() {
       '<span><span class="op-dwchip fire">소방·매장</span> 소방예정</span></div></div>' +
     '<div class="card"><div class="card-hd op-boardhead"><span>금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
       (dwBoard ? '<div class="op-bsec">도면협의 일정 (' + h(selD) + ')</div>' + dwBoard : '') +
-      (workBoard ? '<div class="op-bsec">외부업체 작업 (' + h(selD) + ')</div>' + workBoard : '') +
+      (workBoard ? '<div class="op-bsec">시설팀 업무 예정</div>' + workBoard : '') +
       (!dwBoard && !workBoard ? '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 일정이 없습니다.</small></span></div>' : '') +
     '</div></div>';
 
