@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.161"></script>
-<script>window.WS_VERSION = '0.26.161';</script>
-<script src="offline.js?v=0.26.161"></script>
-<script src="ws-api.js?v=0.26.161"></script>
+<script src="config.js?v=0.26.162"></script>
+<script>window.WS_VERSION = '0.26.162';</script>
+<script src="offline.js?v=0.26.162"></script>
+<script src="ws-api.js?v=0.26.162"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -301,11 +301,21 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-scap-l{left:2px}.op-scap-r{right:2px}
 .op-sbox{position:relative;z-index:1;background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:0 6px;font-size:11px;font-weight:700;color:var(--navy);line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .op-span:hover .op-sbox{background:var(--navy);color:var(--white)}
+.card-hd.op-calhead{justify-content:center;gap:10px}
+.op-span.done .op-sline{background:transparent;border-top:2px dashed var(--sub);height:0}
+.op-span.done .op-scap-l,.op-span.done .op-scap-r{background:var(--sub)}
+.op-span.done .op-sbox{border-style:dashed;border-color:var(--sub);color:var(--sub)}
+.op-span.done:hover .op-sbox{background:var(--sub);color:var(--white)}
 .op-bsec{padding:6px 12px;background:var(--tint);border-bottom:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--navy)}
 .op-calleg{padding:8px 12px;border-top:1px solid var(--line2);background:var(--white);display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:var(--sub);align-items:center}
 .op-calleg>span{display:inline-flex;align-items:center;gap:4px}
 .op-legspan{display:inline-flex;align-items:center;position:relative;padding:0 8px}
 .op-legspan::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--navy)}
+.op-legspan.done::before{background:transparent;border-top:2px dashed var(--sub);height:0}
+.op-legspan.done .op-sbox{border-style:dashed;border-color:var(--sub);color:var(--sub)}
+.cs-dwpick{margin-bottom:var(--sp-2);padding:var(--sp-2);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint)}
+.cs-dwopt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer;width:100%;background:var(--white);border-left:0;border-right:0;border-top:0;text-align:left;font:inherit}
+.cs-dwopt:hover{background:var(--tint)}.cs-dwopt.on{background:var(--tint);outline:2px solid var(--navy);outline-offset:-2px}
 @media(max-width:520px){.op-cald{min-height:50px;padding:3px}.op-cnt,.op-dwchip{font-size:9px;padding:0 2px}.op-sbox{font-size:10px;padding:0 4px;line-height:15px}}
 .seg.menuseg{width:150px;flex:none}.seg.menuseg button{flex:1}
 .menuacc{display:flex;align-items:center;gap:var(--sp-2);flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.menuacc .chev{display:inline-flex;width:18px;transition:transform .15s}.menuacc .chev.open{transform:rotate(90deg)}.menuacc .chev svg{width:18px;height:18px}.strow.menusub{padding-left:var(--sp-8);background:var(--tint)}
@@ -1100,7 +1110,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.161' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.162' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2427,7 +2437,7 @@ function renderMainOps() {
       const c1 = wk.indexOf(d1) + 1, c2 = wk.indexOf(d2) + 1;
       if (c1 < 1 || c2 < c1) return '';
       const contL = s.start < wMinStr, contR = sEndRaw > wMaxStr;
-      return '<div class="op-lane"><button type="button" class="op-span" onclick="openCs()" style="grid-column:' + c1 + ' / span ' + (c2 - c1 + 1) + '" title="' + h(s.name) + ' 공사기간 (' + h(s.start) + '~' + h(sEndRaw) + ')">' +
+      return '<div class="op-lane"><button type="button" class="op-span' + (s.done ? ' done' : '') + '" onclick="openCs()" style="grid-column:' + c1 + ' / span ' + (c2 - c1 + 1) + '" title="' + h(s.name) + ' 공사기간 (' + h(s.start) + '~' + h(sEndRaw) + ')' + (s.done ? ' · 공사완료' : '') + '">' +
         '<span class="op-sline' + (contL ? ' cont-l' : '') + (contR ? ' cont-r' : '') + '"></span>' +
         (contL ? '' : '<span class="op-scap-l"></span>') +
         (contR ? '' : '<span class="op-scap-r"></span>') +
@@ -2449,7 +2459,7 @@ function renderMainOps() {
   const boardCnt = selEvs.length + selRevs.length + selFires.length;
 
   const calHtml = '<div class="op-calwrap">' +
-    '<div class="card"><div class="card-hd"><span>' + yy + '년 ' + mm + '월</span>' +
+    '<div class="card"><div class="card-hd op-calhead"><span>' + yy + '년 ' + mm + '월</span>' +
       '<div class="op-calnav"><button type="button" class="btn sm" onclick="opsCalMove(-1)" title="이전 달">‹</button>' +
       '<button type="button" class="btn sm" onclick="opsCalToday()">오늘</button>' +
       '<button type="button" class="btn sm" onclick="opsCalMove(1)" title="다음 달">›</button></div></div>' +
@@ -2459,6 +2469,7 @@ function renderMainOps() {
       '<span><span class="op-cnt hot">18건</span> 위험포함</span>' +
       '<span><span class="op-today">오늘</span> 오늘</span>' +
       '<span><span class="op-legspan"><span class="op-sbox">현장명</span></span> 공사기간</span>' +
+      '<span><span class="op-legspan done"><span class="op-sbox">완료</span></span> 공사완료</span>' +
       '<span><span class="op-dwchip rev">검토·매장</span> 검토일</span>' +
       '<span><span class="op-dwchip fire">소방·매장</span> 소방예정</span></div></div>' +
     '<div class="card"><div class="card-hd"><span class="op-board-hd">금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
@@ -6298,10 +6309,13 @@ function csRowHtml(s, g, date, no) {
       : (s.dwPdf ? pdfBtn('sm', '도면협의서 보기', s.dwPdf, { name: s.name + '_도면협의서.pdf', sub: '공사장 점검 ›' })
         : '<button type="button" class="btn sm" onclick="csNoDwPdf()">도면협의서 보기</button>'))
     : '';
+  const dwLinkBtn = (no && s.live)
+    ? '<button type="button" class="btn sm" onclick="csDwLinkOpen(\'' + h(s.id) + '\')">' + (s.dwId ? '연결 변경' : '도면협의 연결') + '</button>'
+    : '';
   return '<div class="csrow"><button class="csgo" onclick="csOpen(\'' + date + '\',\'' + h(s.id) + '\'' + round + ')">' + (no ? '<span class="csno">' + no + '</span>' : '') +
     '<span class="fname"><b>' + h(s.name) + '</b>' + (sub ? '<small>' + h(sub) + '</small>' : '') +
     '<span class="csrd">' + csRds(g && g.r[3]).map(n => csRdChip(g && g.r[n], n)).join('') + '</span></span></button>' +
-    dwPdfBtn +
+    dwPdfBtn + dwLinkBtn +
     (pdf ? pdfBtn('sm', 'PDF', pdf.url, { name: date + '_공사장점검-' + s.name + '.pdf', sub: '공사장 점검 ›' }) : '') +
     (no && s.live ? '<button class="btn sm ehmore" onclick="csSiteMenu(\'' + h(s.id) + '\')" aria-label="' + h(s.name) + ' 고치기·공사 완료">⋯</button>' : '') + '</div>';
 }
@@ -6309,9 +6323,47 @@ function csNoDwPdf() {
   dialog('<h3 class="ehdh">안내</h3><p class="ehdp">해당 현장의 도면협의서 PDF가 아직 생성되지 않았습니다.<br>도면협의앱에서 협의서 PDF를 먼저 생성한 뒤 다시 확인해 주세요.</p>' +
     '<div class="ehda"><button type="button" class="btn big pri" style="flex:1" onclick="closeDialog()">확인</button></div>');
 }
+function csDwPick(dwId) {
+  const list = (S.cs && S.cs.dwStores) || [];
+  const d = list.find(x => x.id === dwId);
+  if (!d) return;
+  if ($('csN')) $('csN').value = d.name || d.tenant || '';
+  if ($('csC') && d.co) $('csC').value = d.co;
+}
+function csDwLinkOpen(siteId) {
+  const s = S.cs && S.cs.sites && S.cs.sites.find(x => x.id === siteId);
+  if (!s) return;
+  const list = (S.cs && S.cs.dwStores) || [];
+  const rows = list.length
+    ? list.map(d => {
+        const sub = [d.docNo, d.start && (d.start + '~' + (d.end || d.start)), d.co, d.pdfCnt ? 'PDF ' + d.pdfCnt + '건' : 'PDF 없음'].filter(Boolean).join(' · ');
+        return '<button type="button" class="cs-dwopt' + (s.dwId === d.id ? ' on' : '') + '" onclick="csDwLinkSave(\'' + h(siteId) + '\',\'' + h(d.id) + '\')">' +
+          '<span class="fname"><b>' + h(d.name || d.tenant) + '</b><small>' + h(sub) + '</small></span>' +
+          '<span class="optag">' + (s.dwId === d.id ? '연결됨' : '선택') + '</span></button>';
+      }).join('')
+    : '<div class="strow"><span class="fname"><small>도면협의앱에 등록된 매장이 없습니다.</small></span></div>';
+  dialog('<h3 class="ehdh">도면협의 매장 연결</h3><p class="ehdp">「' + h(s.name) + '」 현장에 연결할 도면협의앱 매장을 고르세요. 연결하면 매장명이 달라도 차수별 협의서 PDF를 바로 볼 수 있습니다.</p>' +
+    '<div class="card cslist">' + rows + '</div>' +
+    '<div class="ehda"><button type="button" class="btn big" style="flex:1" onclick="closeDialog()">닫기</button>' +
+    (s.dwId ? '<button type="button" class="btn big warn" style="flex:1" onclick="csDwLinkSave(\'' + h(siteId) + '\',\'\')">연결 해제</button>' : '') + '</div>');
+}
+async function csDwLinkSave(siteId, dwId) {
+  const s = S.cs && S.cs.sites && S.cs.sites.find(x => x.id === siteId);
+  if (!s) return;
+  const r = await call('csSiteSave', { id: s.id, name: s.name, work: s.work, co: s.co, dwId: dwId || '' });
+  if (!r.ok) return toast(r.error);
+  S.cs.sites = r.sites; closeDialog(); render();
+  toast(dwId ? '도면협의 매장을 연결했습니다' : '도면협의 연결을 해제했습니다');
+}
 function csSiteOpen(id) {
-  const s = (id && S.cs.sites.find(x => x.id === id)) || { name: '', work: '', co: '' };
+  const s = (id && S.cs.sites.find(x => x.id === id)) || { name: '', work: '', co: '', dwId: '' };
+  const dwList = (S.cs && S.cs.dwStores) || [];
+  const dwOpts = '<option value="">직접 입력 (연결 안 함)</option>' + dwList.map(d => {
+    const lbl = (d.name || d.tenant) + (d.start ? ' (' + d.start + '~' + (d.end || '') + ')' : '');
+    return '<option value="' + h(d.id) + '"' + (s.dwId === d.id ? ' selected' : '') + '>' + h(lbl) + '</option>';
+  }).join('');
   dialog('<h3 class="ehdh">' + (id ? '현장 고치기' : '새 공사 현장') + '</h3>' +
+    '<div class="cs-dwpick"><label class="ehf" style="margin:0">도면협의앱 매장 선택 (자동 채움)<select class="inp" id="csDw" onchange="csDwPick(this.value)">' + dwOpts + '</select></label></div>' +
     '<label class="ehf">현장 이름 (층 + 매장)<input class="inp" id="csN" maxlength="30" placeholder="예: 5F 리모와" value="' + h(s.name) + '"></label>' +
     '<label class="ehf">공사 내용<input class="inp" id="csW" maxlength="30" placeholder="예: 매장 인테리어" value="' + h(s.work) + '"></label>' +
     '<label class="ehf">업체<input class="inp" id="csC" maxlength="30" placeholder="예: ○○인테리어" value="' + h(s.co) + '"></label>' +
@@ -6322,7 +6374,7 @@ function csSiteOpen(id) {
 async function csSiteSaveBtn(id) {
   $('csSb').disabled = true;
   try {
-    const r = await call('csSiteSave', { id: id, name: $('csN').value, work: $('csW').value, co: $('csC').value });
+    const r = await call('csSiteSave', { id: id, name: $('csN').value, work: $('csW').value, co: $('csC').value, dwId: $('csDw') ? $('csDw').value : '' });
     if (!r.ok) { $('csM').textContent = r.error; $('csSb').disabled = false; return; }
     S.cs.sites = r.sites; closeDialog(); render(); toast(id ? '고쳤습니다' : '현장을 추가했습니다');
   } catch (e) { $('csSb').disabled = false; }

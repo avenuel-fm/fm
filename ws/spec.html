@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.161"></script>
+<script src="config.js?v=0.26.162"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -294,11 +294,21 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-scap-l{left:2px}.op-scap-r{right:2px}
 .op-sbox{position:relative;z-index:1;background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:0 6px;font-size:11px;font-weight:700;color:var(--navy);line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .op-span:hover .op-sbox{background:var(--navy);color:var(--white)}
+.card-hd.op-calhead{justify-content:center;gap:10px}
+.op-span.done .op-sline{background:transparent;border-top:2px dashed var(--sub);height:0}
+.op-span.done .op-scap-l,.op-span.done .op-scap-r{background:var(--sub)}
+.op-span.done .op-sbox{border-style:dashed;border-color:var(--sub);color:var(--sub)}
+.op-span.done:hover .op-sbox{background:var(--sub);color:var(--white)}
 .op-bsec{padding:6px 12px;background:var(--tint);border-bottom:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--navy)}
 .op-calleg{padding:8px 12px;border-top:1px solid var(--line2);background:var(--white);display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:var(--sub);align-items:center}
 .op-calleg>span{display:inline-flex;align-items:center;gap:4px}
 .op-legspan{display:inline-flex;align-items:center;position:relative;padding:0 8px}
 .op-legspan::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--navy)}
+.op-legspan.done::before{background:transparent;border-top:2px dashed var(--sub);height:0}
+.op-legspan.done .op-sbox{border-style:dashed;border-color:var(--sub);color:var(--sub)}
+.cs-dwpick{margin-bottom:var(--sp-2);padding:var(--sp-2);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint)}
+.cs-dwopt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer;width:100%;background:var(--white);border-left:0;border-right:0;border-top:0;text-align:left;font:inherit}
+.cs-dwopt:hover{background:var(--tint)}.cs-dwopt.on{background:var(--tint);outline:2px solid var(--navy);outline-offset:-2px}
 @media(max-width:520px){.op-cald{min-height:50px;padding:3px}.op-cnt,.op-dwchip{font-size:9px;padding:0 2px}.op-sbox{font-size:10px;padding:0 4px;line-height:15px}}
 .seg.menuseg{width:150px;flex:none}.seg.menuseg button{flex:1}
 .menuacc{display:flex;align-items:center;gap:var(--sp-2);flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.menuacc .chev{display:inline-flex;width:18px;transition:transform .15s}.menuacc .chev.open{transform:rotate(90deg)}.menuacc .chev svg{width:18px;height:18px}.strow.menusub{padding-left:var(--sp-8);background:var(--tint)}
