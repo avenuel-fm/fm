@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="../apps.js"></script>
   <script src="config.js"></script>
-  <script>window.DW_VERSION = '1.9.8';</script>
+  <script>window.DW_VERSION = '1.9.9';</script>
   <script src="dw-api.js"></script>
   <title>잠실점 에비뉴엘 도면협의</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1277,6 +1277,7 @@ var GuideIndexer = (function () {
   /* ───────── 대시보드 ───────── */
   function openDashboard() {
     S.view = 'dash';
+    dwHistSync('dash');
     closeGuide();
     if (!S.stores.length) loading('매장 목록을 불러오는 중…');
     return api('apiListStores', S.auth).then(function (list) {
@@ -2148,6 +2149,7 @@ var GuideIndexer = (function () {
 
   function openEditor(storeId, round) {
     S.view = 'edit';
+    dwHistSync('edit');
     closeGuide();
     refreshCompanies(); refreshContacts();
     if (!storeId) {
@@ -3308,6 +3310,7 @@ var GuideIndexer = (function () {
   function openGuideAdmin(isRefresh) {
     var go = function () {
       S.view = 'gadmin';
+      dwHistSync('gadmin');
       closeGuide();
       if (!S.gadmin) loading('드라이브 지침 폴더를 확인하는 중…');
       return api('apiGuideAdmin', S.auth).then(function (st) {
@@ -4902,8 +4905,11 @@ var GuideIndexer = (function () {
   }
 
   function openPrint(autoPdf) {
+    var fromView = S.view === 'printFromDash' ? 'dash' : 'edit';
     var proceed = function () {
+      S.printFrom = fromView;
       S.view = 'print';
+      dwHistSync('print');
       closeGuide();
       window.scrollTo(0, 0);
       app.innerHTML =
@@ -5000,7 +5006,7 @@ var GuideIndexer = (function () {
     return api('apiGetStore', S.auth, id).then(function (b) {
       applyBundle(b); S.dirty = false;
       if (mode === 'print') { S.view = 'printFromDash'; return openPrint(); }
-      if (mode === 'next') { S.view = 'edit'; renderEditor(); return nextRound(); }
+      if (mode === 'next') { S.view = 'edit'; dwHistSync('edit'); renderEditor(); return nextRound(); }
     }).catch(function (e) { toast(errMsg(e), true); openDashboard(); });
   }
 
@@ -5116,7 +5122,9 @@ var GuideIndexer = (function () {
       case 'print': openPrint(false); break;
       case 'pdf': openPrint(true); break;
       case 'backEdit':
-        if (S.view === 'printFromDash' || S.view === 'print') { S.view = 'edit'; renderEditor(); }
+        if (S.view === 'printFromDash' || S.view === 'print') {
+          S.view = 'edit'; dwHistSync('edit'); renderEditor();
+        }
         break;
       case 'doPrint': window.print(); break;
       case 'savePdf': savePdf(); break;
@@ -5341,6 +5349,46 @@ var GuideIndexer = (function () {
   window.addEventListener('afterprint', function () { scalePages(); });
   window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
+  /* ── 브라우저·마우스 뒤로가기 지원 (WS 결정 244·528 동일 방식) ── */
+  var DW_HS = ['dash'], dwHistIgn = 0, dwHistGuard = false;
+  function dwHistSkip() { dwHistIgn++; setTimeout(function () { dwHistIgn = 0; }, 700); }
+  function dwHistSync(view) {
+    try {
+      var cur = DW_HS[DW_HS.length - 1];
+      if (view === cur) history.replaceState({ v: view }, '');
+      else if (DW_HS.length > 1 && DW_HS[DW_HS.length - 2] === view) { DW_HS.pop(); dwHistSkip(); history.back(); }
+      else if (view === 'dash') { var n = DW_HS.length - 1; DW_HS = ['dash']; if (n > 0) { dwHistSkip(); history.go(-n); } }
+      else { DW_HS.push(view); history[dwHistGuard ? 'replaceState' : 'pushState']({ v: view }, ''); dwHistGuard = false; }
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function () {
+    if (dwHistIgn > 0) { dwHistIgn--; return; }
+    if (dwHistGuard) { dwHistGuard = false; closeModal(); return; }
+    if (!S.auth) return;
+    var modalOpen = !!(layer && layer.firstElementChild);
+    var guideOpen = !!(S.gp && S.gp.open);
+    if ((S.view === 'dash' || DW_HS.length <= 1) && !modalOpen && !guideOpen) return;
+    try { history.pushState({ v: S.view }, ''); } catch (e) {}
+    if (modalOpen) { closeModal(); return; }
+    if (guideOpen) { closeGuide(); return; }
+    if (S.view === 'print' || S.view === 'printFromDash') {
+      if (S.printFrom === 'dash') openDashboard();
+      else { S.view = 'edit'; dwHistSync('edit'); renderEditor(); }
+      return;
+    }
+    if (S.view === 'edit') { leaveEditor(openDashboard); return; }
+    if (S.view === 'gadmin') { openDashboard(); return; }
+  });
+  if (typeof MutationObserver !== 'undefined' && layer) {
+    new MutationObserver(function () {
+      var open = !!layer.firstElementChild;
+      try {
+        if (open && !dwHistGuard && S.view === 'dash' && DW_HS.length <= 1) { dwHistGuard = true; history.pushState({ v: 'dash' }, ''); }
+        else if (!open && dwHistGuard) { dwHistGuard = false; dwHistSkip(); history.back(); }
+      } catch (e) {}
+    }).observe(layer, { childList: true });
+  }
+
   /* ───────── 시작 ───────── */
   /** 로그인 후: 보관한 저장 다시 보내기, QR로 열었으면 그 매장 검토서 */
   function afterLogin() {
@@ -5349,7 +5397,7 @@ var GuideIndexer = (function () {
     flushPending();
     preloadPrintLibs();
     if (sid) return openEditor(sid);
-    S.view = 'dash';
+    S.view = 'dash'; dwHistSync('dash');
     renderDashboard(); renderPendingBar();
     return Promise.resolve();
   }
