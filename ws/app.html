@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3"></script>
-<script>window.WS_VERSION = '0.3';</script>
-<script src="offline.js?v=0.3"></script>
-<script src="ws-api.js?v=0.3"></script>
+<script src="config.js?v=0.3.1"></script>
+<script>window.WS_VERSION = '0.3.1';</script>
+<script src="offline.js?v=0.3.1"></script>
+<script src="ws-api.js?v=0.3.1"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -249,11 +249,17 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile.soon{background:var(--tint);border:1px dashed var(--navy);cursor:default}
 .tile.soon .ico{background:var(--white);color:var(--navy)}
 .tile.soon b{color:var(--navy)}
-.cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line)}
-@media(min-width:860px){.cs-quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line);align-items:start}
+@media(min-width:860px){.cs-quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}.cs-alert-box{grid-column:2/span 3}}
 .cs-quick{width:100%;min-height:46px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
 .cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-quick-l svg{width:18px;height:18px;flex:none}
-.cs-quick-r{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+.cs-quick-r{display:inline-flex;align-items:center;gap:4px;flex:none}
+.cs-alert-box{border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);overflow:hidden}
+.cs-alert-item{width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line2);background:var(--white);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}
+.cs-alert-item:last-child{border-bottom:0}.cs-alert-item:hover{background:var(--tint)}
+.cs-alert-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.cs-alert-txt{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-alert-go{font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap}
 .ops4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 @media(min-width:860px){.ops4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .opbtn{border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);padding:var(--sp-2) var(--sp-3);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left;min-height:50px}
@@ -263,6 +269,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .optag{padding:2px 6px;border:1px solid var(--navy);border-radius:var(--radius);color:var(--navy);background:var(--tint);font-size:11px;font-weight:700;white-space:nowrap}
 .optag.err{border-color:var(--error);color:var(--error);background:var(--white)}
 .optag.hot{background:var(--navy);color:var(--white);border-color:var(--navy)}
+.optag.dash{background:var(--white);color:var(--navy);border-style:dashed}
 .optag.lock{border-color:var(--line);color:var(--sub);background:var(--white)}
 .op-calwrap{display:grid;grid-template-columns:1fr;gap:var(--sp-3);align-items:start}
 @media(min-width:760px){.op-calwrap{grid-template-columns:1.45fr 1fr}}
@@ -1115,7 +1122,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.1' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1631,8 +1638,29 @@ function renderMain() {
       '<button type="button" class="btn sm" id="btnBioPromptLater" onclick="bioDismissPrompt()">나중에</button></div>'
     : '';
   const csN = S.ops && typeof S.ops.csCount === 'number' ? S.ops.csCount : null;
+  const csBad = S.ops && typeof S.ops.csBad === 'number' ? S.ops.csBad : 0;
+  const todayStr = (S.ops && S.ops.day) || (typeof rwToday === 'function' ? rwToday() : new Date().toISOString().slice(0, 10));
+  const dayNum = Number(String(todayStr).slice(8, 10));
+  const csAlerts = [];
+  if (dayNum >= 1 && dayNum <= 5 && !menuOff('inspect') && !menuOff('inspect.fire') && c) {
+    csAlerts.push({ tag: '소화기', cls: 'hot', text: '정기점검 기간 (매월 1~5일) · ' + (c.ok + c.bad) + ' / ' + c.total + '대 완료', go: '점검 이동 ›', act: "window.go('fire')" });
+  }
+  const dwSched = (S.ops && Array.isArray(S.ops.dwSchedules)) ? S.ops.dwSchedules : [];
+  dwSched.forEach(s => {
+    if (s.fire === todayStr) csAlerts.push({ tag: '소방점검', cls: '', text: (s.name || s.tenant || '현장') + ' · 금일 소방점검 예정일', go: '확인 ›', act: 'openCs()' });
+    if (s.end === todayStr && !s.done) csAlerts.push({ tag: '준공예정', cls: 'dash', text: (s.name || s.tenant || '현장') + ' · 금일 준공 예정일 (공사종료)', go: '확인 ›', act: 'openCs()' });
+  });
+  const csAlertBox = csAlerts.length
+    ? '<div class="cs-alert-box">' + csAlerts.map(a =>
+        '<button type="button" class="cs-alert-item" onclick="' + a.act + '"><span class="cs-alert-l">' +
+        '<span class="optag' + (a.cls ? ' ' + a.cls : '') + '">' + a.tag + '</span>' +
+        '<span class="cs-alert-txt">' + h(a.text) + '</span></span>' +
+        '<span class="cs-alert-go">' + a.go + '</span></button>').join('') + '</div>'
+    : '';
   const csBtn = (menuOff('inspect') || menuOff('inspect.cs')) ? '' :
-    '<div class="cs-quick-row"><button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l">' + ICON.hat + '금일 공사장 점검</span><span class="optag">' + (csN != null ? csN + '곳 ›' : '바로가기 ›') + '</span></button></div>';
+    '<div class="cs-quick-row"><button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l">' + ICON.hat + '금일 공사장 점검</span>' +
+    '<span class="cs-quick-r">' + (csBad > 0 ? '<span class="optag hot">미흡 ' + csBad + '</span>' : '') + '<span class="optag">' + (csN != null ? csN + '곳 ›' : '바로가기 ›') + '</span></span></button>' +
+    csAlertBox + '</div>';
   const gearSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
     '<div class="verbar"><span><b>Test ver</b>' + (S.ver ? ' v' + h(S.ver) : '') + '</span><button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></div>' +
