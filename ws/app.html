@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.4"></script>
-<script>window.WS_VERSION = '0.3.4';</script>
-<script src="offline.js?v=0.3.4"></script>
-<script src="ws-api.js?v=0.3.4"></script>
+<script src="config.js?v=0.3.5"></script>
+<script>window.WS_VERSION = '0.3.5';</script>
+<script src="offline.js?v=0.3.5"></script>
+<script src="ws-api.js?v=0.3.5"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -310,7 +310,12 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ho-title{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .ho-title b{font-size:14px;color:var(--navy)}.ho-title small{font-size:11px;font-weight:600;color:var(--sub)}
 @media(min-width:560px){.ho-title{flex-direction:row;align-items:baseline;gap:6px}}
-.ho-seg button{min-width:30px;padding:0 10px;white-space:nowrap}
+.seg.ho-seg{flex:none;min-height:32px}
+.seg.ho-seg button{flex:0 0 auto;min-width:42px;padding:0 12px;white-space:nowrap;text-align:center}
+.ho-acc{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
+.ho-acc-hd{width:100%;padding:9px 12px;border:0;background:var(--tint);color:var(--navy);font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left}
+.ho-acc-hd:hover{background:var(--line2)}
+.ho-acc-bd{padding:0 var(--sp-2) var(--sp-2);border-top:1px solid var(--line2)}
 .ho-mbox{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
 .ho-mhd{background:var(--tint);border-bottom:1px solid var(--line2);padding:6px 10px;font-size:12px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
 .ho-mrow{padding:7px 10px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1137,7 +1142,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.4' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.5' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2275,6 +2280,7 @@ let opsHoEdit = false;
 let opsHoHist = false;
 let opsHoHistFilter = '전체';
 let opsHoHistQ = '';
+let opsHoMonths = {};
 let opsCalSel = '';
 
 async function loadOpsSummary(ym) {
@@ -2303,6 +2309,7 @@ function opsHoEditToggle() { opsHoEdit = !opsHoEdit; render(); }
 function opsHoHistToggle() { opsHoHist = !opsHoHist; render(); }
 function opsHoHistSetFilter(f) { opsHoHistFilter = f; render(); }
 function opsHoHistSearch(v) { opsHoHistQ = v; render(); }
+function opsHoMonToggle(ym) { opsHoMonths[ym] = opsHoMonths[ym] === false ? true : false; render(); }
 function opsCanEditHo() { return !!(S.user && ['소장', '부소장', '파트장'].includes(S.user.role)); }
 function opsParseMemos(raw) {
   const s = String(raw || '').trim();
@@ -2429,7 +2436,8 @@ function renderOpsPanel() {
       hist.forEach(x => { (byDay[x.day] = byDay[x.day] || {})[x.shift] = x; });
       const days = Object.keys(byDay).sort((a, b) => a < b ? 1 : -1);
       const q = String(opsHoHistQ || '').trim().toLowerCase();
-      const cards = days.map(day => {
+      const byMon = {};
+      days.forEach(day => {
         const blocks = [];
         ['주간', '야간'].forEach(sh => {
           if (opsHoHistFilter !== '전체' && opsHoHistFilter !== sh) return;
@@ -2443,8 +2451,21 @@ function renderOpsPanel() {
             (ms.length ? '<ul class="ho-hul">' + ms.map(m => '<li>' + h(m.text) + (m.by || m.at ? '<span>' + h([m.by, m.at].filter(Boolean).join(' · ')) + '</span>' : '') + '</li>').join('') + '</ul>'
               : '<div style="font-size:12px;color:var(--muted)">전달 메모 없음</div>') + '</div>');
         });
-        return blocks.length ? '<div class="ho-hday"><div class="ho-hday-hd">' + h(day) + (day === o.day ? ' (오늘)' : '') + '</div>' + blocks.join('') + '</div>' : '';
-      }).filter(Boolean).join('');
+        if (blocks.length) {
+          const ymKey = day.slice(0, 7);
+          (byMon[ymKey] = byMon[ymKey] || []).push('<div class="ho-hday"><div class="ho-hday-hd">' + h(day) + (day === o.day ? ' (오늘)' : '') + '</div>' + blocks.join('') + '</div>');
+        }
+      });
+      const monKeys = Object.keys(byMon).sort((a, b) => a < b ? 1 : -1);
+      const cards = monKeys.map((ymKey, idx) => {
+        const list = byMon[ymKey];
+        const open = q ? true : (idx === 0 ? opsHoMonths[ymKey] !== false : opsHoMonths[ymKey] === true);
+        const [my, mm] = ymKey.split('-');
+        return '<div class="ho-acc"><button type="button" class="ho-acc-hd" onclick="opsHoMonToggle(\'' + ymKey + '\')">' +
+          '<span>' + Number(my) + '년 ' + Number(mm) + '월 (' + list.length + '일)</span>' +
+          '<span>' + (open ? '▾' : '▸') + '</span></button>' +
+          (open ? '<div class="ho-acc-bd">' + list.join('') + '</div>' : '') + '</div>';
+      }).join('');
       return '<div class="card"><div class="card-hd"><span>교대 인수인계 지난 내역</span><button type="button" class="btn sm" onclick="opsHoHistToggle()">‹ 오늘 인수인계</button></div>' +
         '<div style="padding:var(--sp-2) var(--sp-3);display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2)">' +
         '<div class="seg ho-seg"><button type="button" class="' + (opsHoHistFilter === '전체' ? 'on' : '') + '" onclick="opsHoHistSetFilter(\'전체\')">전체</button>' +
@@ -2566,7 +2587,7 @@ function renderMainOps() {
     const valid = wk.filter(Boolean);
     const wMinStr = ym + '-' + String(valid[0]).padStart(2, '0');
     const wMaxStr = ym + '-' + String(valid[valid.length - 1]).padStart(2, '0');
-    const spans = dwList.filter(s => !s.done && s.start && (s.end || s.start) >= wMinStr && s.start <= wMaxStr);
+    const spans = dwList.filter(s => !s.done && s.start && (s.end || s.start) >= todayStr && (s.end || s.start) >= wMinStr && s.start <= wMaxStr);
     const lanesHtml = spans.length ? '<div class="op-lanes">' + spans.map(s => {
       const sStart = s.start < wMinStr ? wMinStr : s.start;
       const sEndRaw = s.end || s.start;
@@ -2587,7 +2608,7 @@ function renderMainOps() {
 
   const selRevs = dwList.filter(s => s.review === selD);
   const selFires = dwList.filter(s => s.fire === selD);
-  const selWorks = dwList.filter(s => !s.done && s.start && selD >= s.start && selD <= (s.end || s.start));
+  const selWorks = dwList.filter(s => !s.done && s.start && (s.end || s.start) >= todayStr && selD >= s.start && selD <= (s.end || s.start));
   const dwBoard = [
     ...selRevs.map(s => '<div class="strow"><span class="fname"><b>' + h(s.name) + '</b><small>도면협의 검토일' + (s.co ? ' · ' + h(s.co) : '') + '</small></span><span class="op-dwchip rev">검토일</span></div>'),
     ...selFires.map(s => '<div class="strow"><span class="fname"><b>' + h(s.name) + '</b><small>소방 점검 예정일' + (s.co ? ' · ' + h(s.co) : '') + '</small></span><span class="op-dwchip fire">소방예정</span></div>'),

@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.4"></script>
+<script src="config.js?v=0.3.5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -303,7 +303,12 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .ho-title{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .ho-title b{font-size:14px;color:var(--navy)}.ho-title small{font-size:11px;font-weight:600;color:var(--sub)}
 @media(min-width:560px){.ho-title{flex-direction:row;align-items:baseline;gap:6px}}
-.ho-seg button{min-width:30px;padding:0 10px;white-space:nowrap}
+.seg.ho-seg{flex:none;min-height:32px}
+.seg.ho-seg button{flex:0 0 auto;min-width:42px;padding:0 12px;white-space:nowrap;text-align:center}
+.ho-acc{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
+.ho-acc-hd{width:100%;padding:9px 12px;border:0;background:var(--tint);color:var(--navy);font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left}
+.ho-acc-hd:hover{background:var(--line2)}
+.ho-acc-bd{padding:0 var(--sp-2) var(--sp-2);border-top:1px solid var(--line2)}
 .ho-mbox{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
 .ho-mhd{background:var(--tint);border-bottom:1px solid var(--line2);padding:6px 10px;font-size:12px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
 .ho-mrow{padding:7px 10px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:8px}
