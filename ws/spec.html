@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.3"></script>
+<script src="config.js?v=0.3.4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -300,6 +300,21 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-scap-l{left:2px}.op-scap-r{right:2px}
 .op-sbox{position:relative;z-index:1;background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:0 6px;font-size:11px;font-weight:700;color:var(--navy);line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .op-span:hover .op-sbox{background:var(--navy);color:var(--white)}
+.ho-title{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.ho-title b{font-size:14px;color:var(--navy)}.ho-title small{font-size:11px;font-weight:600;color:var(--sub)}
+@media(min-width:560px){.ho-title{flex-direction:row;align-items:baseline;gap:6px}}
+.ho-seg button{min-width:30px;padding:0 10px;white-space:nowrap}
+.ho-mbox{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
+.ho-mhd{background:var(--tint);border-bottom:1px solid var(--line2);padding:6px 10px;font-size:12px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.ho-mrow{padding:7px 10px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ho-mrow:last-child{border-bottom:0}
+.ho-mtxt{font-size:13px;font-weight:600;color:var(--ink)}.ho-mmeta{font-size:11px;color:var(--sub);margin-top:1px}
+.ho-mdel{width:24px;height:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);color:var(--sub);cursor:pointer;font-weight:700;flex:none}
+.ho-hday{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
+.ho-hday-hd{background:var(--tint);border-bottom:1px solid var(--line2);padding:7px 10px;font-size:12px;font-weight:700;color:var(--navy)}
+.ho-hshift{padding:8px 10px;border-bottom:1px solid var(--line2)}.ho-hshift:last-child{border-bottom:0}
+.ho-hshift-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ho-hul{margin:0;padding-left:18px;font-size:13px;color:var(--ink)}.ho-hul li{margin:2px 0}.ho-hul span{font-size:11px;color:var(--sub);margin-left:5px}
 .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--tint);border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--navy)}
 .card-hd.op-calhead,.card-hd.op-boardhead{justify-content:center;gap:10px}
 .op-span.done .op-sline{background:transparent;border-top:2px dashed var(--sub);height:0}

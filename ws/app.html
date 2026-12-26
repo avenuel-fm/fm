@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.3"></script>
-<script>window.WS_VERSION = '0.3.3';</script>
-<script src="offline.js?v=0.3.3"></script>
-<script src="ws-api.js?v=0.3.3"></script>
+<script src="config.js?v=0.3.4"></script>
+<script>window.WS_VERSION = '0.3.4';</script>
+<script src="offline.js?v=0.3.4"></script>
+<script src="ws-api.js?v=0.3.4"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -307,6 +307,21 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-scap-l{left:2px}.op-scap-r{right:2px}
 .op-sbox{position:relative;z-index:1;background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:0 6px;font-size:11px;font-weight:700;color:var(--navy);line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .op-span:hover .op-sbox{background:var(--navy);color:var(--white)}
+.ho-title{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.ho-title b{font-size:14px;color:var(--navy)}.ho-title small{font-size:11px;font-weight:600;color:var(--sub)}
+@media(min-width:560px){.ho-title{flex-direction:row;align-items:baseline;gap:6px}}
+.ho-seg button{min-width:30px;padding:0 10px;white-space:nowrap}
+.ho-mbox{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
+.ho-mhd{background:var(--tint);border-bottom:1px solid var(--line2);padding:6px 10px;font-size:12px;font-weight:700;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.ho-mrow{padding:7px 10px;border-bottom:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ho-mrow:last-child{border-bottom:0}
+.ho-mtxt{font-size:13px;font-weight:600;color:var(--ink)}.ho-mmeta{font-size:11px;color:var(--sub);margin-top:1px}
+.ho-mdel{width:24px;height:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);color:var(--sub);cursor:pointer;font-weight:700;flex:none}
+.ho-hday{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);overflow:hidden;margin-top:var(--sp-2)}
+.ho-hday-hd{background:var(--tint);border-bottom:1px solid var(--line2);padding:7px 10px;font-size:12px;font-weight:700;color:var(--navy)}
+.ho-hshift{padding:8px 10px;border-bottom:1px solid var(--line2)}.ho-hshift:last-child{border-bottom:0}
+.ho-hshift-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ho-hul{margin:0;padding-left:18px;font-size:13px;color:var(--ink)}.ho-hul li{margin:2px 0}.ho-hul span{font-size:11px;color:var(--sub);margin-left:5px}
 .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--tint);border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--navy)}
 .card-hd.op-calhead,.card-hd.op-boardhead{justify-content:center;gap:10px}
 .op-span.done .op-sline{background:transparent;border-top:2px dashed var(--sub);height:0}
@@ -1122,7 +1137,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.3' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.4' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2257,6 +2272,9 @@ async function staffDel(id) {
 let opsActive = null;   // 'handover' | 'anomaly' | 'month' | 'repeat' | null
 let opsShift = '주간';
 let opsHoEdit = false;
+let opsHoHist = false;
+let opsHoHistFilter = '전체';
+let opsHoHistQ = '';
 let opsCalSel = '';
 
 async function loadOpsSummary(ym) {
@@ -2282,6 +2300,25 @@ function opsToggle(k) {
 
 function opsHoShift(sh) { opsShift = sh; render(); }
 function opsHoEditToggle() { opsHoEdit = !opsHoEdit; render(); }
+function opsHoHistToggle() { opsHoHist = !opsHoHist; render(); }
+function opsHoHistSetFilter(f) { opsHoHistFilter = f; render(); }
+function opsHoHistSearch(v) { opsHoHistQ = v; render(); }
+function opsCanEditHo() { return !!(S.user && ['소장', '부소장', '파트장'].includes(S.user.role)); }
+function opsParseMemos(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return [];
+  if (s[0] === '[') {
+    try {
+      const a = JSON.parse(s);
+      if (Array.isArray(a)) return a.filter(x => x && String(x.text || '').trim()).map(x => ({ text: String(x.text).trim(), by: String(x.by || ''), at: String(x.at || '') }));
+    } catch (e) {}
+  }
+  return [{ text: s, by: '', at: '' }];
+}
+function opsNowHm() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
 function opsHoToggleItem(i) {
   const cfg = S.ops && S.ops.handover && S.ops.handover.cfg;
   if (!cfg || !cfg[i]) return;
@@ -2303,11 +2340,39 @@ function opsHoAdd() {
   if (inp) inp.value = '';
   render();
 }
+async function opsHoAddMemo() {
+  const inp = $('opsHoMemo'), txt = inp ? inp.value.trim() : '';
+  if (!txt) return toast('추가할 전달 메모를 입력해 주세요');
+  const o = S.ops; if (!o || !o.handover) return;
+  const cur = opsShift === '야간' ? (o.handover.night || (o.handover.night = {})) : (o.handover.day || (o.handover.day = {}));
+  const list = opsParseMemos(cur.memo);
+  list.push({ text: txt, by: (S.user && S.user.name) || '', at: opsNowHm() });
+  cur.memo = JSON.stringify(list);
+  if (inp) inp.value = '';
+  await opsHoSave(false);
+}
+async function opsHoDelMemo(idx) {
+  const o = S.ops; if (!o || !o.handover) return;
+  const cur = opsShift === '야간' ? (o.handover.night || {}) : (o.handover.day || {});
+  const list = opsParseMemos(cur.memo);
+  if (idx < 0 || idx >= list.length) return;
+  list.splice(idx, 1);
+  cur.memo = list.length ? JSON.stringify(list) : '';
+  await opsHoSave(false);
+}
 async function opsHoSave(ack) {
   const o = S.ops; if (!o || !o.handover || !window.WS_API || !S.token) return;
-  const memo = ($('opsHoMemo') && $('opsHoMemo').value) || '';
+  const cur = opsShift === '야간' ? (o.handover.night || {}) : (o.handover.day || {});
+  const list = opsParseMemos(cur.memo);
+  const inp = $('opsHoMemo'), pending = inp ? inp.value.trim() : '';
+  if (pending) {
+    list.push({ text: pending, by: (S.user && S.user.name) || '', at: opsNowHm() });
+    if (inp) inp.value = '';
+  }
+  const memo = list.length ? JSON.stringify(list) : '';
+  const cfg = opsCanEditHo() ? o.handover.cfg : null;
   try {
-    const r = await run('handoverSave', S.token, { day: o.day, shift: opsShift, memo, ack: !!ack, cfg: o.handover.cfg });
+    const r = await run('handoverSave', S.token, { day: o.day, shift: opsShift, memo, ack: !!ack, cfg });
     if (r && r.ok) {
       toast(ack ? opsShift + ' 인수인계를 확인했습니다' : '인수인계 내용을 저장했습니다');
       opsHoEdit = false;
@@ -2358,26 +2423,66 @@ function renderOpsPanel() {
   if (!o || !opsActive) return '';
   if (opsActive === 'handover') {
     const ho = o.handover || {}, cfg = ho.cfg || [], st = ho.stats || {};
+    if (opsHoHist) {
+      const hist = Array.isArray(ho.history) ? ho.history : [];
+      const byDay = {};
+      hist.forEach(x => { (byDay[x.day] = byDay[x.day] || {})[x.shift] = x; });
+      const days = Object.keys(byDay).sort((a, b) => a < b ? 1 : -1);
+      const q = String(opsHoHistQ || '').trim().toLowerCase();
+      const cards = days.map(day => {
+        const blocks = [];
+        ['주간', '야간'].forEach(sh => {
+          if (opsHoHistFilter !== '전체' && opsHoHistFilter !== sh) return;
+          const row = byDay[day][sh];
+          const ms = row ? opsParseMemos(row.memo) : [];
+          const hit = !q || day.toLowerCase().includes(q) || (row && row.ackedBy && row.ackedBy.toLowerCase().includes(q)) || ms.some(m => m.text.toLowerCase().includes(q) || m.by.toLowerCase().includes(q));
+          if (!hit || (!row && q)) return;
+          if (!row && !ms.length) return;
+          const ackBadge = row && row.ackedBy ? '<span class="optag hot">' + h(row.ackedBy) + ' 확인(' + h(row.ackedAt) + ')</span>' : '<span class="optag lock">미확인</span>';
+          blocks.push('<div class="ho-hshift"><div class="ho-hshift-top"><b>' + sh + ' 인수인계</b>' + ackBadge + '</div>' +
+            (ms.length ? '<ul class="ho-hul">' + ms.map(m => '<li>' + h(m.text) + (m.by || m.at ? '<span>' + h([m.by, m.at].filter(Boolean).join(' · ')) + '</span>' : '') + '</li>').join('') + '</ul>'
+              : '<div style="font-size:12px;color:var(--muted)">전달 메모 없음</div>') + '</div>');
+        });
+        return blocks.length ? '<div class="ho-hday"><div class="ho-hday-hd">' + h(day) + (day === o.day ? ' (오늘)' : '') + '</div>' + blocks.join('') + '</div>' : '';
+      }).filter(Boolean).join('');
+      return '<div class="card"><div class="card-hd"><span>교대 인수인계 지난 내역</span><button type="button" class="btn sm" onclick="opsHoHistToggle()">‹ 오늘 인수인계</button></div>' +
+        '<div style="padding:var(--sp-2) var(--sp-3);display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2)">' +
+        '<div class="seg ho-seg"><button type="button" class="' + (opsHoHistFilter === '전체' ? 'on' : '') + '" onclick="opsHoHistSetFilter(\'전체\')">전체</button>' +
+        '<button type="button" class="' + (opsHoHistFilter === '주간' ? 'on' : '') + '" onclick="opsHoHistSetFilter(\'주간\')">주</button>' +
+        '<button type="button" class="' + (opsHoHistFilter === '야간' ? 'on' : '') + '" onclick="opsHoHistSetFilter(\'야간\')">야</button></div>' +
+        '<input class="inp" style="flex:1;min-width:160px;height:32px" placeholder="날짜·작성자·메모 검색" value="' + h(opsHoHistQ) + '" oninput="opsHoHistSearch(this.value)"></div>' +
+        '<div style="padding:0 var(--sp-3) var(--sp-3)">' + (cards || '<div class="strow"><span class="fname"><small>조건에 맞는 인수인계 내역이 없습니다.</small></span></div>') + '</div></div>';
+    }
     const cur = opsShift === '야간' ? (ho.night || {}) : (ho.day || {});
+    const memos = opsParseMemos(cur.memo);
+    const canEdit = opsCanEditHo();
     const autoText = {
       work: opsShift === '주간' ? '금일 주간작업 ' + (st.dayWork || 0) + '건 등록' : '금일 야간작업 ' + (st.nightWork || 0) + '건 등록',
       risk: '금일 위험작업신청서 ' + (st.risk || 0) + '건',
       defect: '3일 이내 처리기한 임박 하자 ' + (st.defect || 0) + '건',
       eh: '3일 이내 만료 예정 POPUP 필증 ' + (st.popup || 0) + '곳',
-      memo: cur.memo || '등록된 전달 메모 없음'
+      memo: memos.length ? '직접 전달 메모 ' + memos.length + '건 등록됨' : '등록된 전달 메모 없음'
     };
-    const editBox = opsHoEdit
+    const editBox = (canEdit && opsHoEdit)
       ? '<div class="card" style="margin-bottom:var(--sp-2)"><div class="card-hd"><span>브리핑 항목 편집 (추가 · 삭제 · 표시)</span></div>' +
         cfg.map((x, i) => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b></span><button type="button" class="btn sm ' + (x.on ? 'pri' : '') + '" onclick="opsHoToggleItem(' + i + ')">' + (x.on ? '포함' : '제외') + '</button><button type="button" class="btn sm warn" onclick="opsHoDel(' + i + ')">삭제</button></div>').join('') +
         '<div class="strow"><input class="inp" id="opsHoNew" placeholder="새 브리핑 항목 이름" maxlength="30"><button type="button" class="btn sm pri" onclick="opsHoAdd()">+ 추가</button></div></div>'
       : '';
-    return '<div class="card"><div class="card-hd"><span>교대 인수인계 (' + h(o.day) + ')</span><div style="display:flex;gap:6px;align-items:center">' +
-      '<div class="seg"><button type="button" class="' + (opsShift === '주간' ? 'on' : '') + '" onclick="opsHoShift(\'주간\')">주간</button><button type="button" class="' + (opsShift === '야간' ? 'on' : '') + '" onclick="opsHoShift(\'야간\')">야간</button></div>' +
-      '<button type="button" class="btn sm" onclick="opsHoEditToggle()">' + (opsHoEdit ? '편집 닫기' : '항목 편집') + '</button></div></div>' +
+    const memoBox = '<div class="ho-mbox"><div class="ho-mhd"><span>' + opsShift + ' 직접 전달 메모 (' + memos.length + '건)</span></div>' +
+      (memos.length ? memos.map((m, idx) => '<div class="ho-mrow"><div><div class="ho-mtxt">' + (idx + 1) + '. ' + h(m.text) + '</div>' +
+        (m.by || m.at ? '<div class="ho-mmeta">' + h([m.by, m.at].filter(Boolean).join(' · ')) + '</div>' : '') +
+        '</div><button type="button" class="ho-mdel" onclick="opsHoDelMemo(' + idx + ')" title="삭제">×</button></div>').join('')
+        : '<div class="strow"><span class="fname"><small>아래 칸에 입력 후 + 버튼을 눌러 메모를 추가하세요.</small></span></div>') +
+      '</div>';
+    return '<div class="card"><div class="card-hd"><span class="ho-title"><b>교대 인수인계</b><small>' + h(o.day) + '</small></span><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+      '<div class="seg ho-seg"><button type="button" class="' + (opsShift === '주간' ? 'on' : '') + '" onclick="opsHoShift(\'주간\')">주</button><button type="button" class="' + (opsShift === '야간' ? 'on' : '') + '" onclick="opsHoShift(\'야간\')">야</button></div>' +
+      '<button type="button" class="btn sm" onclick="opsHoHistToggle()">지난 내역</button>' +
+      (canEdit ? '<button type="button" class="btn sm" onclick="opsHoEditToggle()">' + (opsHoEdit ? '편집 닫기' : '항목 편집') + '</button>' : '') + '</div></div>' +
       '<div style="padding:var(--sp-2) var(--sp-3)">' + editBox +
-      cfg.filter(x => x.on).map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(autoText[x.id] || '직접 추가 항목') + '</small></span></div>').join('') +
-      '<div style="margin-top:var(--sp-2);display:flex;gap:6px;flex-wrap:wrap"><input class="inp" id="opsHoMemo" style="flex:1;min-width:180px" placeholder="' + opsShift + ' 전달 메모 입력" value="' + h(cur.memo || '') + '">' +
-      '<button type="button" class="btn sm" onclick="opsHoSave(false)">메모 저장</button>' +
+      cfg.filter(x => x.on && x.id !== 'memo').map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(autoText[x.id] || '직접 추가 항목') + '</small></span></div>').join('') +
+      memoBox +
+      '<div style="margin-top:var(--sp-2);display:flex;gap:6px;flex-wrap:wrap"><input class="inp" id="opsHoMemo" style="flex:1;min-width:180px" placeholder="' + opsShift + ' 전달 메모 입력" onkeydown="if(event.key===\'Enter\')opsHoAddMemo()">' +
+      '<button type="button" class="btn sm" onclick="opsHoAddMemo()">+ 추가</button>' +
       '<button type="button" class="btn sm pri" onclick="opsHoSave(true)">' + (cur.ackedBy ? h(cur.ackedBy) + ' 확인(' + h(cur.ackedAt) + ')' : opsShift + ' 인수인계 확인') + '</button></div></div></div>';
   }
   if (opsActive === 'anomaly') {
