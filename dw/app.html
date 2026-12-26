@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="../apps.js"></script>
   <script src="config.js"></script>
-  <script>window.DW_VERSION = '1.9.10';</script>
+  <script>window.DW_VERSION = '1.9.11';</script>
   <script src="dw-api.js"></script>
   <title>잠실점 에비뉴엘 도면협의</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -851,12 +851,12 @@ img,svg,video,canvas{max-width:100%}
 .plan-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
 .plan-stage{border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);position:relative;cursor:crosshair;overflow:hidden;user-select:none}
 .plan-stage img{display:block;width:100%;height:auto}
-.pin-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:var(--radius);background:var(--navy);color:var(--white);border:1px solid var(--white);font-size:var(--size-s);font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.pin-dot.active{outline:2px solid var(--navy);outline-offset:2px}
+.pin-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:var(--radius);background:var(--error);color:var(--white);border:1px solid var(--white);font-size:var(--size-s);font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pin-dot.active{outline:2px solid var(--error);outline-offset:2px}
 .pin-list{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pin-item{border:1px solid var(--line);border-radius:var(--radius);padding:var(--sp-2);display:flex;align-items:center;gap:var(--sp-2);background:var(--white)}
 .pin-item.active{background:var(--tint);border-color:var(--navy)}
-.pin-num{width:24px;height:24px;border-radius:var(--radius);background:var(--navy);color:var(--white);font-size:var(--size-s);font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pin-num{width:24px;height:24px;border-radius:var(--radius);background:var(--error);color:var(--white);font-size:var(--size-s);font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .plan-print-head{font-size:13px;font-weight:600;color:#18202B;border-bottom:1px solid #18202B;padding-bottom:6px;margin-bottom:8px;flex:none}
 .plan-print-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .plan-print-body img{width:100%;height:100%;object-fit:contain;display:block}
@@ -2747,6 +2747,7 @@ var GuideIndexer = (function () {
       var t = $('#f-tenant'); if (t) t.focus();
       return Promise.resolve(false);
     }
+    if (!quiet && S.planEditId) { S.planEditId = null; S.planPinSel = null; renderPlanBox(); }
     S.saving = true; S.savingLoud = !quiet; S.savingFin = !!finalize;
     if (!quiet) setSaveBusy(finalize ? 'finalize' : 'save');
     clearTimeout(S.autosaveTimer);
@@ -4893,7 +4894,7 @@ var GuideIndexer = (function () {
               var nx = pin.x / 100, ny = pin.y / 100;
               var px = rotate ? ox + (1 - ny) * dw : ox + nx * dw;
               var py = rotate ? oy + nx * dh : oy + ny * dh;
-              ctx.fillStyle = '#1E3A5F';
+              ctx.fillStyle = '#B42318';
               ctx.fillRect(px - 14, py - 14, 28, 28);
               ctx.strokeStyle = '#FFFFFF';
               ctx.lineWidth = 2;
