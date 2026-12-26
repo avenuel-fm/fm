@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="../apps.js"></script>
   <script src="config.js"></script>
-  <script>window.DW_VERSION = '1.9.11';</script>
+  <script>window.DW_VERSION = '1.9.12';</script>
   <script src="dw-api.js"></script>
   <title>잠실점 에비뉴엘 도면협의</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -169,6 +169,10 @@ a{color:var(--blue)}
 .btn.docreq{margin-top:var(--sp-2);border-color:var(--navy);color:var(--navy)}
 .sendlog{margin-top:var(--sp-4);border:1px solid var(--line2);border-radius:var(--radius);background:var(--white);overflow:hidden}
 .sendlog .hd{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);background:var(--tint);font-weight:500;font-size:var(--size-m)}
+details.sendlog>summary.hd{list-style:none;cursor:pointer;user-select:none}
+details.sendlog>summary.hd::-webkit-details-marker{display:none}
+details.sendlog>summary.hd .chev{margin-left:auto;display:inline-flex;transition:transform .15s ease}
+details.sendlog[open]>summary.hd .chev{transform:rotate(180deg)}
 .sendlog .hd .c{font-weight:400;color:var(--muted);font-size:var(--size-s)}
 .sendlog ul{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
 .sendlog li{display:grid;grid-template-columns:118px 84px minmax(0,1fr);gap:var(--sp-2);align-items:start;padding:var(--sp-2) var(--sp-3);border-top:1px solid var(--line3);font-size:var(--size-s)}
@@ -1667,16 +1671,16 @@ var GuideIndexer = (function () {
     var el = $('#specRec'); if (!el) return;
     var list = sendLogAll(S.store);
     if (!list.length) {
-      el.innerHTML = '<div class="sendrec none"><div class="ic">' + ICON.mail + '</div><div><b>보낸 메일·발송 기록</b><div class="small muted" style="margin-top:var(--sp-1)">아직 보낸 메일이 없습니다. 아래 「' + ICON.mail + ' 시방서 발송」, 5번 「미제출 서류 요청」, 8번 「원격 서명 요청」으로 보낼 수 있습니다.</div></div></div>';
+      el.innerHTML = '<div class="sendrec none"><div class="ic">' + ICON.mail + '</div><div><b>최근 변경사항</b><div class="small muted" style="margin-top:var(--sp-1)">아직 기록된 변경·발송 사항이 없습니다. 아래 「' + ICON.mail + ' 시방서 발송」, 5번 「미제출 서류 요청」, 8번 「원격 서명 요청」으로 보낼 수 있습니다.</div></div></div>';
       return;
     }
-    el.innerHTML = '<div class="sendlog"><div class="hd">' + ICON.mail + ' 보낸 메일·발송 기록 <span class="c">' + list.length + '건 · 최근 순</span></div><ul>' + list.map(function (x) {
+    el.innerHTML = '<details class="sendlog"><summary class="hd">' + ICON.mail + ' 최근 변경사항 <span class="c">' + list.length + '건 · 최근 순</span><span class="chev">' + ICON.chev + '</span></summary><ul>' + list.map(function (x) {
       var t = LOG_T[x.t] || [x.t, 'pdf'];
       var body = esc(x.d || '') + (x.to ? ' → ' + esc(x.to) : '') + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener"' + pvAttr({ name: (S.store && S.store.docNo ? S.store.docNo + '_' : '') + (x.round || '') + '차.pdf', meta: x.d || '', f: x.f || '' }) + '>열기</a>' : '') + (x.by ? ' <span class="who">· ' + esc(x.by) + '</span>' : '');
       var m = String(x.at || '').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
       var when = m ? m[2] + '/' + m[3] + ' (' + DOW[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] + ') ' + m[4] : esc(x.at);
       return '<li><span class="dt" title="' + esc(x.at) + '">' + when + '</span><span class="tg ' + t[1] + '">' + t[0] + '</span><span>' + body + '</span></li>';
-    }).join('') + '</ul></div>';
+    }).join('') + '</ul></details>';
   }
   function specOffline() {
     return dialog({ title: '보내지 못했습니다',
@@ -2422,7 +2426,7 @@ var GuideIndexer = (function () {
       '<div class="plan-box" id="planBox"></div>' +
       '<input type="file" id="planCam" accept="image/*" capture="environment" hidden>' +
       '<input type="file" id="planFile" accept="image/*" hidden>' +
-      '<div class="info">' + ICON.doc + '직접 적은 내용과 도면 핀번호 특이사항은 출력물 2쪽 「특이사항」에 함께 인쇄되며, 첨부 도면 평면도는 마지막 장에 단독으로 출력됩니다.</div></section>' +
+      '<div class="info">' + ICON.doc + '직접 적은 내용과 도면 핀번호 특이사항은 출력물 2쪽 「특이사항」에 함께 인쇄되며, 첨부 도면 평면도는 특이사항 바로 다음 쪽에 단독으로 출력됩니다.</div></section>' +
 
       // 7. 준수사항 확인 (출력물에서는 1쪽 서명란 바로 위)
       '<section id="sR" class="card sec"><div class="sh"><span class="dot" data-dot="sR">7</span><h2>준수사항 확인</h2><span class="chip" style="background:var(--tint);color:var(--muted);font-weight:500">문구는 구글시트 "준수사항" 탭에서 관리</span>' +
@@ -4960,18 +4964,18 @@ var GuideIndexer = (function () {
       fill(inb, queue, ctx);
       if (queue.length + '|' + (queue[0] ? queue[0].o + ':' + queue[0].t.length : '') === before) break; // 안전장치
     }
-    if (!notesOnly) { // 안전관리규정 준수 동의서는 늘 맨 끝 쪽 (DW-6), 첨부 도면 평면도는 그 뒤 단독 마지막 장들
-      var ah = document.createElement('div');
-      ah.className = 'page-holder';
-      ah.innerHTML = agreePageHtml();
-      host.appendChild(ah);
-      fitAgreePage($('.page', ah));
+    if (!notesOnly) { // 첨부 도면 평면도는 특이사항 바로 아래 쪽, 안전관리규정 준수 동의서는 맨 끝 쪽 (DW-6)
       (S._planPrintUris || []).forEach(function (it) {
         var ph = document.createElement('div');
         ph.className = 'page-holder';
         ph.innerHTML = planPageHtml(it.uri);
         host.appendChild(ph);
       });
+      var ah = document.createElement('div');
+      ah.className = 'page-holder';
+      ah.innerHTML = agreePageHtml();
+      host.appendChild(ah);
+      fitAgreePage($('.page', ah));
     }
     return { pages: $$('.page', host), boxes: boxes };
   }
