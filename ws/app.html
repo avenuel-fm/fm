@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.160"></script>
-<script>window.WS_VERSION = '0.26.160';</script>
-<script src="offline.js?v=0.26.160"></script>
-<script src="ws-api.js?v=0.26.160"></script>
+<script src="config.js?v=0.26.161"></script>
+<script>window.WS_VERSION = '0.26.161';</script>
+<script src="offline.js?v=0.26.161"></script>
+<script src="ws-api.js?v=0.26.161"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,6 +267,8 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-calwrap{display:grid;grid-template-columns:1fr;gap:var(--sp-3);align-items:start}
 @media(min-width:760px){.op-calwrap{grid-template-columns:1.45fr 1fr}}
 .op-calnav{display:inline-flex;gap:4px;align-items:center}
+.op-calnav .btn.sm{height:22px;min-height:22px;line-height:20px;padding:0 7px;font-size:11px}
+.op-board-hd{padding-left:10px}
 .op-calym{font-size:12px;font-weight:700;color:var(--sub);margin-right:4px}
 .op-caldow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
 .op-calh{background:var(--tint);padding:7px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);border-right:1px solid var(--line2);border-bottom:1px solid var(--line)}
@@ -1022,12 +1024,13 @@ select.lgin{text-align:center;padding:0}
 @media (min-width:1024px){.uhc input{font-size:14px;padding:0 2px}.uhc input::-webkit-calendar-picker-indicator{display:none}}
 @media (max-width:1023px){.uhg{flex-direction:column;align-items:stretch}.uhg>.flname{width:auto;align-self:flex-start}.uhd{grid-template-columns:1fr}.uhc input{font-size:16px;min-height:var(--control-h)}}
 .kwin{width:120px;flex:none}
+.todo-wrap{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+@media(min-width:860px){.todo-wrap{grid-template-columns:repeat(4,minmax(0,1fr))}.todo-wrap .todo{grid-column:1/span 2}}
 .todo{border:1px solid var(--line);background:var(--white);padding:var(--sp-3);border-radius:var(--radius)}
 .todo-h{font-size:var(--size-m);font-weight:600;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap}
-.todo-h small{font-size:var(--size-s);color:var(--error);font-weight:700}
-.todo-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-2)}
-@media(min-width:700px){.todo-b{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.todo-b .btn{justify-content:space-between}.todo-b .btn b{font-weight:600;margin-left:auto;margin-right:4px}
+.todo-warn{font-size:var(--size-s);color:var(--error);font-weight:700;white-space:nowrap}
+.todo-b{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+.todo-b .btn{min-width:170px;justify-content:space-between}.todo-b .btn b{font-weight:600;margin-left:auto;margin-right:4px}
 .clprint{font-size:11px;color:#000}.clprint h2{font-size:16px;margin:0 0 8px}.clprint .kpi{border:1px solid #999}
 /* 온습도 측정기 사진으로 넣기 (결정 408) */
 .ocrw{margin-top:var(--sp-3)}.ocrg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-1)}@media (min-width:768px){.ocrg{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1097,7 +1100,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.160' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.161' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2446,8 +2449,8 @@ function renderMainOps() {
   const boardCnt = selEvs.length + selRevs.length + selFires.length;
 
   const calHtml = '<div class="op-calwrap">' +
-    '<div class="card"><div class="card-hd"><span>외부업체 작업 현황</span>' +
-      '<div class="op-calnav"><span class="op-calym">' + yy + '년 ' + mm + '월</span><button type="button" class="btn sm" onclick="opsCalMove(-1)" title="이전 달">‹</button>' +
+    '<div class="card"><div class="card-hd"><span>' + yy + '년 ' + mm + '월</span>' +
+      '<div class="op-calnav"><button type="button" class="btn sm" onclick="opsCalMove(-1)" title="이전 달">‹</button>' +
       '<button type="button" class="btn sm" onclick="opsCalToday()">오늘</button>' +
       '<button type="button" class="btn sm" onclick="opsCalMove(1)" title="다음 달">›</button></div></div>' +
       '<div class="op-caldow">' + ['일', '월', '화', '수', '목', '금', '토'].map(w => '<div class="op-calh">' + w + '</div>').join('') + '</div>' +
@@ -2458,7 +2461,7 @@ function renderMainOps() {
       '<span><span class="op-legspan"><span class="op-sbox">현장명</span></span> 공사기간</span>' +
       '<span><span class="op-dwchip rev">검토·매장</span> 검토일</span>' +
       '<span><span class="op-dwchip fire">소방·매장</span> 소방예정</span></div></div>' +
-    '<div class="card"><div class="card-hd"><span>금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
+    '<div class="card"><div class="card-hd"><span class="op-board-hd">금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
       (dwBoard ? '<div class="op-bsec">도면협의 일정 (' + h(selD) + ')</div>' + dwBoard : '') +
       (workBoard ? '<div class="op-bsec">외부업체 작업 (' + h(selD) + ')</div>' + workBoard : '') +
       (!dwBoard && !workBoard ? '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 일정이 없습니다.</small></span></div>' : '') +
@@ -5630,12 +5633,12 @@ function mainTodo() {
   const ahuN = Number(t.ahu) || 0, climN = Number(t.clim) || 0, hvacN = Number(t.hvac) || 0, curN = Number(t.curtain) || 0;
   if (!ahuN && !climN && !hvacN && !curN) return '';
   const b = (fn, lbl, n, unit) => n ? '<button class="btn" onclick="' + fn + '">' + lbl + ' <b>' + n + unit + '</b>' + ICON.next + '</button>' : '';
-  return '<div class="todo"><div class="todo-h">' + h(t.when || '어제') + ' 온습도 · 공조기 · 에어커튼 미입력 <small>미입력 시간을 입력바랍니다</small></div><div class="todo-b">' +
+  return '<div class="todo-wrap"><div class="todo"><div class="todo-h">' + h(t.when || '어제') + ' 온습도 · 공조기 · 에어커튼 미입력</div><div class="todo-b">' +
     b('openAhu()', 'AHU', ahuN, '대') +
     b('openClim()', '온습도', climN, '곳') +
     b("openUse('hvac', '" + t.day + "')", '공조기', hvacN, '대') +
     b("openUse('curtain', '" + t.day + "')", '에어커튼', curN, '대') +
-    '</div></div>';
+    '<span class="todo-warn">미입력 시간을 입력바랍니다</span></div></div></div>';
 }
 
 function withBack(html) { return html.replace(/<div class="(nwbar|csbar-in)"( id="\w+")?>/, m => m + '<button class="btn back-in" onclick="back()">' + ICON.back + '뒤로</button>'); }
@@ -6288,9 +6291,12 @@ function csMon(m) { S.csMon = m; S.csOpen = {}; csRedraw(); }
 function csRowHtml(s, g, date, no) {
   const pdf = g && csDayPdf(g.list), sub = no ? [s.work, s.co].filter(Boolean).join(' · ') : '';
   const round = no ? '' : ',' + Math.min.apply(null, g.list.map(c => c.round));   // 지난 점검은 첫 회차부터 (위 칸으로 다른 회차)
+  const dwList = Array.isArray(s.dwPdfs) ? s.dwPdfs.filter(x => x && x.url) : [];
   const dwPdfBtn = (no && s.live)
-    ? (s.dwPdf ? pdfBtn('sm', '도면협의서 보기', s.dwPdf, { name: s.name + '_도면협의서.pdf', sub: '공사장 점검 ›' })
-      : '<button type="button" class="btn sm" onclick="csNoDwPdf()">도면협의서 보기</button>')
+    ? (dwList.length
+      ? dwList.map(p => pdfBtn('sm', p.round ? p.round + '차 협의서' : '도면협의서 보기', p.url, { name: s.name + (p.round ? '_' + p.round + '차' : '') + '_도면협의서.pdf', sub: '공사장 점검 ›' })).join('')
+      : (s.dwPdf ? pdfBtn('sm', '도면협의서 보기', s.dwPdf, { name: s.name + '_도면협의서.pdf', sub: '공사장 점검 ›' })
+        : '<button type="button" class="btn sm" onclick="csNoDwPdf()">도면협의서 보기</button>'))
     : '';
   return '<div class="csrow"><button class="csgo" onclick="csOpen(\'' + date + '\',\'' + h(s.id) + '\'' + round + ')">' + (no ? '<span class="csno">' + no + '</span>' : '') +
     '<span class="fname"><b>' + h(s.name) + '</b>' + (sub ? '<small>' + h(sub) + '</small>' : '') +

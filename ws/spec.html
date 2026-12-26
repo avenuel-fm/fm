@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.160"></script>
+<script src="config.js?v=0.26.161"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -260,6 +260,8 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-calwrap{display:grid;grid-template-columns:1fr;gap:var(--sp-3);align-items:start}
 @media(min-width:760px){.op-calwrap{grid-template-columns:1.45fr 1fr}}
 .op-calnav{display:inline-flex;gap:4px;align-items:center}
+.op-calnav .btn.sm{height:22px;min-height:22px;line-height:20px;padding:0 7px;font-size:11px}
+.op-board-hd{padding-left:10px}
 .op-calym{font-size:12px;font-weight:700;color:var(--sub);margin-right:4px}
 .op-caldow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
 .op-calh{background:var(--tint);padding:7px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);border-right:1px solid var(--line2);border-bottom:1px solid var(--line)}
@@ -1015,12 +1017,13 @@ select.lgin{text-align:center;padding:0}
 @media (min-width:1024px){.uhc input{font-size:14px;padding:0 2px}.uhc input::-webkit-calendar-picker-indicator{display:none}}
 @media (max-width:1023px){.uhg{flex-direction:column;align-items:stretch}.uhg>.flname{width:auto;align-self:flex-start}.uhd{grid-template-columns:1fr}.uhc input{font-size:16px;min-height:var(--control-h)}}
 .kwin{width:120px;flex:none}
+.todo-wrap{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+@media(min-width:860px){.todo-wrap{grid-template-columns:repeat(4,minmax(0,1fr))}.todo-wrap .todo{grid-column:1/span 2}}
 .todo{border:1px solid var(--line);background:var(--white);padding:var(--sp-3);border-radius:var(--radius)}
 .todo-h{font-size:var(--size-m);font-weight:600;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap}
-.todo-h small{font-size:var(--size-s);color:var(--error);font-weight:700}
-.todo-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-2)}
-@media(min-width:700px){.todo-b{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.todo-b .btn{justify-content:space-between}.todo-b .btn b{font-weight:600;margin-left:auto;margin-right:4px}
+.todo-warn{font-size:var(--size-s);color:var(--error);font-weight:700;white-space:nowrap}
+.todo-b{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+.todo-b .btn{min-width:170px;justify-content:space-between}.todo-b .btn b{font-weight:600;margin-left:auto;margin-right:4px}
 .clprint{font-size:11px;color:#000}.clprint h2{font-size:16px;margin:0 0 8px}.clprint .kpi{border:1px solid #999}
 /* 온습도 측정기 사진으로 넣기 (결정 408) */
 .ocrw{margin-top:var(--sp-3)}.ocrg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-1)}@media (min-width:768px){.ocrg{grid-template-columns:repeat(3,minmax(0,1fr))}}
