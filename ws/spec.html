@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.164"></script>
+<script src="config.js?v=0.3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -242,7 +242,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile.soon{background:var(--tint);border:1px dashed var(--navy);cursor:default}
 .tile.soon .ico{background:var(--white);color:var(--navy)}
 .tile.soon b{color:var(--navy)}
-.cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+.cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line)}
 @media(min-width:860px){.cs-quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cs-quick{width:100%;min-height:46px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
 .cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-quick-l svg{width:18px;height:18px;flex:none}
@@ -261,7 +261,6 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @media(min-width:760px){.op-calwrap{grid-template-columns:1.45fr 1fr}}
 .op-calnav{display:inline-flex;gap:4px;align-items:center}
 .op-calnav .btn.sm{height:22px;min-height:22px;line-height:20px;padding:0 7px;font-size:11px}
-.op-board-hd{padding-left:10px}
 .op-calym{font-size:12px;font-weight:700;color:var(--sub);margin-right:4px}
 .op-caldow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
 .op-calh{background:var(--tint);padding:7px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);border-right:1px solid var(--line2);border-bottom:1px solid var(--line)}
@@ -294,7 +293,8 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-scap-l{left:2px}.op-scap-r{right:2px}
 .op-sbox{position:relative;z-index:1;background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:0 6px;font-size:11px;font-weight:700;color:var(--navy);line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .op-span:hover .op-sbox{background:var(--navy);color:var(--white)}
-.card-hd.op-calhead{justify-content:center;gap:10px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--tint);border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--navy)}
+.card-hd.op-calhead,.card-hd.op-boardhead{justify-content:center;gap:10px}
 .op-span.done .op-sline{background:transparent;border-top:2px dashed var(--sub);height:0}
 .op-span.done .op-scap-l,.op-span.done .op-scap-r{background:var(--sub)}
 .op-span.done .op-sbox{border-style:dashed;border-color:var(--sub);color:var(--sub)}

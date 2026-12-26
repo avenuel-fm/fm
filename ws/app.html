@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.164"></script>
-<script>window.WS_VERSION = '0.26.164';</script>
-<script src="offline.js?v=0.26.164"></script>
-<script src="ws-api.js?v=0.26.164"></script>
+<script src="config.js?v=0.3"></script>
+<script>window.WS_VERSION = '0.3';</script>
+<script src="offline.js?v=0.3"></script>
+<script src="ws-api.js?v=0.3"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -249,7 +249,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile.soon{background:var(--tint);border:1px dashed var(--navy);cursor:default}
 .tile.soon .ico{background:var(--white);color:var(--navy)}
 .tile.soon b{color:var(--navy)}
-.cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+.cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line)}
 @media(min-width:860px){.cs-quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cs-quick{width:100%;min-height:46px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
 .cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-quick-l svg{width:18px;height:18px;flex:none}
@@ -268,7 +268,6 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @media(min-width:760px){.op-calwrap{grid-template-columns:1.45fr 1fr}}
 .op-calnav{display:inline-flex;gap:4px;align-items:center}
 .op-calnav .btn.sm{height:22px;min-height:22px;line-height:20px;padding:0 7px;font-size:11px}
-.op-board-hd{padding-left:10px}
 .op-calym{font-size:12px;font-weight:700;color:var(--sub);margin-right:4px}
 .op-caldow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
 .op-calh{background:var(--tint);padding:7px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);border-right:1px solid var(--line2);border-bottom:1px solid var(--line)}
@@ -301,7 +300,8 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .op-scap-l{left:2px}.op-scap-r{right:2px}
 .op-sbox{position:relative;z-index:1;background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:0 6px;font-size:11px;font-weight:700;color:var(--navy);line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .op-span:hover .op-sbox{background:var(--navy);color:var(--white)}
-.card-hd.op-calhead{justify-content:center;gap:10px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--tint);border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--navy)}
+.card-hd.op-calhead,.card-hd.op-boardhead{justify-content:center;gap:10px}
 .op-span.done .op-sline{background:transparent;border-top:2px dashed var(--sub);height:0}
 .op-span.done .op-scap-l,.op-span.done .op-scap-r{background:var(--sub)}
 .op-span.done .op-sbox{border-style:dashed;border-color:var(--sub);color:var(--sub)}
@@ -1115,7 +1115,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.164' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2477,7 +2477,7 @@ function renderMainOps() {
       '<span><span class="op-legspan done"><span class="op-sbox">완료</span></span> 공사완료</span>' +
       '<span><span class="op-dwchip rev">검토·매장</span> 검토일</span>' +
       '<span><span class="op-dwchip fire">소방·매장</span> 소방예정</span></div></div>' +
-    '<div class="card"><div class="card-hd"><span class="op-board-hd">금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
+    '<div class="card"><div class="card-hd op-boardhead"><span>금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
       (dwBoard ? '<div class="op-bsec">도면협의 일정 (' + h(selD) + ')</div>' + dwBoard : '') +
       (workBoard ? '<div class="op-bsec">외부업체 작업 (' + h(selD) + ')</div>' + workBoard : '') +
       (!dwBoard && !workBoard ? '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 일정이 없습니다.</small></span></div>' : '') +
