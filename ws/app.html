@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.158"></script>
-<script>window.WS_VERSION = '0.26.158';</script>
-<script src="offline.js?v=0.26.158"></script>
-<script src="ws-api.js?v=0.26.158"></script>
+<script src="config.js?v=0.26.159"></script>
+<script>window.WS_VERSION = '0.26.159';</script>
+<script src="offline.js?v=0.26.159"></script>
+<script src="ws-api.js?v=0.26.159"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -258,14 +258,29 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .opbtn.locked{border-color:var(--line);background:var(--tint);color:var(--muted);cursor:not-allowed}.opbtn.locked b{color:var(--sub)}
 .optag{padding:2px 6px;border:1px solid var(--navy);border-radius:var(--radius);color:var(--navy);background:var(--tint);font-size:11px;font-weight:700;white-space:nowrap}
 .optag.err{border-color:var(--error);color:var(--error);background:var(--white)}
+.optag.hot{background:var(--navy);color:var(--white);border-color:var(--navy)}
 .optag.lock{border-color:var(--line);color:var(--sub);background:var(--white)}
-.op-calwrap{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
-@media(min-width:760px){.op-calwrap{grid-template-columns:1fr 1.15fr}}
-.op-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.op-calh{background:var(--tint);padding:4px;text-align:center;font-size:11px;font-weight:700;color:var(--sub);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.op-cald{min-height:52px;padding:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--white);cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
-.op-cald.on{background:var(--tint);outline:2px solid var(--navy);outline-offset:-2px}
-.op-cald b{font-size:12px}.op-cald small{font-size:10px;color:var(--navy);font-weight:700}.op-cald small.hot{color:var(--error)}
+.op-calwrap{display:grid;grid-template-columns:1fr;gap:var(--sp-3);align-items:start}
+@media(min-width:760px){.op-calwrap{grid-template-columns:1.35fr 1fr}}
+.op-calnav{display:inline-flex;gap:4px;align-items:center}
+.op-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
+.op-calh{background:var(--tint);padding:7px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);border-right:1px solid var(--line2);border-bottom:1px solid var(--line)}
+.op-calh:nth-child(7n){border-right:0}
+.op-cald{appearance:none;-webkit-appearance:none;border:0;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);background:var(--white);min-height:62px;padding:6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;cursor:pointer;font-family:inherit;color:var(--ink);position:relative}
+.op-cald:nth-child(7n){border-right:0}
+.op-cald.empty{background:var(--tint);cursor:default}
+.op-cald:not(.empty):hover{background:var(--tint)}
+.op-cald.on{background:var(--tint);outline:2px solid var(--navy);outline-offset:-2px;z-index:1}
+.op-cald.sun b{color:var(--sub)}
+.op-cald.today b{color:var(--navy)}
+.op-caltop{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.op-cald b{font-size:13px;font-weight:700;color:var(--ink)}
+.op-today{font-size:10px;font-weight:700;color:var(--navy);border:1px solid var(--navy);border-radius:var(--radius);padding:0 4px;line-height:15px;background:var(--white)}
+.op-cnt{display:inline-block;font-size:11px;font-weight:700;padding:2px 5px;border-radius:var(--radius);text-align:center;align-self:flex-start;line-height:1.25;white-space:nowrap;background:var(--white);color:var(--navy);border:1px solid var(--line)}
+.op-cnt.hot{background:var(--navy);color:var(--white);border-color:var(--navy)}
+.op-calleg{padding:8px 14px;border-top:1px solid var(--line2);background:var(--white);display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--sub);align-items:center}
+.op-calleg span{display:inline-flex;align-items:center;gap:5px}
+@media(max-width:520px){.op-cald{min-height:52px;padding:4px}.op-cnt{font-size:10px;padding:1px 3px}}
 .seg.menuseg{width:150px;flex:none}.seg.menuseg button{flex:1}
 .menuacc{display:flex;align-items:center;gap:var(--sp-2);flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.menuacc .chev{display:inline-flex;width:18px;transition:transform .15s}.menuacc .chev.open{transform:rotate(90deg)}.menuacc .chev svg{width:18px;height:18px}.strow.menusub{padding-left:var(--sp-8);background:var(--tint)}
 .ico{width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center}
@@ -1058,7 +1073,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.158' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.159' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2253,6 +2268,20 @@ function opsGo(go) {
 }
 
 function opsCalSelect(d) { opsCalSel = d; render(); }
+function opsCalMove(delta) {
+  const curYm = (S.ops && S.ops.ym) || rwToday().slice(0, 7);
+  const [y, m] = curYm.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+  const nextYm = dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const today = rwToday();
+  opsCalSel = nextYm === today.slice(0, 7) ? today : nextYm + '-01';
+  loadOpsSummary(nextYm);
+}
+function opsCalToday() {
+  const td = rwToday();
+  opsCalSel = td;
+  loadOpsSummary(td.slice(0, 7));
+}
 
 function renderOpsPanel() {
   const o = S.ops;
@@ -2329,20 +2358,34 @@ function renderMainOps() {
   const calList = (o && o.calendar) || [];
   const byDay = {};
   calList.forEach(ev => { (byDay[ev.day] = byDay[ev.day] || []).push(ev); });
-  const selD = opsCalSel || (o && o.day) || rwToday();
+  const todayStr = rwToday();
+  const selD = opsCalSel || (o && o.day) || todayStr;
   const selEvs = byDay[selD] || [];
   const cells = [];
-  for (let i = 0; i < firstDow; i++) cells.push('<div class="op-cald" style="background:var(--tint);cursor:default"></div>');
+  for (let i = 0; i < firstDow; i++) cells.push('<div class="op-cald empty"></div>');
   for (let d = 1; d <= lastDay; d++) {
     const ds = ym + '-' + String(d).padStart(2, '0'), evs = byDay[ds] || [];
-    cells.push('<button type="button" class="op-cald' + (ds === selD ? ' on' : '') + '" onclick="opsCalSelect(\'' + ds + '\')"><b>' + d + '</b>' +
-      (evs.length ? '<small class="' + (evs.some(x => x.type === '위험') ? 'hot' : '') + '">' + evs.length + '건</small>' : '') + '</button>');
+    const dow = (firstDow + d - 1) % 7;
+    const isToday = ds === todayStr;
+    const hasDanger = evs.some(x => x.type === '위험');
+    const cls = 'op-cald' + (dow === 0 ? ' sun' : '') + (isToday ? ' today' : '') + (ds === selD ? ' on' : '');
+    cells.push('<button type="button" class="' + cls + '" onclick="opsCalSelect(\'' + ds + '\')">' +
+      '<span class="op-caltop"><b>' + d + '</b>' + (isToday ? '<span class="op-today">오늘</span>' : '') + '</span>' +
+      (evs.length ? '<span class="op-cnt' + (hasDanger ? ' hot' : '') + '">' + evs.length + '건</span>' : '<span></span>') + '</button>');
   }
+  const tail = (7 - ((firstDow + lastDay) % 7)) % 7;
+  for (let i = 0; i < tail; i++) cells.push('<div class="op-cald empty"></div>');
   const calHtml = '<div class="op-calwrap">' +
-    '<div class="card"><div class="card-hd"><span>' + yy + '년 ' + mm + '월 외주·협력업체 작업 캘린더</span></div>' +
-      '<div class="op-cal">' + ['일', '월', '화', '수', '목', '금', '토'].map(w => '<div class="op-calh">' + w + '</div>').join('') + cells.join('') + '</div></div>' +
+    '<div class="card"><div class="card-hd"><span>' + yy + '년 ' + mm + '월 외주·협력업체 작업 캘린더</span>' +
+      '<div class="op-calnav"><button type="button" class="btn sm" onclick="opsCalMove(-1)" title="이전 달">‹</button>' +
+      '<button type="button" class="btn sm" onclick="opsCalToday()">오늘</button>' +
+      '<button type="button" class="btn sm" onclick="opsCalMove(1)" title="다음 달">›</button></div></div>' +
+      '<div class="op-cal">' + ['일', '월', '화', '수', '목', '금', '토'].map(w => '<div class="op-calh">' + w + '</div>').join('') + cells.join('') + '</div>' +
+      '<div class="op-calleg"><span><span class="op-cnt">15건</span> 일반 작업일 (테두리)</span>' +
+      '<span><span class="op-cnt hot">18건</span> 위험작업 포함 (채움)</span>' +
+      '<span><span class="op-today">오늘</span> 오늘 날짜</span></div></div>' +
     '<div class="card"><div class="card-hd"><span>' + h(selD) + ' 층별 외부 작업 현황판</span><span class="optag">' + selEvs.length + '건</span></div>' +
-      (selEvs.length ? selEvs.map(e => '<div class="strow"><span class="fname"><b>' + h(e.fl) + ' · ' + h(e.co) + '</b><small>' + h(e.desc) + '</small></span><span class="optag' + (e.type === '위험' ? ' err' : '') + '">' + h(e.type) + '</span></div>').join('')
+      (selEvs.length ? selEvs.map(e => '<div class="strow"><span class="fname"><b>' + h(e.fl) + ' · ' + h(e.co) + '</b><small>' + h(e.desc) + '</small></span><span class="optag' + (e.type === '위험' ? ' hot' : '') + '">' + h(e.type) + '</span></div>').join('')
       : '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 외부 작업이 없습니다.</small></span></div>') +
     '</div></div>';
 
