@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.163"></script>
-<script>window.WS_VERSION = '0.26.163';</script>
-<script src="offline.js?v=0.26.163"></script>
-<script src="ws-api.js?v=0.26.163"></script>
+<script src="config.js?v=0.26.164"></script>
+<script>window.WS_VERSION = '0.26.164';</script>
+<script src="offline.js?v=0.26.164"></script>
+<script src="ws-api.js?v=0.26.164"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -682,10 +682,15 @@ button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:n
 .csrtabs button+button{border-left:1px solid var(--line)}.csrtabs button small{display:block;font-size:var(--size-s);font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .csrtabs .on{background:var(--blue);color:var(--white);cursor:default}.csrtabs .on small{color:var(--white)}.csrtabs button:disabled{color:var(--line);cursor:default}
 .cslist{overflow:hidden}
-.csrow{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-3);min-height:60px}
-.csrow+.csrow{border-top:1px solid var(--line3)}
-.csrow .fname b{font-size:var(--size-m)}
-.csgo{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:44px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:inherit}
+.csrow{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);min-height:60px}
+.csrow+.csrow{border-top:1px solid var(--line)}
+.csrow-top{display:flex;align-items:flex-start;gap:var(--sp-2);width:100%}
+.csrow .fname{flex:1;min-width:0}
+.csrow .fname b{display:block;font-size:var(--size-m);word-break:keep-all}
+.csrow .fname small{display:block;word-break:keep-all}
+.csgo{flex:1;min-width:0;display:flex;align-items:flex-start;gap:var(--sp-2);min-height:44px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:inherit}
+.csrow-acts{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);padding-left:calc(28px + var(--sp-2));padding-top:var(--sp-2);border-top:1px solid var(--tint)}
+.csrow-acts .cs-link{margin-left:auto}
 .csacc.whmo{background:var(--bg2,#F1F4F8)}.csacc.whwk{padding-left:calc(var(--sp-3) + 14px)}.whrow{padding-left:calc(var(--sp-3) + 28px)}
 .whrep{margin:var(--sp-2) 0;border-color:var(--blue-d,#1F5FA8)}.whrl{display:flex;gap:var(--sp-3);align-items:center;flex-wrap:wrap;margin:var(--sp-2) 0}.whrl small{color:var(--muted)}.whrl label{display:flex;gap:6px;align-items:center}
 .csno{width:28px;height:28px;border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;display:flex;align-items:center;justify-content:center;flex:none}
@@ -1110,7 +1115,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.163' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.164' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -6309,15 +6314,18 @@ function csRowHtml(s, g, date, no) {
       : (s.dwPdf ? pdfBtn('sm', '도면협의서 보기', s.dwPdf, { name: s.name + '_도면협의서.pdf', sub: '공사장 점검 ›' })
         : '<button type="button" class="btn sm" onclick="csNoDwPdf()">도면협의서 보기</button>'))
     : '';
-  const dwLinkBtn = (no && s.live)
-    ? '<button type="button" class="btn sm" onclick="csDwLinkOpen(\'' + h(s.id) + '\')">' + (s.dwId ? '연결 변경' : '도면협의 연결') + '</button>'
+  // 최초 연결 전(!s.dwId)에만 목록에 「도면협의 연결」 표시. 연결되면 숨기고 ⋯ 메뉴에서 「연결 변경」
+  const dwLinkBtn = (no && s.live && !s.dwId)
+    ? '<button type="button" class="btn sm cs-link" onclick="csDwLinkOpen(\'' + h(s.id) + '\')">도면협의 연결</button>'
     : '';
-  return '<div class="csrow"><button class="csgo" onclick="csOpen(\'' + date + '\',\'' + h(s.id) + '\'' + round + ')">' + (no ? '<span class="csno">' + no + '</span>' : '') +
+  const dayPdfBtn = pdf ? pdfBtn('sm', 'PDF', pdf.url, { name: date + '_공사장점검-' + s.name + '.pdf', sub: '공사장 점검 ›' }) : '';
+  const acts = (no && s.live) ? (dwPdfBtn + dayPdfBtn + dwLinkBtn) : '';
+  return '<div class="csrow"><div class="csrow-top"><button class="csgo" onclick="csOpen(\'' + date + '\',\'' + h(s.id) + '\'' + round + ')">' + (no ? '<span class="csno">' + no + '</span>' : '') +
     '<span class="fname"><b>' + h(s.name) + '</b>' + (sub ? '<small>' + h(sub) + '</small>' : '') +
     '<span class="csrd">' + csRds(g && g.r[3]).map(n => csRdChip(g && g.r[n], n)).join('') + '</span></span></button>' +
-    dwPdfBtn + dwLinkBtn +
-    (pdf ? pdfBtn('sm', 'PDF', pdf.url, { name: date + '_공사장점검-' + s.name + '.pdf', sub: '공사장 점검 ›' }) : '') +
-    (no && s.live ? '<button class="btn sm ehmore" onclick="csSiteMenu(\'' + h(s.id) + '\')" aria-label="' + h(s.name) + ' 고치기·공사 완료">⋯</button>' : '') + '</div>';
+    (!(no && s.live) ? dayPdfBtn : '') +
+    (no && s.live ? '<button class="btn sm ehmore" onclick="csSiteMenu(\'' + h(s.id) + '\')" aria-label="' + h(s.name) + ' 고치기·연결 변경·공사 완료">⋯</button>' : '') + '</div>' +
+    (acts ? '<div class="csrow-acts">' + acts + '</div>' : '') + '</div>';
 }
 function csNoDwPdf() {
   dialog('<h3 class="ehdh">안내</h3><p class="ehdp">해당 현장의 도면협의서 PDF가 아직 생성되지 않았습니다.<br>도면협의앱에서 협의서 PDF를 먼저 생성한 뒤 다시 확인해 주세요.</p>' +
@@ -6382,7 +6390,7 @@ async function csSiteSaveBtn(id) {
 function csSiteMenu(id) {
   const s = S.cs.sites.find(x => x.id === id); if (!s) return;
   dialog('<h3 class="ehdh">' + h(s.name) + '</h3><p class="ehdp">공사가 끝나면 「공사 완료」로 목록에서 뺍니다. 지난 점검과 PDF는 그대로 남습니다.</p>' +
-    '<div class="ehda"><button class="btn big" style="flex:1" onclick="csSiteOpen(\'' + h(id) + '\')">고치기</button><button class="btn big warn" style="flex:1" onclick="csSiteEndBtn(\'' + h(id) + '\')">공사 완료</button></div>');
+    '<div class="ehda"><button class="btn big" style="flex:1" onclick="csSiteOpen(\'' + h(id) + '\')">고치기</button><button class="btn big" style="flex:1" onclick="csDwLinkOpen(\'' + h(id) + '\')">연결 변경</button><button class="btn big warn" style="flex:1" onclick="csSiteEndBtn(\'' + h(id) + '\')">공사 완료</button></div>');
 }
 async function csSiteEndBtn(id) {
   if (!confirm('이 현장을 목록에서 뺄까요?')) return;
