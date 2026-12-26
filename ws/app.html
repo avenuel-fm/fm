@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.26.157"></script>
-<script>window.WS_VERSION = '0.26.157';</script>
-<script src="offline.js?v=0.26.157"></script>
-<script src="ws-api.js?v=0.26.157"></script>
+<script src="config.js?v=0.26.158"></script>
+<script>window.WS_VERSION = '0.26.158';</script>
+<script src="offline.js?v=0.26.158"></script>
+<script src="ws-api.js?v=0.26.158"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -232,17 +232,40 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .scmp-foot{padding:var(--sp-3) var(--sp-4);background:var(--tint);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
 .scmp-finfo{font-size:var(--size-s);color:var(--ink)}
 .scmp-fbtns{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.verbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:6px var(--sp-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);font-size:var(--size-s);color:var(--sub)}
+.verbar b{color:var(--ink)}
 .grid6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
-@media(min-width:700px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tile{background:var(--white);border:1px solid var(--line2);border-radius:var(--radius);padding:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-1);min-height:104px;cursor:pointer;text-align:left}
-.tile b{font-size:var(--size-l)}
-.tile small{font-size:var(--size-s);color:var(--muted)}
-.tile.on{border:2px solid var(--blue);padding:var(--sp-3)}
-/* WS-25: 메뉴 칸 선 아이콘, 「준비 중」 칸은 점선·회색 */
-.tile .ico{background:var(--blue-bg);color:var(--blue-d)}
-.tile.soon{background:transparent;border-style:dashed;cursor:default}
-.tile.soon .ico{background:var(--tint);color:var(--muted)}
+@media(min-width:640px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.grid6{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--white);border:1px solid var(--line2);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:60px;cursor:pointer;text-align:left}
+.tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d)}
+.tile .ttx{flex:1;min-width:0}
+.tile b{display:block;font-size:var(--size-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.on{border:2px solid var(--blue);padding:var(--sp-2) var(--sp-3)}
+/* WS-25: 메뉴 칸 선 아이콘, 「준비 중」·자재현황 칸은 점선·회색 */
+.tile.soon{background:var(--tint);border-style:dashed;cursor:default}
+.tile.soon .ico{background:var(--white);color:var(--muted)}
 .tile.soon b{color:var(--sub)}
+.cs-quick{width:100%;min-height:44px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
+.cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy)}.cs-quick-l svg{width:18px;height:18px;flex:none}
+.cs-quick-r{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+.ops4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
+@media(min-width:860px){.ops4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.opbtn{border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);padding:var(--sp-2) var(--sp-3);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left;min-height:50px}
+.opbtn b{display:block;font-size:var(--size-m);color:var(--ink)}.opbtn small{display:block;font-size:11px;color:var(--sub)}
+.opbtn.on{background:var(--navy);color:var(--white)}.opbtn.on b,.opbtn.on small{color:var(--white)}
+.opbtn.locked{border-color:var(--line);background:var(--tint);color:var(--muted);cursor:not-allowed}.opbtn.locked b{color:var(--sub)}
+.optag{padding:2px 6px;border:1px solid var(--navy);border-radius:var(--radius);color:var(--navy);background:var(--tint);font-size:11px;font-weight:700;white-space:nowrap}
+.optag.err{border-color:var(--error);color:var(--error);background:var(--white)}
+.optag.lock{border-color:var(--line);color:var(--sub);background:var(--white)}
+.op-calwrap{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+@media(min-width:760px){.op-calwrap{grid-template-columns:1fr 1.15fr}}
+.op-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.op-calh{background:var(--tint);padding:4px;text-align:center;font-size:11px;font-weight:700;color:var(--sub);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.op-cald{min-height:52px;padding:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--white);cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.op-cald.on{background:var(--tint);outline:2px solid var(--navy);outline-offset:-2px}
+.op-cald b{font-size:12px}.op-cald small{font-size:10px;color:var(--navy);font-weight:700}.op-cald small.hot{color:var(--error)}
 .seg.menuseg{width:150px;flex:none}.seg.menuseg button{flex:1}
 .menuacc{display:flex;align-items:center;gap:var(--sp-2);flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.menuacc .chev{display:inline-flex;width:18px;transition:transform .15s}.menuacc .chev.open{transform:rotate(90deg)}.menuacc .chev svg{width:18px;height:18px}.strow.menusub{padding-left:var(--sp-8);background:var(--tint)}
 .ico{width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center}
@@ -960,10 +983,11 @@ select.lgin{text-align:center;padding:0}
 @media (min-width:1024px){.uhc input{font-size:14px;padding:0 2px}.uhc input::-webkit-calendar-picker-indicator{display:none}}
 @media (max-width:1023px){.uhg{flex-direction:column;align-items:stretch}.uhg>.flname{width:auto;align-self:flex-start}.uhd{grid-template-columns:1fr}.uhc input{font-size:16px;min-height:var(--control-h)}}
 .kwin{width:120px;flex:none}
-.todo{border:1px solid var(--line);border-left:4px solid var(--navy);background:var(--white);padding:var(--sp-3);border-radius:var(--radius)}
+.todo{border:1px solid var(--line);background:var(--white);padding:var(--sp-3);border-radius:var(--radius)}
 .todo-h{font-size:var(--size-m);font-weight:600;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap}
-.todo-h small{font-size:var(--size-s);color:var(--muted);font-weight:400}
-.todo-b{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-top:var(--sp-2)}
+.todo-h small{font-size:var(--size-s);color:var(--error);font-weight:700}
+.todo-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2);margin-top:var(--sp-2)}
+@media(min-width:700px){.todo-b{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .todo-b .btn{justify-content:space-between}.todo-b .btn b{font-weight:600;margin-left:auto;margin-right:4px}
 .clprint{font-size:11px;color:#000}.clprint h2{font-size:16px;margin:0 0 8px}.clprint .kpi{border:1px solid #999}
 /* 온습도 측정기 사진으로 넣기 (결정 408) */
@@ -1034,7 +1058,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.157' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.26.158' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1180,7 +1204,7 @@ const PARENT = { inspect: 'main', fire: 'inspect', eh: 'inspect', cs: 'inspect',
 function back() { if (S.view === 'pdf') return go((S.pdf && S.pdf.from) || 'main'); if (S.view === 'mt') return mtBack(); if (S.view === 'csck') return csLeave(); if (S.view === 'risk' && S.rk && S.rk.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'wh' && S.wh && (S.wh.d.dirty || S.wh.n.dirty || S.wh.r.dirty) && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'df' && S.df && S.df.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'nw' && !nwLeaveOk()) return; if (S.view === 'log' && !lgLeaveOk()) return; if (S.view === 'ahu' && !ahuLeaveOk()) return; if ((S.view === 'clim' || S.view === 'use') && !clLeaveOk()) return; if (S.view === 'rep') return repBack(); if (S.view === 'uhr') return uhBack(); if (S.view === 'tbm' && S.tbm && S.tbm.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; go(PARENT[S.view] || 'main'); }
 
 function topbar(sub, title) {
-  const u = S.user || {}, ver = window.WS_VERSION || S.ver;   // 메뉴 이름 오른쪽 판 번호 (사용자 11-27): 바로가기 화면 파일 번호, 없으면 서버 번호
+  const u = S.user || {}, ver = title === '업무지원' ? '' : (window.WS_VERSION || S.ver);   // 메인 상단 제목에는 버전 숫자 미표시
   const idleHtml = (typeof isPcIdleTarget === 'function' && isPcIdleTarget() && S.token && S.user)
     ? '<span class="idle-t" id="idleTime" aria-label="자동 로그아웃 남은 시간">' + idleText() + '</span>' : '';
   return '<header class="top"><div class="top-in">' +
@@ -1480,6 +1504,7 @@ async function boot(fromStart) {
   if (afterLogin()) return;
   idleStart();
   arcStart();
+  if (window.WS_API && typeof loadOpsSummary === 'function') loadOpsSummary();
   if (['login', 'loading', 'retry', 'sign'].indexOf(S.view) !== -1) go('main');
   else if (S.view === 'main') render();   // 먼저 보여 준 지난번 화면을 새 숫자로
 }
@@ -1540,28 +1565,29 @@ function renderMain() {
   const u = S.user;
   const today = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
   const c = S.fire ? S.fire.counts : null;
-  const soon = (b = '작업중', sm = '준비 중', ico = ICON.soon) => '<button class="tile soon" disabled><span class="ico">' + ico + '</span><b>' + b + '</b><small>' + sm + '</small></button>';
+  const soon = (b = '작업중', sm = '준비 중', ico = ICON.soon) => '<button class="tile soon" disabled><span class="ico">' + ico + '</span><span class="ttx"><b>' + b + '</b><small>' + sm + '</small></span></button>';
   // 노출현황에서 끈 칸: 소장 포함 모든 인원의 메인 화면에서 숨김
-  const t = (key, label, sub, ico) => menuOff(key) ? '' : '<button class="tile" onclick="tile(\'' + key + '\')"><span class="ico">' + ico + '</span><b>' + label + '</b><small>' + sub + '</small></button>';
+  const t = (key, label, sub, ico) => menuOff(key) ? '' : '<button class="tile" onclick="tile(\'' + key + '\')"><span class="ico">' + ico + '</span><span class="ttx"><b>' + label + '</b><small>' + sub + '</small></span></button>';
   const bioCard = (typeof isMobileBioCapable === 'function' && isMobileBioCapable() && S.bioPrompt && u && !bioHasLocal(u.staff_id))
     ? '<div class="card strow" id="bioPromptCard" style="border:1px solid var(--blue)"><span class="fname"><b>이 휴대폰에 지문 로그인 등록</b><small>다음부터 PIN 대신 지문으로 바로 로그인할 수 있습니다.</small></span>' +
       '<button type="button" class="btn sm pri" id="btnBioPromptReg" onclick="bioRegisterNow()">지문 등록</button>' +
       '<button type="button" class="btn sm" id="btnBioPromptLater" onclick="bioDismissPrompt()">나중에</button></div>'
     : '';
+  const csN = S.ops && typeof S.ops.csCount === 'number' ? S.ops.csCount : null;
+  const csBtn = (menuOff('inspect') || menuOff('inspect.cs')) ? '' :
+    '<button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l">' + ICON.hat + '금일 공사장 점검</span><span class="cs-quick-r">' + (csN != null ? '진행 현장 ' + csN + '곳 · ' : '') + '바로가기 ›</span></button>';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
-    '<div class="banner b-gray">이 버전은 테스트판 입니다.' + (S.ver ? ' <b>v' + h(S.ver) + '</b>' : '') + '</div>' +
+    '<div class="verbar"><span><b>Test ver</b>' + (S.ver ? ' v' + h(S.ver) : '') + '</span><button class="btn sm" id="btnOpenSet" onclick="openSet()">환경설정</button></div>' +
     bioCard +
     '<div class="grid6">' +
     t('docs', '서류작업', 'TBM' + (S.docs ? ' · 오늘 서명 ' + S.docs.signs + '명' : ' · 명일 작업 예정'), ICON.docs) +
-    soon() +
     t('inspect', '점검', c ? '소화기 ' + (c.ok + c.bad) + ' / ' + c.total + '대' : '소화기 점검', ICON.inspect) +
     t('spec', '시방서 검색', '도면협의 지침 찾기', ICON.search) +
-    (menuOff('mat') ? '' : soon('자재현황', '준비중', ICON.box)) +   // 자재현황 자리 (노출현황에서 끄기 가능)
     t('map', '지도', '에비뉴엘 도면', ICON.map) +
     t('cad', 'CAD', '도면 보기 · 올리기', ICON.cad) +   // CAD (WS_CAD.md): 전 직원 열람·업로드. 환경설정에서 끄기 가능 (결정 210)
-    '</div>' + mainTodo() +
-    '<div class="mainfoot"><button class="btn theme-btn" onclick="toggleTheme()">' + themeLabel() + '</button>' +
-    '<button class="btn" id="btnOpenSet" onclick="openSet()">환경설정</button></div>' +
+    (menuOff('mat') ? '' : soon('자재현황', '준비중', ICON.box)) +
+    soon() +
+    '</div>' + csBtn + mainTodo() + (typeof renderMainOps === 'function' ? renderMainOps() : '') +
     '</div>';
 }
 /* ── 지도 (결정 130): 도면 앱(fm/map)을 이 화면 안에 띄움 → 주소창은 업무지원 그대로. 자료는 PIN 로그인 표로만 (supabase/13_map.sql) ── */
@@ -2142,6 +2168,186 @@ async function staffDel(id) {
   S.set.staff = r.staff; render(); toast(x.name + ' 님을 삭제했습니다');
 }
 
+/* ── 메인 통합 운영 (1·4·6·7·8번): 교대 인수인계 · 이상징후 유무 · 월말 결산 · 반복고장 · 외주 작업 캘린더 ── */
+let opsActive = null;   // 'handover' | 'anomaly' | 'month' | 'repeat' | null
+let opsShift = '주간';
+let opsHoEdit = false;
+let opsCalSel = '';
+
+async function loadOpsSummary(ym) {
+  if (!window.WS_API || !S.token || !S.user) return;
+  try {
+    const r = await run('opsSummary', S.token, ym || '');
+    if (r && r.ok) {
+      S.ops = r;
+      if (!opsCalSel) opsCalSel = r.day || rwToday();
+      if (S.view === 'main') render();
+    }
+  } catch (e) {}
+}
+
+function opsToggle(k) {
+  const o = S.ops;
+  if (k === 'month' && o && o.monthClose && !o.monthClose.isOpen) {
+    return toast('월말 결산은 매월 마지막 주 화요일(' + o.monthClose.openDate + ')에 열립니다');
+  }
+  opsActive = opsActive === k ? null : k;
+  render();
+}
+
+function opsHoShift(sh) { opsShift = sh; render(); }
+function opsHoEditToggle() { opsHoEdit = !opsHoEdit; render(); }
+function opsHoToggleItem(i) {
+  const cfg = S.ops && S.ops.handover && S.ops.handover.cfg;
+  if (!cfg || !cfg[i]) return;
+  cfg[i].on = !cfg[i].on;
+  render();
+}
+function opsHoDel(i) {
+  const cfg = S.ops && S.ops.handover && S.ops.handover.cfg;
+  if (!cfg) return;
+  cfg.splice(i, 1);
+  render();
+}
+function opsHoAdd() {
+  const inp = $('opsHoNew'), nm = inp ? inp.value.trim() : '';
+  if (!nm) return toast('추가할 항목 이름을 입력해 주세요');
+  const cfg = S.ops && S.ops.handover && S.ops.handover.cfg;
+  if (!cfg) return;
+  cfg.push({ id: 'c' + Date.now(), name: nm, on: true });
+  if (inp) inp.value = '';
+  render();
+}
+async function opsHoSave(ack) {
+  const o = S.ops; if (!o || !o.handover || !window.WS_API || !S.token) return;
+  const memo = ($('opsHoMemo') && $('opsHoMemo').value) || '';
+  try {
+    const r = await run('handoverSave', S.token, { day: o.day, shift: opsShift, memo, ack: !!ack, cfg: o.handover.cfg });
+    if (r && r.ok) {
+      toast(ack ? opsShift + ' 인수인계를 확인했습니다' : '인수인계 내용을 저장했습니다');
+      opsHoEdit = false;
+      await loadOpsSummary(o.ym);
+    }
+  } catch (e) { toast('저장 실패: ' + (e && e.message ? e.message : e)); }
+}
+
+async function opsAckAnomaly(key) {
+  if (!window.WS_API || !S.token) return;
+  try {
+    const r = await run('anomalyAck', S.token, key);
+    if (r && r.ok && S.ops && Array.isArray(S.ops.anomalies)) {
+      S.ops.anomalies = S.ops.anomalies.filter(x => x.key !== key);
+      toast('확인 처리했습니다');
+      render();
+    }
+  } catch (e) { toast('확인 처리 실패'); }
+}
+
+function opsGo(go) {
+  if (go === 'clim') openClim();
+  else if (go === 'meter') openMeter();
+  else if (go === 'eh') openEh();
+  else if (go === 'df') openDf();
+  else if (go === 'ahu') openAhu();
+  else if (go === 'fire') window.go('fire');
+}
+
+function opsCalSelect(d) { opsCalSel = d; render(); }
+
+function renderOpsPanel() {
+  const o = S.ops;
+  if (!o || !opsActive) return '';
+  if (opsActive === 'handover') {
+    const ho = o.handover || {}, cfg = ho.cfg || [], st = ho.stats || {};
+    const cur = opsShift === '야간' ? (ho.night || {}) : (ho.day || {});
+    const autoText = {
+      work: opsShift === '주간' ? '금일 주간작업 ' + (st.dayWork || 0) + '건 등록' : '금일 야간작업 ' + (st.nightWork || 0) + '건 등록',
+      risk: '금일 위험작업신청서 ' + (st.risk || 0) + '건',
+      defect: '3일 이내 처리기한 임박 하자 ' + (st.defect || 0) + '건',
+      eh: '3일 이내 만료 예정 POPUP 필증 ' + (st.popup || 0) + '곳',
+      memo: cur.memo || '등록된 전달 메모 없음'
+    };
+    const editBox = opsHoEdit
+      ? '<div class="card" style="margin-bottom:var(--sp-2)"><div class="card-hd"><span>브리핑 항목 편집 (추가 · 삭제 · 표시)</span></div>' +
+        cfg.map((x, i) => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b></span><button type="button" class="btn sm ' + (x.on ? 'pri' : '') + '" onclick="opsHoToggleItem(' + i + ')">' + (x.on ? '포함' : '제외') + '</button><button type="button" class="btn sm warn" onclick="opsHoDel(' + i + ')">삭제</button></div>').join('') +
+        '<div class="strow"><input class="inp" id="opsHoNew" placeholder="새 브리핑 항목 이름" maxlength="30"><button type="button" class="btn sm pri" onclick="opsHoAdd()">+ 추가</button></div></div>'
+      : '';
+    return '<div class="card"><div class="card-hd"><span>교대 인수인계 (' + h(o.day) + ')</span><div style="display:flex;gap:6px;align-items:center">' +
+      '<div class="seg"><button type="button" class="' + (opsShift === '주간' ? 'on' : '') + '" onclick="opsHoShift(\'주간\')">주간</button><button type="button" class="' + (opsShift === '야간' ? 'on' : '') + '" onclick="opsHoShift(\'야간\')">야간</button></div>' +
+      '<button type="button" class="btn sm" onclick="opsHoEditToggle()">' + (opsHoEdit ? '편집 닫기' : '항목 편집') + '</button></div></div>' +
+      '<div style="padding:var(--sp-2) var(--sp-3)">' + editBox +
+      cfg.filter(x => x.on).map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(autoText[x.id] || '직접 추가 항목') + '</small></span></div>').join('') +
+      '<div style="margin-top:var(--sp-2);display:flex;gap:6px;flex-wrap:wrap"><input class="inp" id="opsHoMemo" style="flex:1;min-width:180px" placeholder="' + opsShift + ' 전달 메모 입력" value="' + h(cur.memo || '') + '">' +
+      '<button type="button" class="btn sm" onclick="opsHoSave(false)">메모 저장</button>' +
+      '<button type="button" class="btn sm pri" onclick="opsHoSave(true)">' + (cur.ackedBy ? h(cur.ackedBy) + ' 확인(' + h(cur.ackedAt) + ')' : opsShift + ' 인수인계 확인') + '</button></div></div></div>';
+  }
+  if (opsActive === 'anomaly') {
+    const list = o.anomalies || [];
+    return '<div class="card"><div class="card-hd"><span>오늘 확인이 필요한 이상 징후 (' + list.length + '건)</span></div>' +
+      (list.length ? list.map(a => '<div class="strow"><span class="fname"><b><span class="optag' + (a.err ? ' err' : '') + '">' + h(a.cat) + '</span> ' + h(a.txt) + '</b></span>' +
+        '<button type="button" class="btn sm" onclick="opsGo(\'' + a.go + '\')">보기 ›</button>' +
+        '<button type="button" class="btn sm pri" onclick="opsAckAnomaly(\'' + h(a.key) + '\')">확인함</button></div>').join('')
+      : '<div class="strow"><span class="fname"><small>현재 확인이 필요한 이상 징후가 없습니다.</small></span></div>') + '</div>';
+  }
+  if (opsActive === 'month') {
+    const mc = o.monthClose || {};
+    return '<div class="card"><div class="card-hd"><span>' + h(mc.ym || '') + ' 월말 결산 보고서</span><span class="optag">매월 마지막 주 화요일 오픈</span></div>' +
+      '<div class="strow"><span class="fname"><b>수도계량기 검침표 (PDF)</b><small>저장 매장 ' + (mc.water || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'water\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>전기계량기 검침 (엑셀)</b><small>저장 매장 ' + (mc.elec || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'elec\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>이번 달 AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>전열기기 관리대장 (엑셀)</b><small>등록 기기 ' + (mc.eh || 0) + '대</small></span><button type="button" class="btn sm" onclick="openEh()">열기 ›</button></div></div>';
+  }
+  if (opsActive === 'repeat') {
+    const top = o.repeatTop5 || [];
+    return '<div class="card"><div class="card-hd"><span>최근 90일 반복 고장·작업 TOP 5</span></div>' +
+      (top.length ? top.map((x, i) => '<div class="strow" style="align-items:flex-start"><span class="fname"><b>' + (i + 1) + '. ' + h(x.name) + ' (' + x.cnt + '건)</b><small>' + (x.logs || []).map(h).join('<br>') + '</small></span></div>').join('')
+      : '<div class="strow"><span class="fname"><small>최근 90일 기록이 없습니다.</small></span></div>') + '</div>';
+  }
+  return '';
+}
+
+function renderMainOps() {
+  if (!window.WS_API) return '';
+  const o = S.ops;
+  const anoN = o && Array.isArray(o.anomalies) ? o.anomalies.length : 0;
+  const mc = (o && o.monthClose) || {};
+  const mcLocked = o ? !mc.isOpen : true;
+  const mcBadge = mcLocked ? '<span class="optag lock">' + h((mc.openDate || '마지막주 화').slice(5)) + '</span>' : '<span class="optag">오픈됨</span>';
+
+  const opsBtns = '<div class="ops4">' +
+    '<button type="button" class="opbtn' + (opsActive === 'handover' ? ' on' : '') + '" onclick="opsToggle(\'handover\')"><span><b>교대 인수인계</b><small>주·야간 브리핑</small></span><span class="optag">오늘</span></button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'anomaly' ? ' on' : '') + '" onclick="opsToggle(\'anomaly\')"><span><b>이상징후 유무</b><small>교차 감지 알림</small></span><span class="optag' + (anoN ? ' err' : '') + '">' + anoN + '건</span></button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'month' ? ' on' : '') + (mcLocked ? ' locked' : '') + '" onclick="opsToggle(\'month\')"><span><b>월말 결산</b><small>마지막 주 화요일</small></span>' + mcBadge + '</button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'repeat' ? ' on' : '') + '" onclick="opsToggle(\'repeat\')"><span><b>반복고장</b><small>90일 TOP 5</small></span><span class="optag">조회</span></button>' +
+    '</div>';
+
+  // 8번 외주·협력업체 캘린더 & 당일 현황판
+  const ym = (o && o.ym) || rwToday().slice(0, 7);
+  const [yy, mm] = ym.split('-').map(Number);
+  const firstDow = new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay();
+  const lastDay = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+  const calList = (o && o.calendar) || [];
+  const byDay = {};
+  calList.forEach(ev => { (byDay[ev.day] = byDay[ev.day] || []).push(ev); });
+  const selD = opsCalSel || (o && o.day) || rwToday();
+  const selEvs = byDay[selD] || [];
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push('<div class="op-cald" style="background:var(--tint);cursor:default"></div>');
+  for (let d = 1; d <= lastDay; d++) {
+    const ds = ym + '-' + String(d).padStart(2, '0'), evs = byDay[ds] || [];
+    cells.push('<button type="button" class="op-cald' + (ds === selD ? ' on' : '') + '" onclick="opsCalSelect(\'' + ds + '\')"><b>' + d + '</b>' +
+      (evs.length ? '<small class="' + (evs.some(x => x.type === '위험') ? 'hot' : '') + '">' + evs.length + '건</small>' : '') + '</button>');
+  }
+  const calHtml = '<div class="op-calwrap">' +
+    '<div class="card"><div class="card-hd"><span>' + yy + '년 ' + mm + '월 외주·협력업체 작업 캘린더</span></div>' +
+      '<div class="op-cal">' + ['일', '월', '화', '수', '목', '금', '토'].map(w => '<div class="op-calh">' + w + '</div>').join('') + cells.join('') + '</div></div>' +
+    '<div class="card"><div class="card-hd"><span>' + h(selD) + ' 층별 외부 작업 현황판</span><span class="optag">' + selEvs.length + '건</span></div>' +
+      (selEvs.length ? selEvs.map(e => '<div class="strow"><span class="fname"><b>' + h(e.fl) + ' · ' + h(e.co) + '</b><small>' + h(e.desc) + '</small></span><span class="optag' + (e.type === '위험' ? ' err' : '') + '">' + h(e.type) + '</span></div>').join('')
+      : '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 외부 작업이 없습니다.</small></span></div>') +
+    '</div></div>';
+
+  return opsBtns + renderOpsPanel() + calHtml;
+}
 /* ── 서류작업 (WS_서류작업.md) ── */
 function renderDocs() {
   const n = S.docs ? S.docs.signs : null;
@@ -5299,12 +5505,19 @@ async function kwSave() {
   catch (e) { k.busy = false; render(); }
 }
 
-/* ── 메인 「오늘 가동시간 미입력」 (결정 194): 기본 종료 시각 뒤부터 오늘, 그 전에는 어제 남은 것. 미가동 = 입력 ── */
+/* ── 메인 「온습도 · 공조기 · 에어커튼 미입력」 (결정 194 확장): 4개 항목 중 1건이라도 미입력이면 완료 전까지 계속 표시 ── */
 function mainTodo() {
   const t = S.acTodo;
-  if (!t || !t.ok || (!t.hvac && !t.curtain) || menuOff('docs') || menuOff('docs.ahu')) return '';
-  const b = (k, n) => n ? '<button class="btn" onclick="openUse(\'' + k + '\', \'' + t.day + '\')">' + CL_KIND[k] + ' <b>' + n + '대</b>' + ICON.next + '</button>' : '';
-  return '<div class="todo"><div class="todo-h">' + t.when + ' 가동시간 미입력 <small>미가동 체크는 입력한 것으로 셈</small></div><div class="todo-b">' + b('hvac', t.hvac) + b('curtain', t.curtain) + '</div></div>';
+  if (!t || !t.ok || menuOff('docs') || menuOff('docs.ahu')) return '';
+  const ahuN = Number(t.ahu) || 0, climN = Number(t.clim) || 0, hvacN = Number(t.hvac) || 0, curN = Number(t.curtain) || 0;
+  if (!ahuN && !climN && !hvacN && !curN) return '';
+  const b = (fn, lbl, n, unit) => n ? '<button class="btn" onclick="' + fn + '">' + lbl + ' <b>' + n + unit + '</b>' + ICON.next + '</button>' : '';
+  return '<div class="todo"><div class="todo-h">' + h(t.when || '어제') + ' 온습도 · 공조기 · 에어커튼 미입력 <small>미입력 시간을 입력바랍니다</small></div><div class="todo-b">' +
+    b('openAhu()', 'AHU', ahuN, '대') +
+    b('openClim()', '온습도', climN, '곳') +
+    b("openUse('hvac', '" + t.day + "')", '공조기', hvacN, '대') +
+    b("openUse('curtain', '" + t.day + "')", '에어커튼', curN, '대') +
+    '</div></div>';
 }
 
 function withBack(html) { return html.replace(/<div class="(nwbar|csbar-in)"( id="\w+")?>/, m => m + '<button class="btn back-in" onclick="back()">' + ICON.back + '뒤로</button>'); }

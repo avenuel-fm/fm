@@ -415,7 +415,10 @@
     adminStaffPin: (token, id, pin) => rpc('ws_admin_staff_pin', { p_token: token, p_staff_id: String(id || ''), p_pin: String(pin || '') }),
     adminStaffRemove: (token, id) => rpc('ws_admin_staff_remove', { p_token: token, p_staff_id: String(id || '') }),
     riskGet: token => rpc('ws_risk_get', { p_token: token }),
-    riskSave: (token, rows) => rpc('ws_risk_save', { p_token: token, p_rows: rows || [] })
+    riskSave: (token, rows) => rpc('ws_risk_save', { p_token: token, p_rows: rows || [] }),
+    opsSummary: (token, ym) => rpc('ws_ops_summary', { p_token: token, p_ym: ym || '' }),
+    handoverSave: (token, d) => rpc('ws_handover_save', { p_token: token, p_day: (d && d.day) || '', p_shift: (d && d.shift) || '주간', p_memo: (d && d.memo) || '', p_ack: !!(d && d.ack), p_cfg: (d && d.cfg) || null }),
+    anomalyAck: (token, key) => rpc('ws_anomaly_ack', { p_token: token, p_key: String(key || '') })
   };
 
   /* ── 오프라인 임시 저장 (결정 222): 공조기 환기온도 · 가동시간 · 온습도 저장은 먼저 기기 상자에 넣고 보냄 ──
