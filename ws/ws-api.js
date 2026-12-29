@@ -85,7 +85,11 @@
     if (blob.size > maxBytes) throw new Error('파일이 너무 큽니다 (' + (maxBytes / (1024 * 1024)) + 'MB 이하만 올릴 수 있습니다)');
     const k = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
     const path = kind + '/' + k + '/' + rid() + '.' + e;
-    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
+    let { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
+    if (error && /jwt expired|invalid jwt|invalid refresh token/i.test(String(error.message || error))) {
+      await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+      ({ error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false }));
+    }
     if (error) throw new Error('파일을 올리지 못했습니다: ' + koErr(error));
     maybeTriggerQuotaBackup(e);
     return { path, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
@@ -120,7 +124,11 @@
 
   /* ── DB 함수 부르기: 오류 글('LOGIN' 등)을 그대로 넘겨 화면의 call()이 알아듣게 ── */
   async function rpc(fn, args) {
-    const { data, error } = await sb.rpc(fn, args);
+    let { data, error } = await sb.rpc(fn, args);
+    if (error && /jwt expired|invalid jwt|invalid refresh token/i.test(String(error.message || error))) {
+      await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+      ({ data, error } = await sb.rpc(fn, args));
+    }
     if (error) throw new Error(koErr(error));
     return data;
   }
@@ -418,7 +426,7 @@
     riskSave: (token, rows) => rpc('ws_risk_save', { p_token: token, p_rows: rows || [] }),
     opsSummary: (token, ym) => rpc('ws_ops_summary', { p_token: token, p_ym: ym || '' }),
     handoverSave: (token, d) => rpc('ws_handover_save', { p_token: token, p_day: (d && d.day) || '', p_shift: (d && d.shift) || '주간', p_memo: (d && d.memo) || '', p_ack: !!(d && d.ack), p_cfg: (d && d.cfg) || null }),
-    anomalyAck: (token, key) => rpc('ws_anomaly_ack', { p_token: token, p_key: String(key || '') })
+    anomalyAck: (token, key, cat, txt) => rpc('ws_anomaly_ack', { p_token: token, p_key: String(key || ''), p_cat: String(cat || ''), p_txt: String(txt || '') })
   };
 
   /* ── 오프라인 임시 저장 (결정 222): 공조기 환기온도 · 가동시간 · 온습도 저장은 먼저 기기 상자에 넣고 보냄 ──
@@ -695,11 +703,8 @@
     async device() {
       const { data, error } = await sb.auth.getSession();
       const s = data && data.session;
-      let at = '', kept = false; try { at = localStorage.getItem('ws_dev_at') || ''; kept = !!localStorage.getItem('ws_sb_auth'); } catch (e) {}
-      // 등록 기록은 남았는데 새로 받기만 실패(인터넷 늦음 등) → 등록 화면 대신 다시 시도 (결정 286). 서버가 무효로 본 기록은 supabase-js 가 이미 지움
-      if (!s && error && kept) throw new Error('RETRY');
-      this.gone = !s && !!at;   // 등록한 날은 남았는데 로그인만 없음 = 브라우저가 지운 게 아니라 서버에서 풀림 (등록 화면 안내용)
-      return s ? { email: s.user.email || '', at } : null;   // at = 이 기기에서 등록한 날 (계정 전체의 마지막 로그인이 아님)
+      if (error || !s) await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+      return s ? { email: s.user.email || '', at: '' } : null;
     },
     async register(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email: String(email || '').trim(), password: String(password || '') });

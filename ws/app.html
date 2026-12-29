@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.5"></script>
-<script>window.WS_VERSION = '0.3.5';</script>
-<script src="offline.js?v=0.3.5"></script>
-<script src="ws-api.js?v=0.3.5"></script>
+<script src="config.js?v=0.3.6"></script>
+<script>window.WS_VERSION = '0.3.6';</script>
+<script src="offline.js?v=0.3.6"></script>
+<script src="ws-api.js?v=0.3.6"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1142,7 +1142,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.5' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.6' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2021,6 +2021,7 @@ function tile(k) { if (k === 'inspect') go('inspect'); else if (k === 'docs') go
 /* ── 환경설정 (소장만, 결정 102): 알림 시간, 직원 추가·편집·삭제·PIN ── */
 const ROLES = ['소장', '부소장', '파트장', '직원', '관리자', '옵저버'];   // 옵저버: 파트 「관리」 고정 (결정 138)
 function isBoss() { return !!S.user && S.user.role === '소장'; }
+function canManageStaff() { return !!S.user && ['소장', '부소장', '관리자'].includes(S.user.role); }
 let setBkTimer = null;
 function setBkStop() { if (setBkTimer) { clearInterval(setBkTimer); setBkTimer = null; } }
 function fmtEta(sec) {
@@ -2042,17 +2043,18 @@ async function refreshSetBackup() {
 }
 async function openSet() {
   setBkStop();
-  if (!isBoss()) { S.set = { basicOnly: true }; go('set'); return; }
+  if (!canManageStaff()) { S.set = { basicOnly: true }; go('set'); return; }
   S.set = null; go('set');
   try {
     const r = await call('adminStaff'); if (!r.ok) { toast(r.error); return back(); }
-    if (window.WS_API) {
+    if (!isBoss()) { r.staffOnly = true; }
+    else if (window.WS_API) {
       const [k, sm, pr] = await Promise.all([call('riskGet').catch(() => null), run('storageSummary').catch(() => null), run('archiveProgressGet', S.token).catch(() => null)]);
       r.riskN = k && k.ok ? k.rows.length : null;
       r.summary = sm && sm.ok ? sm : null;
       r.progress = pr && pr.ok ? pr : null;
       if (r.progress && r.progress.running) setBkTimer = setInterval(refreshSetBackup, 5000);
-    }   // 위험성 목록·저장소 요약·백업 진행률은 Supabase 판에서만
+    }   // 위험성 목록·저장소 요약·백업 진행률은 Supabase 판(소장만)
     S.set = r; if (S.view === 'set') render();
   } catch (e) {}
 }
@@ -2099,12 +2101,15 @@ function renderSet() {
     ? '<h3 class="sth" style="margin-top:var(--sp-2)">지문 로그인</h3><div class="card strow"><span class="fname"><b>' + (bioHasLocal(S.user.staff_id) ? '이 휴대폰에 등록됨' : '미등록') + '</b><small>모바일에서만 사용 · PC는 PIN 입력만 지원</small></span>' +
       (bioHasLocal(S.user.staff_id) ? '<button class="btn sm warn" id="btnSetBioRemove" onclick="bioRemoveNow()">지문 해제</button>' : '<button class="btn sm pri" id="btnSetBioReg" onclick="bioRegisterNow()">지문 등록</button>') + '</div>'
     : '';
-  const devHtml = (window.WS_API && S.device)
-    ? '<h3 class="sth" style="margin-top:var(--sp-2)">이 기기</h3><div class="card strow"><span class="fname"><b>등록된 계정</b><small>' + h(S.device.email) + (S.device.at ? ' · ' + Number(S.device.at.slice(5, 7)) + '월 ' + Number(S.device.at.slice(8, 10)) + '일 등록' : '') + '</small></span>' +
-      '<button class="btn sm warn" id="btnSetDeviceOff" onclick="deviceOff()">기기 등록 풀기</button></div><small class="devnote">풀면 이 기기에서는 다시 기기 등록을 해야 합니다. 잃어버리거나 바꾼 기기는 관리자에게 알려 주세요.</small>'
-    : '';
   if (r.basicOnly) {
-    return topbar('업무지원 ›', '환경설정') + '<div class="wrap list">' + kwHtml + offHtml + bioHtml + devHtml + '</div>';
+    return topbar('업무지원 ›', '환경설정') + '<div class="wrap list">' + kwHtml + offHtml + bioHtml + '</div>';
+  }
+  const staffHtml = '<div style="display:flex;align-items:center;margin-top:var(--sp-2)"><h3 class="sth" style="flex:1">직원 ' + r.staff.length + '명</h3><button class="btn sm pri" onclick="staffDlg()">+ 직원 추가</button></div>' +
+    '<div class="card">' + r.staff.map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(x.part) + ' · ' + h(x.role) + ' · ' + h(x.staff_id) + '</small></span>' +
+      '<button class="btn sm" onclick="staffDlg(\'' + x.staff_id + '\')">편집</button><button class="btn sm" onclick="staffPinDlg(\'' + x.staff_id + '\')">PIN 변경</button>' +
+      (x.staff_id === S.user.staff_id ? '' : '<button class="btn sm warn" onclick="staffDel(\'' + x.staff_id + '\')">삭제</button>') + '</div>').join('') + '</div>';
+  if (r.staffOnly) {
+    return topbar('업무지원 ›', '환경설정') + '<div class="wrap list">' + kwHtml + staffHtml + offHtml + bioHtml + '</div>';
   }
   return topbar('업무지원 ›', '환경설정') + '<div class="wrap list">' +
     '<h3 class="sth">알림 표시 시간</h3><div class="card" style="padding:var(--sp-3) var(--sp-4)"><small style="color:var(--muted)">저장·동기화가 끝나면 아래에 뜨는 알림이 보이는 시간입니다. 알림이 여러 개면 0.5초 쉬고 다음 알림을 보여 줍니다.</small>' +
@@ -2113,10 +2118,7 @@ function renderSet() {
     (window.WS_API ? '<h3 class="sth" style="margin-top:var(--sp-2)">TBM 위험성 목록</h3><div class="card strow"><span class="fname"><b>위험성 목록' + (r.riskN != null ? ' ' + r.riskN + '줄' : '') + '</b><small>TBM 작업 내용의 낱말로 위험요인·개선조치를 고르는 표</small></span><button class="btn sm pri" onclick="openRisk()">고치기</button></div>' : '') +
     '<h3 class="sth" style="margin-top:var(--sp-2)">노출현황</h3><div class="card">' + menuSetHtml() +
     '</div><small style="color:var(--muted);line-height:1.6">메뉴 이름을 누르면 하위 메뉴가 펼쳐집니다. 꺼짐으로 설정된 메뉴는 <b>소장을 포함한 모든 인원</b>의 메인 화면과 하위 목록에서 보이지 않으며, 윗 메뉴를 끄면 하위 메뉴도 모두 숨겨집니다.</small>' +
-    '<div style="display:flex;align-items:center;margin-top:var(--sp-2)"><h3 class="sth" style="flex:1">직원 ' + r.staff.length + '명</h3><button class="btn sm pri" onclick="staffDlg()">+ 직원 추가</button></div>' +
-    '<div class="card">' + r.staff.map(x => '<div class="strow"><span class="fname"><b>' + h(x.name) + '</b><small>' + h(x.part) + ' · ' + h(x.role) + ' · ' + h(x.staff_id) + '</small></span>' +
-      '<button class="btn sm" onclick="staffDlg(\'' + x.staff_id + '\')">편집</button><button class="btn sm" onclick="staffPinDlg(\'' + x.staff_id + '\')">PIN 변경</button>' +
-      (x.staff_id === S.user.staff_id ? '' : '<button class="btn sm warn" onclick="staffDel(\'' + x.staff_id + '\')">삭제</button>') + '</div>').join('') + '</div>' +
+    staffHtml +
     offHtml + bioHtml +
     ((window.WS_API && isBoss()) ? (() => {
       const pr = r.progress, running = !!(pr && pr.running);
@@ -2143,7 +2145,7 @@ function renderSet() {
         (r.summary && r.summary.lastBackupAt ? '<br>마지막 백업: ' + h(r.summary.lastBackupAt) : '') + '</small></span>' +
         '<button class="btn sm ' + (running ? 'warn' : 'pri') + '" id="' + (running ? 'btnSetBackupStop' : 'btnSetBackupNow') + '" onclick="' + (running ? 'stopManualBackup()' : 'runManualBackup()') + '">' + (running ? '백업 중단' : '즉시 백업') + '</button></div>' + progBox + '</div>';
     })() : '') +
-    devHtml + '</div>';
+    '</div>';
 }
 /* ── TBM 위험성 목록 편집 (Supabase 이관 3-6, 시안 docs/시안/WS-Supabase_위험성목록) — 목록 전체를 한 번에 저장 ── */
 async function openRisk() {
@@ -2282,6 +2284,7 @@ let opsHoHistFilter = '전체';
 let opsHoHistQ = '';
 let opsHoMonths = {};
 let opsCalSel = '';
+let opsAnoHist = false;
 
 async function loadOpsSummary(ym) {
   if (!window.WS_API || !S.token || !S.user) return;
@@ -2388,12 +2391,26 @@ async function opsHoSave(ack) {
   } catch (e) { toast('저장 실패: ' + (e && e.message ? e.message : e)); }
 }
 
+function opsAnoHistToggle() { opsAnoHist = !opsAnoHist; render(); }
+
 async function opsAckAnomaly(key) {
   if (!window.WS_API || !S.token) return;
+  const item = (S.ops && Array.isArray(S.ops.anomalies)) ? S.ops.anomalies.find(x => x.key === key) : null;
+  const cat = item ? item.cat : '';
+  const txt = item ? item.txt : '';
   try {
-    const r = await run('anomalyAck', S.token, key);
-    if (r && r.ok && S.ops && Array.isArray(S.ops.anomalies)) {
-      S.ops.anomalies = S.ops.anomalies.filter(x => x.key !== key);
+    const r = await run('anomalyAck', S.token, key, cat, txt);
+    if (r && r.ok && S.ops) {
+      if (Array.isArray(S.ops.anomalies)) S.ops.anomalies = S.ops.anomalies.filter(x => x.key !== key);
+      if (!Array.isArray(S.ops.anomalyHistory)) S.ops.anomalyHistory = [];
+      S.ops.anomalyHistory.unshift({
+        day: r.day || S.ops.day || rwToday(),
+        key,
+        cat,
+        txt,
+        ackedBy: r.ackedBy || (S.user && S.user.name) || '',
+        ackedAt: r.ackedAt || ''
+      });
       toast('확인 처리했습니다');
       render();
     }
@@ -2508,7 +2525,20 @@ function renderOpsPanel() {
   }
   if (opsActive === 'anomaly') {
     const list = o.anomalies || [];
-    return '<div class="card"><div class="card-hd"><span>오늘 확인이 필요한 이상 징후 (' + list.length + '건)</span></div>' +
+    const hist = Array.isArray(o.anomalyHistory) ? o.anomalyHistory : [];
+    if (opsAnoHist) {
+      const pendingRows = list.map(a => '<div class="strow"><span class="fname"><b><span class="optag' + (a.err ? ' err' : '') + '">' + h(a.cat) + '</span> ' + h(a.txt) + '</b><small>발생일 ' + h(o.day || '') + '</small></span>' +
+        '<span class="optag lock">미확인</span>' +
+        '<button type="button" class="btn sm pri" onclick="opsAckAnomaly(\'' + h(a.key) + '\')">확인함</button></div>').join('');
+      const histRows = hist.map(x => '<div class="strow"><span class="fname"><b>' + (x.cat ? '<span class="optag">' + h(x.cat) + '</span> ' : '') + h(x.txt || x.key) + '</b>' +
+        '<small>일자 ' + h(x.day) + (x.ackedAt ? ' · 확인시각 ' + h(x.ackedAt) : '') + '</small></span>' +
+        '<span class="optag hot">' + h(x.ackedBy || '-') + ' 확인</span></div>').join('');
+      return '<div class="card"><div class="card-hd"><span>이상징후 전체 리스트</span>' +
+        '<button type="button" class="btn sm" onclick="opsAnoHistToggle()">‹ 미확인 목록</button></div>' +
+        (pendingRows || histRows ? pendingRows + histRows : '<div class="strow"><span class="fname"><small>기록된 이상징후가 없습니다.</small></span></div>') + '</div>';
+    }
+    return '<div class="card"><div class="card-hd"><span>오늘 확인이 필요한 이상 징후 (' + list.length + '건)</span>' +
+      '<button type="button" class="btn sm" onclick="opsAnoHistToggle()">이상징후 리스트 보기</button></div>' +
       (list.length ? list.map(a => '<div class="strow"><span class="fname"><b><span class="optag' + (a.err ? ' err' : '') + '">' + h(a.cat) + '</span> ' + h(a.txt) + '</b></span>' +
         '<button type="button" class="btn sm" onclick="opsGo(\'' + a.go + '\')">보기 ›</button>' +
         '<button type="button" class="btn sm pri" onclick="opsAckAnomaly(\'' + h(a.key) + '\')">확인함</button></div>').join('')
@@ -2551,7 +2581,7 @@ function renderMainOps() {
   const [yy, mm] = ym.split('-').map(Number);
   const firstDow = new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay();
   const lastDay = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
-  const calList = (o && o.calendar) || [];
+  const calList = ((o && o.calendar) || []).filter(ev => ev.type !== '위험');
   const dwList = (o && o.dwSchedules) || [];
   const byDay = {};
   calList.forEach(ev => { (byDay[ev.day] = byDay[ev.day] || []).push(ev); });
@@ -2625,12 +2655,11 @@ function renderMainOps() {
       '<div class="op-caldow">' + ['일', '월', '화', '수', '목', '금', '토'].map(w => '<div class="op-calh">' + w + '</div>').join('') + '</div>' +
       weekRows.join('') +
       '<div class="op-calleg"><span><span class="op-cnt">15건</span> 일반</span>' +
-      '<span><span class="op-cnt hot">18건</span> 위험포함</span>' +
       '<span><span class="op-today">오늘</span> 오늘</span>' +
       '<span><span class="op-legspan"><span class="op-sbox">현장명</span></span> 공사기간</span>' +
       '<span><span class="op-dwchip rev">검토·매장</span> 검토일</span>' +
       '<span><span class="op-dwchip fire">소방·매장</span> 소방예정</span></div></div>' +
-    '<div class="card"><div class="card-hd op-boardhead"><span>금일 작업 예정 현황</span><span class="optag">' + boardCnt + '건</span></div>' +
+    '<div class="card"><div class="card-hd op-boardhead"><span>금일 작업 예정 현황</span></div>' +
       (dwBoard ? '<div class="op-bsec">도면협의 일정 (' + h(selD) + ')</div>' + dwBoard : '') +
       (workBoard ? '<div class="op-bsec">시설팀 업무 예정</div>' + workBoard : '') +
       (!dwBoard && !workBoard ? '<div class="strow"><span class="fname"><small>해당 날짜에 등록된 일정이 없습니다.</small></span></div>' : '') +
@@ -8786,13 +8815,9 @@ function render() {
 
 (async function start() {
   render();   // 「불러오는 중」 — 저장된 표를 확인하는 동안 PIN 화면을 보이지 않음 (결정 48)
-  if (window.WS_API) {   // 바로가기 앱: 기기 등록(시설팀 공용 계정 Supabase 로그인)이 먼저 (Supabase 이관 3-1)
-    for (;;) {   // 등록 기록을 새로 받다 실패하면 등록 화면 대신 3초마다 다시 시도 (결정 286)
-      try { S.device = await WS_API.device(); break; }
-      catch (e) { S.device = null; if (e.message !== 'RETRY') break; S.dev = { wait: true }; S.view = 'device'; render(); await new Promise(r => setTimeout(r, 3000)); }
-    }
-    S.dev = null;
-    if (!S.device) { S.view = 'device'; render(); return; }
+  if (window.WS_API) {   // 메일 기기등록 없이 바로 접속 (기존 세션 정리만 백그라운드 수행)
+    WS_API.device().catch(() => null);
+    S.dev = null; S.device = null;
     S.view = 'loading';
   }
   if (!tokenAlive(S.token)) {
