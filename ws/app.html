@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.6"></script>
-<script>window.WS_VERSION = '0.3.6';</script>
-<script src="offline.js?v=0.3.6"></script>
-<script src="ws-api.js?v=0.3.6"></script>
+<script src="config.js?v=0.3.7"></script>
+<script>window.WS_VERSION = '0.3.7';</script>
+<script src="offline.js?v=0.3.7"></script>
+<script src="ws-api.js?v=0.3.7"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1142,7 +1142,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.6' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.7' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2301,7 +2301,7 @@ async function loadOpsSummary(ym) {
 function opsToggle(k) {
   const o = S.ops;
   if (k === 'month' && o && o.monthClose && !o.monthClose.isOpen) {
-    return toast('월말 결산은 매월 마지막 주 화요일(' + o.monthClose.openDate + ')에 열립니다');
+    return toast('월말 결산은 매월 말일 4일 전(' + o.monthClose.openDate + ')부터 말일 23:59까지 열립니다');
   }
   opsActive = opsActive === k ? null : k;
   render();
@@ -2546,11 +2546,11 @@ function renderOpsPanel() {
   }
   if (opsActive === 'month') {
     const mc = o.monthClose || {};
-    return '<div class="card"><div class="card-hd"><span>' + h(mc.ym || '') + ' 월말 결산 보고서</span><span class="optag">매월 마지막 주 화요일 오픈</span></div>' +
+    const mcRange = mc.openDate ? (h(mc.openDate.slice(5)) + ' ~ ' + h((mc.closeDate || '').slice(5)) + ' 23:59') : '말일 4일 전 ~ 말일 23:59';
+    return '<div class="card"><div class="card-hd"><span>' + h(mc.ym || '') + ' 월말 결산 보고서</span><span class="optag">' + mcRange + '</span></div>' +
       '<div class="strow"><span class="fname"><b>수도계량기 검침표 (PDF)</b><small>저장 매장 ' + (mc.water || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'water\')">열기 ›</button></div>' +
       '<div class="strow"><span class="fname"><b>전기계량기 검침 (엑셀)</b><small>저장 매장 ' + (mc.elec || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'elec\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>이번 달 AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>전열기기 관리대장 (엑셀)</b><small>등록 기기 ' + (mc.eh || 0) + '대</small></span><button type="button" class="btn sm" onclick="openEh()">열기 ›</button></div></div>';
+      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>이번 달 AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div></div>';
   }
   if (opsActive === 'repeat') {
     const top = o.repeatTop5 || [];
@@ -2572,7 +2572,7 @@ function renderMainOps() {
   const opsBtns = '<div class="ops4">' +
     '<button type="button" class="opbtn' + (opsActive === 'handover' ? ' on' : '') + '" onclick="opsToggle(\'handover\')"><span><b>교대 인수인계</b><small>주·야간 브리핑</small></span><span class="optag">오늘</span></button>' +
     '<button type="button" class="opbtn' + (opsActive === 'anomaly' ? ' on' : '') + '" onclick="opsToggle(\'anomaly\')"><span><b>이상징후 유무</b><small>교차 감지 알림</small></span><span class="optag' + (anoN ? ' err' : '') + '">' + anoN + '건</span></button>' +
-    '<button type="button" class="opbtn' + (opsActive === 'month' ? ' on' : '') + (mcLocked ? ' locked' : '') + '" onclick="opsToggle(\'month\')"><span><b>월말 결산</b><small>마지막 주 화요일</small></span>' + mcBadge + '</button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'month' ? ' on' : '') + (mcLocked ? ' locked' : '') + '" onclick="opsToggle(\'month\')"><span><b>월말 결산</b><small>말일 4일 전~말일</small></span>' + mcBadge + '</button>' +
     '<button type="button" class="opbtn' + (opsActive === 'repeat' ? ' on' : '') + '" onclick="opsToggle(\'repeat\')"><span><b>반복고장</b><small>90일 TOP 5</small></span><span class="optag">조회</span></button>' +
     '</div>';
 
