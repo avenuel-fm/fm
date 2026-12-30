@@ -9,11 +9,12 @@
 <link rel="apple-touch-icon" href="../icon-192.png">
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
+<script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.10"></script>
-<script>window.WS_VERSION = '0.3.10';</script>
-<script src="offline.js?v=0.3.10"></script>
-<script src="ws-api.js?v=0.3.10"></script>
+<script src="config.js?v=0.3.11"></script>
+<script>window.WS_VERSION = '0.3.11';</script>
+<script src="offline.js?v=0.3.11"></script>
+<script src="ws-api.js?v=0.3.11"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -667,6 +668,12 @@ button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:n
 .ehxr:last-child{border-bottom:0}
 .ehxr small{margin-left:auto;color:var(--sub);font-size:var(--size-s)}
 .ehfx{margin:var(--sp-2) 0 0;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line3);border-radius:var(--radius);background:var(--tint);font-size:var(--size-s);color:var(--sub);line-height:1.6}
+.ehqbox{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3);margin-bottom:var(--sp-2);border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
+.ehqimg{flex:none;width:88px;height:88px;border:1px solid var(--line);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;background:var(--white);font-size:11px;color:var(--text-sub);text-align:center}
+.ehqimg img{display:block;width:80px;height:80px;image-rendering:pixelated}
+.ehqinfo{min-width:0;flex:1;font-size:var(--size-s);color:var(--text-sub);line-height:1.5}
+.ehqinfo b{display:block;color:var(--navy);margin-bottom:var(--sp-1)}
+.ehqlnk{display:inline-block;margin-top:var(--sp-1);color:var(--navy);font-weight:600;text-decoration:underline}
 .ehli-chk{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--control-h);padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--tint);margin-bottom:var(--sp-2);cursor:pointer}
 .ehli-chk input{width:20px;height:20px;accent-color:var(--navy);flex:none;margin:0}
 .ehli-chk span b{display:block;font-size:var(--size-m);color:var(--navy)}.ehli-chk span small{display:block;font-size:var(--size-s);color:var(--text-sub)}
@@ -1166,7 +1173,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.10' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.11' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -6039,8 +6046,8 @@ function ehBody() {
 }
 function ehRowM(i) {
   return '<div class="ehit' + (S.ehSel[i.id] ? ' sel' : '') + '"><input type="checkbox" aria-label="' + h(i.no) + ' 고르기" ' + (S.ehSel[i.id] ? 'checked' : '') + ' onchange="ehPick(\'' + i.id + '\',this.checked)">' +
-    '<span class="fname"><span class="ehl1"><span class="ehno">' + h(i.no) + '</span><b>' + h(i.name) + '</b>' + (i.li ? '<span class="ehli-tag">리튬</span>' : '') + '</span><small>' + h(i.maker || '제조사 없음') + ' · 승인 ' + h(ehDate(i.date) || '없음') + (i.printed ? '' : ' · <em class="ehnp">미출력</em>') + '</small></span>' +
-    '<span class="ehw">' + ehW(i.w) + '<small> W</small></span><button class="btn sm ehed" onclick="ehItemDlg(\'' + i.id + '\')" aria-label="' + h(i.no) + ' 편집">✎</button></div>';
+    '<span class="fname"><span class="ehl1"><span class="ehno">' + h(i.no) + '</span><b>' + h(i.name || '(기기명 없음)') + '</b>' + (i.li ? '<span class="ehli-tag">리튬</span>' : '') + '</span><small>' + h(i.maker || '제조사 없음') + ' · 승인 ' + h(ehDate(i.date) || '없음') + (i.printed ? '' : ' · <em class="ehnp">미출력</em>') + '</small></span>' +
+    '<span class="ehw">' + (ehW(i.w) ? ehW(i.w) + '<small> W</small>' : '-') + '</span><button class="btn sm ehed" onclick="ehItemDlg(\'' + i.id + '\')" aria-label="' + h(i.no) + ' 편집">✎</button></div>';
 }
 function ehCard(s) {
   const open = !!S.ehOpen[s.id], all = s.items.length && s.items.every(i => S.ehSel[i.id]), exp = ehExpired(s), per = ehPeriod(s);
@@ -6059,7 +6066,7 @@ function ehPc(r) {
     '<button class="btn warn" onclick="ehDelDlg()"' + (selN ? '' : ' disabled') + '>필증 삭제 (' + selN + ')</button>' +
     '<button class="btn ehmore" onclick="ehStoreMenu(\'' + s.id + '\')" aria-label="매장 메뉴" title="매장 이름 바꾸기 · 매장 삭제">⋯</button></div></div>' +
     (s.items.length ? '<div class="ehtw"><table class="ehtbl"><thead><tr><th><input type="checkbox" aria-label="모두 고르기" ' + (all ? 'checked' : '') + ' onchange="ehPickStore(\'' + s.id + '\')"></th><th>관리번호</th><th>기기명 · 제조사</th><th class="r">용량(W)</th><th>책임자 (정 · 부)</th><th>승인일자</th><th>필증</th><th></th></tr></thead><tbody>' +
-      s.items.map(i => '<tr class="' + (S.ehSel[i.id] ? 'sel' : '') + '"><td><input type="checkbox" aria-label="' + h(i.no) + ' 고르기" ' + (S.ehSel[i.id] ? 'checked' : '') + ' onchange="ehPick(\'' + i.id + '\',this.checked)"></td><td class="ehno">' + h(i.no) + '</td><td class="wr"><b>' + h(i.name) + '</b>' + (i.li ? '<span class="ehli-tag">리튬배터리</span>' : '') + (i.maker ? '<small>' + h(i.maker) + '</small>' : '') + '</td><td class="r">' + ehW(i.w) + '</td><td class="wr">' + h(i.m1) + (i.m2 ? '<small>' + h(i.m2) + '</small>' : '') + '</td><td>' + h(ehDate(i.date)) + '</td><td>' + (i.printed ? '<span class="chip c-ok">출력함</span>' : '<span class="chip c-bad">미출력</span>') + '</td>' +
+      s.items.map(i => '<tr class="' + (S.ehSel[i.id] ? 'sel' : '') + '"><td><input type="checkbox" aria-label="' + h(i.no) + ' 고르기" ' + (S.ehSel[i.id] ? 'checked' : '') + ' onchange="ehPick(\'' + i.id + '\',this.checked)"></td><td class="ehno">' + h(i.no) + '</td><td class="wr"><b>' + h(i.name || '-') + '</b>' + (i.li ? '<span class="ehli-tag">리튬배터리</span>' : '') + (i.maker ? '<small>' + h(i.maker) + '</small>' : '') + '</td><td class="r">' + (ehW(i.w) || '-') + '</td><td class="wr">' + h(i.m1) + (i.m2 ? '<small>' + h(i.m2) + '</small>' : '') + '</td><td>' + h(ehDate(i.date)) + '</td><td>' + (i.printed ? '<span class="chip c-ok">출력함</span>' : '<span class="chip c-bad">미출력</span>') + '</td>' +
         '<td><button class="btn sm ehed" onclick="ehItemDlg(\'' + i.id + '\')" aria-label="' + h(i.no) + ' 편집">✎</button></td></tr>').join('') + '</tbody></table></div>'
       : '<div class="banner b-gray">기기가 없습니다. [＋ 기기 추가]로 넣으세요.</div>') + '</div></div>';
 }
@@ -6132,14 +6139,26 @@ function ehItemDlg(itemId, storeId) {
   const f = (id, label, val, extra) => '<label class="ehf">' + label + '<input id="' + id + '" class="inp" value="' + h(val) + '" ' + (extra || '') + '></label>';
   dialog('<h2 class="ehdh">' + (i ? '전열기기 편집' : '전열기기 추가') + '</h2><p class="ehdp">' + h(S.eh.floor) + ' · ' + h(s.name) + '</p>' +
     '<div class="ehf">관리번호 (자동)<div class="ehro">' + (i ? h(i.no) : h(S.eh.floor) + '-' + s.no + '-<i>다음 번호</i>') + '<small>층-매장번호-순번</small></div></div>' +
-    f('eiN', '기기명', v.name, 'maxlength="40" placeholder="예: 커피머신"') +
-    '<div class="ehtwo">' + f('eiW', '용량 (W)', v.w, 'inputmode="decimal" maxlength="7" placeholder="예: 1500"') + f('eiK', '제조사', v.maker, 'maxlength="40"') + '</div>' +
+    (i && i.token ? '<div class="ehqbox"><div id="ehDlgQr" class="ehqimg"></div><div class="ehqinfo"><b>필증 QR 코드</b>카메라로 찍으면 앱 로그인 없이 필증 정보를 바로 확인할 수 있습니다.<br><a class="ehqlnk" href="' + h(ehUrl(i.token)) + '" target="_blank" rel="noopener">필증 화면 열기 ↗</a></div></div>' : '') +
+    f('eiN', '기기명 (선택)', v.name, 'maxlength="40" placeholder="예: 커피머신"') +
+    '<div class="ehtwo">' + f('eiW', '용량 (W · 선택)', v.w, 'inputmode="decimal" maxlength="7" placeholder="예: 1500"') + f('eiK', '제조사 (선택)', v.maker, 'maxlength="40"') + '</div>' +
     '<div class="ehtwo">' + f('eiA', '책임자 (정)', v.m1, 'maxlength="30"') + f('eiB', '책임자 (부)', v.m2, 'maxlength="30"') + '</div>' +
     f('eiD', '승인일자', v.date, 'type="date"') +
     '<label class="ehli-chk"><input id="eiL" type="checkbox"' + (v.li ? ' checked' : '') + '><span><b>리튬배터리 사용</b><small>필증 · 전열기기 리스트 · 지도 매장 팝업에 표시됩니다.</small></span></label>' +
     '<div id="eiM" role="alert" class="ehmsg"></div>' +
     '<div class="ehda">' + (i ? '<button class="btn big warn" onclick="ehDelDlg([\'' + i.id + '\'])">삭제</button>' : '') + '<button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button id="eiS" class="btn big pri" style="flex:2" onclick="ehItemSave(\'' + (i ? i.id : '') + '\',\'' + s.id + '\')">저장</button></div>');
+  if (i && i.token) ehDrawDlgQr(i.token);
   if (!i) setTimeout(() => { const n = $('eiN'); if (n) n.focus(); }, 50);
+}
+function ehDrawDlgQr(token, left) {
+  const el = $('ehDlgQr'); if (!el) return;
+  if (typeof QRCode === 'undefined') {
+    el.textContent = 'QR 불러오는 중…';
+    if ((left == null ? 10 : left) > 0) setTimeout(() => ehDrawDlgQr(token, (left == null ? 10 : left) - 1), 300);
+    return;
+  }
+  const q = qrImage(token, 26, ehUrl(token), 'L');
+  el.innerHTML = '<img src="' + q.src + '" alt="필증 QR 코드">';
 }
 async function ehItemSave(id, esId) {
   const d = { id: id, esId: esId, name: $('eiN').value, w: $('eiW').value, maker: $('eiK').value, m1: $('eiA').value, m2: $('eiB').value, date: $('eiD').value, li: !!($('eiL') && $('eiL').checked) };
@@ -6164,7 +6183,7 @@ async function ehDelGo(ids) {
 
 /* 필증 라벨 50×50mm (4장) — 오른쪽 아래 QR은 프린터 점에 맞춤 */
 function ehFit(text, mm, max) { const u = Array.from(String(text)).reduce((n, c) => n + (/[\x00-\x7F]/.test(c) ? 0.56 : 1), 0); return Math.max(4.5, Math.min(max, (mm - 1.6) / Math.max(u, 1) / 0.353)).toFixed(1); }
-function ehUrl(token) { return ((S.eh && S.eh.execUrl) || EXEC_URL) + '?eh=' + token; }
+function ehUrl(token) { const b = String((S.eh && S.eh.execUrl) || EXEC_URL || '').replace(/\/(app|index)\.html$/i, '/'); return b + '?eh=' + token; }
 function ehLabel(i) {
   const q = qrImage(i.token, 16.6, ehUrl(i.token), 'L');
   const v = (t, mm, max, wide) => '<div class="v' + (wide ? ' wd' : '') + '" style="font-size:' + ehFit(t, mm, max) + 'pt">' + h(t) + '</div>';
@@ -6173,7 +6192,7 @@ function ehLabel(i) {
   return '<div class="ehl' + (bar ? ' ehli' : '') + '"><div class="ehlh"><img class="ehlogo" src="' + EH_LOGO + '" alt=""><div class="ehlt"><b>전열기기 신고필증</b><span>롯데백화점 에비뉴엘 월드타워점</span></div></div>' +
     '<div class="ehg"><div class="k">관리번호</div>' + v(i.no, 32, 9, 1) + '<div class="k">사용장소</div>' + v(i.store.name, 32, 7.6, 1) + '<div class="k">책임자</div>' + v(i.m1, 32, 7.6, 1) +
     '<div class="k">승인일자</div>' + v(ehDate(i.date), 15.4, 7.6) + '<div class="q"><img src="' + q.src + '" style="width:' + q.mm + 'mm;height:' + q.mm + 'mm" alt=""></div>' +
-    '<div class="k">용량(W)</div>' + v(ehW(i.w) + ' W', 15.4, 7.6) + '<div class="k">승인</div>' + v('시설소장', 15.4, 7.6) + '</div>' +
+    '<div class="k">용량(W)</div>' + v(ehW(i.w) ? ehW(i.w) + ' W' : '', 15.4, 7.6) + '<div class="k">승인</div>' + v('시설소장', 15.4, 7.6) + '</div>' +
     (bar ? '<div class="ehlibar">' + h(bar) + '</div>' : '') + '</div>';
 }
 function ehPrint() {

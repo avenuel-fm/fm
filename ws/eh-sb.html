@@ -137,8 +137,8 @@ function themeLabel() { return themeDark() ? '밝게' : '어둡게'; }
     if (r.error) throw new Error(r.error.message);
     var v = r.data, i = v.item || {};
     out.innerHTML = v.ok
-      ? '<table class="eht">' + row('관리번호', i.no) + row('사용장소', i.floor + ' · ' + i.store) + row('기기명', i.name) + row('용량', i.w ? Number(i.w).toLocaleString() + ' W' : '') +
-        row('제조사', i.maker) + row('책임자', i.m1 + (i.m2 ? ' / ' + i.m2 : '')) + row('승인일자', String(i.date).replace(/-/g, '.')) +
+      ? '<table class="eht">' + row('관리번호', i.no) + row('사용장소', i.floor + ' · ' + i.store) + row('기기명', i.name || '-') + row('용량', i.w ? Number(i.w).toLocaleString() + ' W' : '-') +
+        row('제조사', i.maker || '-') + row('책임자', i.m1 + (i.m2 ? ' / ' + i.m2 : '')) + row('승인일자', String(i.date).replace(/-/g, '.')) +
         (i.pEnd ? row('사용기한', per(i.pStart, i.pEnd)) : '') + (i.li ? row('배터리', '리튬배터리 사용') : '') + row('승인', '시설소장') + '</table>'
       : (v.expired
         ? '<div class="banner"><b>사용불가 (사용기한 만료)</b><br>' + esc(v.error) + '<br><small>' + esc(v.no) + ' · ' + esc(v.floor + ' ' + v.store) + ' · 사용기한 ' + esc(per(v.pStart, v.pEnd)) + '</small></div>'
