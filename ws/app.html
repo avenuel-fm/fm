@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.8"></script>
-<script>window.WS_VERSION = '0.3.8';</script>
-<script src="offline.js?v=0.3.8"></script>
-<script src="ws-api.js?v=0.3.8"></script>
+<script src="config.js?v=0.3.9"></script>
+<script>window.WS_VERSION = '0.3.9';</script>
+<script src="offline.js?v=0.3.9"></script>
+<script src="ws-api.js?v=0.3.9"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -550,7 +550,7 @@ button.nwdate{border:0;font-family:inherit}
 button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none}   /* 누르는 칸 = 아래 그림자 (▾ 대신) */
 .s-on{background:var(--green-bg);color:var(--green)}.s-97{color:var(--sub);border-color:var(--line)}
 .s-hu{background:var(--tint);color:var(--navy)}.s-yeon{background:var(--tint);color:var(--navy)}.s-beop{background:var(--tint);color:var(--navy)}
-.s-ya{background:var(--tint);color:var(--blue-d)}.s-bi{background:var(--tint);color:var(--text-sub)}.s-sick{background:var(--tint);color:var(--navy)}
+.s-ya{background:var(--tint);color:var(--blue-d)}.s-bi{background:var(--tint);color:var(--text-sub)}.s-sick{background:var(--tint);color:var(--navy)}.s-edu{background:var(--tint);color:var(--blue-d)}
 .s-ban{color:var(--navy);border-color:var(--line)}.s-gj{background:var(--tint);color:var(--navy)}.s-etc{color:var(--muted);border:1px dashed var(--line)}
 .atwho{font-size:var(--size-m);color:var(--sub);padding:0 var(--sp-1);line-height:1.6}
 .atorg{display:grid;gap:var(--sp-3)}
@@ -1165,7 +1165,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.8' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.9' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -3255,14 +3255,14 @@ async function nwImage() {
 }
 
 /* ── 출근현황 (WS_출근현황 15.3.19, 결정 88) ── */
-const AT_CODES = ['', '9-7', '휴', '연', '법', '야', '비', '병가', 'A반', 'P반', 'A검진', 'P검진'];
-const AT_KNOWN = AT_CODES.concat(['전반', '후반', '대', '경', '.']);
+const AT_CODES = ['', '9-7', '휴', '연', '법', '야', '비', '병가', '교육', 'A반', 'P반', 'A검진', 'P검진'];
+const AT_KNOWN = AT_CODES.concat(['전반', '후반', '대', '경', '.', '입사']);
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
-function atCls(v) { return { '': 'on', '9-7': '97', '휴': 'hu', '연': 'yeon', '법': 'beop', '야': 'ya', '비': 'bi', '병가': 'sick', 'A반': 'ban', 'P반': 'ban', '전반': 'ban', '후반': 'ban', 'A검진': 'gj', 'P검진': 'gj' }[v] || 'etc'; }
-function atLbl(v) { return v === '' ? '출' : v; }
+function atCls(v) { return { '': 'on', '입사': 'on', '9-7': '97', '휴': 'hu', '연': 'yeon', '법': 'beop', '야': 'ya', '비': 'bi', '병가': 'sick', '교육': 'edu', 'A반': 'ban', 'P반': 'ban', '전반': 'ban', '후반': 'ban', 'A검진': 'gj', 'P검진': 'gj' }[v] || 'etc'; }
+function atLbl(v) { return v === '' ? '출' : v === '입사' ? '근무' : v; }
 const AT_ROLES = ['파트장', '주임', '교대', '기사', '직원'];   // 이름 메뉴에서 고르는 직책 (소장·부소장·총무는 엑셀로만, 사용자 12-01)
 function atRole(r) { return r === '교대반장' ? '교대' : r; }   // 교대반장이라는 직급은 없음 (사용자 11-07)
-function atIsDay(v) { return v === '' || v === '9-7' || /^[AP](반|검진)$|^[전후]반$/.test(v); }   // 서버 atIsDay_와 같음
+function atIsDay(v) { return v === '' || v === '9-7' || v === '입사' || /^[AP](반|검진)$|^[전후]반$/.test(v); }   // 서버 atIsDay_와 같음
 function atGrp(v) { return atIsDay(v) ? '주' : v === '야' ? '야' : v === '비' ? '비번' : '휴무'; }
 function atWd(d) { return WEEK[new Date(d + 'T12:00:00+09:00').getDay()]; }
 function atKo(d) { return Number(d.slice(0, 4)) + '년 ' + Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8, 10)) + '일 (' + atWd(d) + ')'; }
