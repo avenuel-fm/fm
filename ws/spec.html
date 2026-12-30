@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.9"></script>
+<script src="config.js?v=0.3.10"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1139,12 +1139,13 @@ select.lgin{text-align:center;padding:0}
 .mtmgr-row.elec{align-items:flex-end}.mtmgr-mulw{display:flex;flex-direction:column;gap:2px;width:76px;flex:none}.mtmgr-mulw small{font-size:11px;color:var(--text-sub);line-height:1.2;text-align:center}.mtmgr-mul{width:100%;text-align:right}.mtmgr-kind{width:84px;min-height:var(--control-h);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--sp-2);background:var(--white);font-size:var(--size-m);flex:none}
 @media (max-width:640px){.mtmgr-row{padding:var(--sp-2);gap:var(--sp-1)}.mtmgr-grip{width:24px}.mtmgr-fl{width:72px}.mtmgr-nm{flex:1 1 calc(100% - 110px)}.mtmgr-row.elec .mtmgr-nm{flex:1 1 calc(100% - 106px)}.mtmgr-mulw{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-mulw small{text-align:left}.mtmgr-kind{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-types{flex:1}.mtmgr-chk{flex:1;justify-content:center;padding:0 var(--sp-1)}.mtmgr-del{padding:0 var(--sp-2)}}
 .mtfsep{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-3) 0 var(--sp-2);color:var(--navy);font-weight:700;font-size:var(--size-m)}.mtfsep::after{content:'';flex:1;height:2px;background:var(--navy)}.mtfsep:first-child{margin-top:0}
+.mtw-wrap{overflow-x:auto}
 .mtl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.mtl td,.mtl th{border-bottom:1px solid var(--line);padding:9px var(--sp-2);text-align:right;overflow-wrap:anywhere}
 .mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-3)}
-.mtl .n{text-align:left}.mtl.w th.n{width:32%}.mtl.w th:nth-child(2),.mtl.w th:nth-child(3),.mtl.w th:nth-child(4){width:18%}.mtl.w th:last-child,.mtl.w td:last-child{width:14%;text-align:center;padding-right:var(--sp-3)}.mtl.e th.n{width:42%}.mtl.e th:nth-child(2),.mtl.e td:nth-child(2){width:14%;text-align:center}.mtl.e th:nth-child(3){width:24%}.mtl.e th:last-child,.mtl.e td:last-child{width:20%;padding-right:var(--sp-3)}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.mtl .n{text-align:left}.mtl.w th.n{width:22%}.mtl.w th.v{width:12%}.mtl.w th.u{width:10%;background:var(--tint);color:var(--text-sub);font-weight:600}.mtl.w td.u{background:var(--tint);font-weight:600;color:var(--navy)}.mtl.w th:last-child,.mtl.w td:last-child{width:8%;text-align:center;padding-right:var(--sp-3)}.mtl.e th.n{width:42%}.mtl.e th:nth-child(2),.mtl.e td:nth-child(2){width:14%;text-align:center}.mtl.e th:nth-child(3){width:24%}.mtl.e th:last-child,.mtl.e td:last-child{width:20%;padding-right:var(--sp-3)}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
 .mtl tr.mtfl td{background:var(--tint);color:var(--navy);font-weight:600;font-size:var(--size-s);text-align:left;padding:6px var(--sp-3);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}.mtl tr.mtfl:first-of-type td{border-top:1px solid var(--line)}
 .mtl .mtdel-col{width:64px;text-align:center;padding-right:var(--sp-3)}.mtl .mtdel-inline{min-height:30px;padding:0 var(--sp-2);font-size:var(--size-s);border-color:var(--error);color:var(--error);width:auto;text-align:center}
-@media (max-width:600px){.mtl td,.mtl th{padding:9px var(--sp-1)}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl.w th:last-child,.mtl.w td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}}
+@media (max-width:640px){.mtl.w{min-width:600px}.mtl td,.mtl th{padding:9px var(--sp-1)}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl.w th:last-child,.mtl.w td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}}
 .mtl .n button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;width:100%;min-height:34px;cursor:pointer}.mtl .mtno{color:var(--red);font-size:12px}
 </style>
 </head>

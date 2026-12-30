@@ -10,10 +10,10 @@
 <title>업무지원 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.9"></script>
-<script>window.WS_VERSION = '0.3.9';</script>
-<script src="offline.js?v=0.3.9"></script>
-<script src="ws-api.js?v=0.3.9"></script>
+<script src="config.js?v=0.3.10"></script>
+<script>window.WS_VERSION = '0.3.10';</script>
+<script src="offline.js?v=0.3.10"></script>
+<script src="ws-api.js?v=0.3.10"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1146,12 +1146,13 @@ select.lgin{text-align:center;padding:0}
 .mtmgr-row.elec{align-items:flex-end}.mtmgr-mulw{display:flex;flex-direction:column;gap:2px;width:76px;flex:none}.mtmgr-mulw small{font-size:11px;color:var(--text-sub);line-height:1.2;text-align:center}.mtmgr-mul{width:100%;text-align:right}.mtmgr-kind{width:84px;min-height:var(--control-h);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--sp-2);background:var(--white);font-size:var(--size-m);flex:none}
 @media (max-width:640px){.mtmgr-row{padding:var(--sp-2);gap:var(--sp-1)}.mtmgr-grip{width:24px}.mtmgr-fl{width:72px}.mtmgr-nm{flex:1 1 calc(100% - 110px)}.mtmgr-row.elec .mtmgr-nm{flex:1 1 calc(100% - 106px)}.mtmgr-mulw{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-mulw small{text-align:left}.mtmgr-kind{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-types{flex:1}.mtmgr-chk{flex:1;justify-content:center;padding:0 var(--sp-1)}.mtmgr-del{padding:0 var(--sp-2)}}
 .mtfsep{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-3) 0 var(--sp-2);color:var(--navy);font-weight:700;font-size:var(--size-m)}.mtfsep::after{content:'';flex:1;height:2px;background:var(--navy)}.mtfsep:first-child{margin-top:0}
+.mtw-wrap{overflow-x:auto}
 .mtl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.mtl td,.mtl th{border-bottom:1px solid var(--line);padding:9px var(--sp-2);text-align:right;overflow-wrap:anywhere}
 .mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-3)}
-.mtl .n{text-align:left}.mtl.w th.n{width:32%}.mtl.w th:nth-child(2),.mtl.w th:nth-child(3),.mtl.w th:nth-child(4){width:18%}.mtl.w th:last-child,.mtl.w td:last-child{width:14%;text-align:center;padding-right:var(--sp-3)}.mtl.e th.n{width:42%}.mtl.e th:nth-child(2),.mtl.e td:nth-child(2){width:14%;text-align:center}.mtl.e th:nth-child(3){width:24%}.mtl.e th:last-child,.mtl.e td:last-child{width:20%;padding-right:var(--sp-3)}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.mtl .n{text-align:left}.mtl.w th.n{width:22%}.mtl.w th.v{width:12%}.mtl.w th.u{width:10%;background:var(--tint);color:var(--text-sub);font-weight:600}.mtl.w td.u{background:var(--tint);font-weight:600;color:var(--navy)}.mtl.w th:last-child,.mtl.w td:last-child{width:8%;text-align:center;padding-right:var(--sp-3)}.mtl.e th.n{width:42%}.mtl.e th:nth-child(2),.mtl.e td:nth-child(2){width:14%;text-align:center}.mtl.e th:nth-child(3){width:24%}.mtl.e th:last-child,.mtl.e td:last-child{width:20%;padding-right:var(--sp-3)}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
 .mtl tr.mtfl td{background:var(--tint);color:var(--navy);font-weight:600;font-size:var(--size-s);text-align:left;padding:6px var(--sp-3);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}.mtl tr.mtfl:first-of-type td{border-top:1px solid var(--line)}
 .mtl .mtdel-col{width:64px;text-align:center;padding-right:var(--sp-3)}.mtl .mtdel-inline{min-height:30px;padding:0 var(--sp-2);font-size:var(--size-s);border-color:var(--error);color:var(--error);width:auto;text-align:center}
-@media (max-width:600px){.mtl td,.mtl th{padding:9px var(--sp-1)}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl.w th:last-child,.mtl.w td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}}
+@media (max-width:640px){.mtl.w{min-width:600px}.mtl td,.mtl th{padding:9px var(--sp-1)}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl.w th:last-child,.mtl.w td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}}
 .mtl .n button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;width:100%;min-height:34px;cursor:pointer}.mtl .mtno{color:var(--red);font-size:12px}
 </style>
 <!-- QR 도구는 QR 화면에서만 씀 → 첫 화면을 막지 않게 따로 받음 (결정 76) -->
@@ -1165,7 +1166,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.9' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.10' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -8186,14 +8187,15 @@ function mtBody() {
 function mtList(stores) {
   const g = S.mt, w = g.kind === 'water', no = '<span class="mtno">미입력</span>';
   const val = m => '<div><b' + (m.broken || mtWarn(m) ? ' class="mtno"' : '') + '>' + (m.broken ? '고장' : (mtFmt(m.v) || no)) + '</b><small>전 ' + (mtFmt(m.prev) || '-') + '</small></div>';
+  const useVal = m => { const u = mtUsage(m); return '<div><b' + (u.bad ? ' class="mtno"' : '') + '>' + h(u.txt) + '</b></div>'; };
   let lastFl = null;
   const rows = stores.filter(s => s.name.trim()).map(s => {
     const fl = mtFloor(s) || '추가 매장';
     let sep = '';
-    if (fl !== lastFl) { sep = '<tr class="mtfl"><td colspan="' + (w ? 5 : 4) + '">' + h(fl) + '</td></tr>'; lastFl = fl; }
+    if (fl !== lastFl) { sep = '<tr class="mtfl"><td colspan="' + (w ? 8 : 4) + '">' + h(fl) + '</td></tr>'; lastFl = fl; }
     if (w) {
       return sep + '<tr><td class="n"><button onclick="mtEdit(\'' + s.k + '\')">' + h(s.name) + (mtFloor(s) ? '<small>' + mtFloor(s) + '</small>' : '') + '</button></td>' +
-        MT_TYPES.map(t => '<td>' + (s.meters.filter(m => m.t === t).map(val).join('') || '-') + '</td>').join('') +
+        MT_TYPES.map(t => { const ms = s.meters.filter(m => m.t === t); return '<td>' + (ms.map(val).join('') || '-') + '</td><td class="u">' + (ms.map(useVal).join('') || '-') + '</td>'; }).join('') +
         '<td aria-label="' + (s.sign ? '서명 받음' : '서명 전') + '">' + (s.sign ? '✓' : '–') + '</td></tr>';
     }
     const m0 = s.meters[0] || mtMeter(''), u = mtUsage(m0), sub = [mtFloor(s), m0.t].filter(Boolean).join(' · ');
@@ -8201,7 +8203,7 @@ function mtList(stores) {
       '<td>' + h(mtFmt(String(mtMul(m0)))) + '</td><td>' + val(m0) + '</td><td><b' + (u.bad ? ' class="mtno"' : '') + '>' + h(u.txt) + '</b></td></tr>';
   }).join('');
   if (!rows) return '<div class="banner b-gray">저장한 매장이 없습니다</div>';
-  return '<div class="card"><table class="mtl ' + (w ? 'w' : 'e') + '"><tr><th class="n">' + (w ? '매장명' : '구분') + '</th>' + (w ? MT_TYPES.map(t => '<th class="' + mtTypeCls(t) + '">' + t + '</th>').join('') + '<th>서명</th>' : '<th>배율</th><th>검침값</th><th>사용량</th>') + '</tr>' + rows + '</table></div>';
+  return '<div class="card' + (w ? ' mtw-wrap' : '') + '"><table class="mtl ' + (w ? 'w' : 'e') + '"><tr><th class="n">' + (w ? '매장명' : '구분') + '</th>' + (w ? MT_TYPES.map(t => '<th class="v ' + mtTypeCls(t) + '">' + t + '</th><th class="u">사용량</th>').join('') + '<th>서명</th>' : '<th>배율</th><th>검침값</th><th>사용량</th>') + '</tr>' + rows + '</table></div>';
 }
 function renderMt() {
   const g = S.mt, w = g.kind === 'water', [y, m] = g.ym.split('-');
@@ -8319,35 +8321,56 @@ async function mtExcel() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   a.download = '전기검침_' + md.ym + '.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-const MT_CSS = '.mtp{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#000;background:#fff}.mtp *{box-sizing:border-box}' +
-  '.mtp .pg{width:1123px;height:793px;padding:34px 36px;overflow:hidden;background:#fff;page-break-after:always;break-after:page}.mtp .pg:last-child{page-break-after:auto;break-after:auto}' +
-  '.mtp h1{margin:0;text-align:center;font-size:22px}.mtp .sub{display:flex;justify-content:space-between;font-size:12px;margin:6px 0}.mtp h3{margin:4px 0 6px;font-size:14px}' +
-  '.mtp table{width:100%;border-collapse:collapse;table-layout:fixed}.mtp td,.mtp th{border:1px solid #000;height:29px;padding:0 5px;font-size:12px;text-align:center;vertical-align:middle;overflow:hidden;white-space:nowrap}.mtp th{background:#eee}' +
-  '.mtp td.l{text-align:left}.mtp td.r{text-align:right}.mtp td.b{font-weight:700}.mtp td.u{background:#f7f9fc;font-weight:700}.mtp img{display:block;margin:0 auto;max-width:95px;max-height:25px}';
+const MT_CSS = '.mtp{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#1E3A5F;background:#FFFFFF}.mtp *{box-sizing:border-box}' +
+  '.mtp .pg{width:1123px;height:793px;padding:30px 34px;overflow:hidden;background:#FFFFFF;page-break-after:always;break-after:page}.mtp .pg:last-child{page-break-after:auto;break-after:auto}' +
+  '.mtp .mtp-hd{background:#1E3A5F;color:#FFFFFF;padding:12px 18px;border-radius:2px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}' +
+  '.mtp .mtp-hd .tl{display:flex;align-items:baseline;gap:10px}.mtp .mtp-hd h1{margin:0;font-size:19px;font-weight:700}' +
+  '.mtp .mtp-hd .zn{font-size:13px;font-weight:600;padding-left:10px;border-left:1px solid #4A698E;color:#E6EEF8}.mtp .mtp-hd .meta{font-size:12px;color:#E6EEF8}' +
+  '.mtp .mtp-card{border:1px solid #D8DDE5;border-radius:2px;overflow:hidden}' +
+  '.mtp table{width:100%;border-collapse:collapse;table-layout:fixed}' +
+  '.mtp th{background:#FFFFFF;border-bottom:2px solid #1E3A5F;border-right:1px solid #D8DDE5;height:32px;padding:0 5px;font-size:12px;font-weight:700;text-align:center;vertical-align:middle;white-space:nowrap}' +
+  '.mtp th:last-child,.mtp td:last-child{border-right:0}.mtp th.c-c{color:#1F5FA8}.mtp th.c-h{color:#B42318}.mtp th.c-r{color:#18202B}.mtp th.u{background:#F1F4F8;color:#5F6B7A}' +
+  '.mtp td{border-bottom:1px solid #D8DDE5;border-right:1px solid #E6EAF0;height:29px;padding:0 6px;font-size:12px;text-align:center;vertical-align:middle;overflow:hidden;white-space:nowrap;color:#1E3A5F}' +
+  '.mtp tr:last-child td{border-bottom:0}.mtp tr.fl-top td{border-top:2px solid #1E3A5F}' +
+  '.mtp td.fl{font-weight:700;color:#1E3A5F;background:#F8FAFC}.mtp td.l{text-align:left;padding-left:8px;font-weight:600;color:#18202B}' +
+  '.mtp td.r{text-align:right;font-variant-numeric:tabular-nums}.mtp td.prev{color:#5F6B7A}.mtp td.b{font-weight:700;color:#1E3A5F}.mtp td.u{background:#F1F4F8;font-weight:700;color:#1E3A5F}.mtp td.bad{color:#B42318;font-weight:700}' +
+  '.mtp img{display:block;margin:0 auto;max-width:90px;max-height:25px}';
 function mtFmt(v) { return v === '' ? '' : h(Number(String(v).replace(/,/g, '')).toLocaleString('ko-KR', { maximumFractionDigits: 3 })); }
 function mtPdfUse(m) {
-  if (!m || m.broken || m.prev === '' || m.v === '') return '';
+  if (!m) return { txt: '', bad: false };
+  if (m.broken) return { txt: '고장', bad: true };
+  if (m.prev === '' || m.v === '') return { txt: '', bad: false };
   const p = mtNum(m.prev), c = mtNum(m.v);
-  if (p === '' || c === '' || isNaN(p) || isNaN(c)) return '';
-  return mtFmt(Math.round((c - p) * 1000) / 1000);
+  if (p === '' || c === '' || isNaN(p) || isNaN(c)) return { txt: '', bad: false };
+  const d = Math.round((c - p) * 1000) / 1000;
+  return { txt: mtFmt(d), bad: d < 0 };
 }
-// A4 가로: 구역마다 따로 시작, 한 쪽 20줄. 같은 종류 계량기가 더 있으면 그 매장만 줄이 늘어남 (냉·온·환 각각 오른쪽에 사용량)
+// A4 가로: 구역마다 따로 시작, 한 쪽 20줄. PC 목록 디자인 통일 + 전월/금월/사용량 12열
 function mtPages() {
   const g = S.mt, [y, m] = g.ym.split('-'), pages = [];
   MT_ZONE.forEach((zn, z) => {
-    let n = 20;
+    let n = 20, lastFl = null;
     g.stores.filter(s => s.name.trim() && mtZone(s) === z).forEach(s => {
       const by = MT_TYPES.map(t => s.meters.filter(x => x.t === t)), c = Math.max(1, ...by.map(a => a.length));
-      if (n + c > 20) { pages.push({ zn, rows: [] }); n = 0; }
+      if (n + c > 20) { pages.push({ zn, rows: [] }); n = 0; lastFl = null; }
+      const fl = mtFloor(s), flChanged = lastFl !== null && fl !== lastFl;
+      lastFl = fl;
       n += c;
       for (let j = 0; j < c; j++) {
         const span = (v, cls) => j ? '' : '<td rowspan="' + c + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td>';
-        pages[pages.length - 1].rows.push('<tr>' + span(mtFloor(s)) + span(h(s.name), 'l') + by.map(a => '<td class="r">' + (a[j] ? mtFmt(a[j].prev) : '') + '</td><td class="r b">' + (a[j] ? (a[j].broken ? '고장' : mtFmt(a[j].v)) : '') + '</td><td class="r u">' + mtPdfUse(a[j]) + '</td>').join('') + span(s.sign ? '<img src="' + h(s.sign.src) + '" alt="">' : '') + '</tr>');
+        const trCls = j === 0 && flChanged ? ' class="fl-top"' : '';
+        pages[pages.length - 1].rows.push('<tr' + trCls + '>' + span(fl, 'fl') + span(h(s.name), 'l') + by.map(a => {
+          const item = a[j], u = mtPdfUse(item);
+          const curCls = item && (item.broken || u.bad) ? 'r bad' : 'r b';
+          const useCls = u.bad ? 'r u bad' : 'r u';
+          return '<td class="r prev">' + (item ? mtFmt(item.prev) : '') + '</td><td class="' + curCls + '">' + (item ? (item.broken ? '고장' : mtFmt(item.v)) : '') + '</td><td class="' + useCls + '">' + u.txt + '</td>';
+        }).join('') + span(s.sign ? '<img src="' + h(s.sign.src) + '" alt="">' : '') + '</tr>');
       }
     });
   });
-  return pages.map((p, k) => '<div class="pg"><h1>수도계량기 검침표</h1><div class="sub"><span>에비뉴엘 잠실점 시설팀 · ' + y + '년 ' + Number(m) + '월</span><span>확인자 ' + h((S.user && S.user.name) || '') + ' · ' + (k + 1) + '/' + pages.length + '쪽</span></div><h3>백 검침 ' + p.zn.replace('~', ' ~ ') + '</h3>' +
-    '<table><tr><th style="width:44px">층</th><th style="width:170px">매장명</th><th>전냉</th><th>금냉</th><th>사용량</th><th>전온</th><th>금온</th><th>사용량</th><th>전환</th><th>금환</th><th>사용량</th><th style="width:105px">매장 서명</th></tr>' + p.rows.join('') + '</table></div>').join('');
+  return pages.map((p, k) => '<div class="pg"><div class="mtp-hd"><div class="tl"><h1>수도계량기 검침표</h1><span class="zn">백 검침 ' + p.zn.replace('~', ' ~ ') + '</span></div>' +
+    '<div class="meta">에비뉴엘 잠실점 시설팀 · ' + y + '년 ' + Number(m) + '월 · 확인자 ' + h((S.user && S.user.name) || '') + ' · ' + (k + 1) + '/' + pages.length + '쪽</div></div>' +
+    '<div class="mtp-card"><table><tr><th style="width:44px">층</th><th style="width:162px;text-align:left;padding-left:8px">매장명</th><th class="c-c">전월냉수</th><th class="c-c">금월냉수</th><th class="u">사용량</th><th class="c-h">전월온수</th><th class="c-h">금월온수</th><th class="u">사용량</th><th class="c-r">전월환수</th><th class="c-r">금월환수</th><th class="u">사용량</th><th style="width:94px">매장 서명</th></tr>' + p.rows.join('') + '</table></div></div>').join('');
 }
 async function mtPdf() {
   const g = S.mt; if (g.busy) return;
