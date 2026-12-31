@@ -32,19 +32,23 @@ var RT_EXIT_GAP = 150;  // 매장 변과 바닥 사이 빈 곳은 이만큼까�
 var RT_MID = 40;        // 벽에서 이만큼 안쪽까지는 벽에 가까울수록 비싸게 (선이 복도 가운데로, 넓은 곳에선 벽에서 이만큼)
 function rtGrid(polysFloor, fromPoly, toPoly, otherPolys) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    polysFloor.concat([fromPoly, toPoly]).forEach(poly => poly.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }));
+    const ringsOf = poly => Array.isArray(poly[0]) ? poly : [poly];
+    polysFloor.concat([fromPoly, toPoly]).forEach(poly => ringsOf(poly).forEach(ring => ring.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); })));
     const s = Math.max(2, Math.sqrt((x1 - x0) * (y1 - y0) / 150000));   // 칸 크기: 칸 수가 15만 개쯤 되게 (층 전체도 빠르게)
     x0 -= 3 * s; y0 -= 3 * s;
     const W = Math.ceil((x1 - x0) / s) + 6, H = Math.ceil((y1 - y0) / s) + 6;
-    const fill = (poly, arr, v) => {                    // 칸 가운데가 도형 안이면 v (줄마다 경계와 만나는 곳 사이를 칠함)
-        let lo = Infinity, hi = -Infinity; poly.forEach(p => { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); });
+    const fill = (poly, arr, v) => {                    // 칸 가운데가 도형 안이면 v (다중 고리는 even-odd 규칙으로 구멍 제외)
+        const rings = ringsOf(poly);
+        let lo = Infinity, hi = -Infinity; rings.forEach(ring => ring.forEach(p => { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); }));
         const r0 = Math.max(0, Math.floor((lo - y0) / s - 0.5)), r1 = Math.min(H - 1, Math.ceil((hi - y0) / s));
         for (let r = r0; r <= r1; r++) {
             const y = y0 + (r + 0.5) * s, xs = [];
-            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-                const a = poly[i], b = poly[j];
-                if ((a.y > y) !== (b.y > y)) xs.push((b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x);
-            }
+            rings.forEach(ring => {
+                for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+                    const a = ring[i], b = ring[j];
+                    if ((a.y > y) !== (b.y > y)) xs.push((b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x);
+                }
+            });
             xs.sort((u, w) => u - w);
             for (let k = 0; k + 1 < xs.length; k += 2) {
                 const c0 = Math.max(0, Math.ceil((xs[k] - x0) / s - 0.5)), c1 = Math.min(W - 1, Math.floor((xs[k + 1] - x0) / s - 0.5));
@@ -232,12 +236,49 @@ function rtPathPoints(path) {                          // 매장 path 의 d → 
     for (let k = 0; k < N; k++) { const p = path.getPointAtLength(L * k / N); pts.push({ x: p.x, y: p.y }); }
     return pts;
 }
+// 다중 고리(M...Z M...Z) path 를 고리 배열로 분해 (후방복도 even-odd 구멍·조각 지원)
+function rtPathRings(path) {
+    const d = (path && path.getAttribute('d')) || '';
+    if (!d || /[CcSsQqTtAa]/.test(d)) {
+        const pts = rtPathPoints(path);
+        return pts.length >= 3 ? [pts] : [];
+    }
+    const t = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) || [];
+    const rings = [];
+    let cur = [], cmd = 'M', x = 0, y = 0, sx = 0, sy = 0;
+    const flush = () => {
+        if (cur.length > 1 && Math.abs(cur[0].x - cur[cur.length - 1].x) < 0.01 && Math.abs(cur[0].y - cur[cur.length - 1].y) < 0.01) cur.pop();
+        if (cur.length >= 3) rings.push(cur);
+        cur = [];
+    };
+    for (let i = 0; i < t.length;) {
+        if (/[A-Za-z]/.test(t[i])) {
+            cmd = t[i++];
+            if (/z/i.test(cmd)) { x = sx; y = sy; flush(); continue; }
+            if (cmd === 'M' || cmd === 'm') flush();
+        }
+        const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+        if (C === 'H') x = (rel ? x : 0) + +t[i++];
+        else if (C === 'V') y = (rel ? y : 0) + +t[i++];
+        else { x = (rel ? x : 0) + +t[i++]; y = (rel ? y : 0) + +t[i++]; }
+        if (C === 'M') { sx = x; sy = y; cmd = rel ? 'l' : 'L'; }
+        cur.push({ x, y });
+    }
+    flush();
+    return rings;
+}
 // 매장·기능실 두 곳(polygonElement 가 있는 항목) 사이 길 → { ok, points } 또는 { ok:false, error }. points 는 a → b 순서
 function routeBetweenStores(a, b) {
     const svgEl = mapContainer.querySelector('svg');
     const floor = FLOORS[currentFloorIdx];
     const corridors = (getFloorZones(floor.code) || []).filter(z => z.category === 'floor' && z.points && z.points.length >= 3).map(z => z.points);
+    // 후방복도 도형도 바닥 면과 동일하게 통과 가능한 통로에 포함하고, 장애물(others)에서는 제외
+    const isCor = p => (typeof isCorridorEl === 'function' && isCorridorEl(p)) || !!p.closest('#corridor-layer');
+    [...svgEl.querySelectorAll('.store-polygon')].filter(isCor).forEach(p => {
+        const rings = rtPathRings(p);
+        if (rings.length) corridors.push(rings.length === 1 ? rings[0] : rings);
+    });
     if (!corridors.length) return { ok: false, error: '바닥면 작성 필요' };
-    const others = [...svgEl.querySelectorAll('.store-polygon')].filter(p => p !== a.polygonElement && p !== b.polygonElement).map(rtPathPoints);
+    const others = [...svgEl.querySelectorAll('.store-polygon')].filter(p => p !== a.polygonElement && p !== b.polygonElement && !isCor(p)).map(rtPathPoints);
     return routeCompute(rtPathPoints(a.polygonElement), rtPathPoints(b.polygonElement), others, corridors);
 }

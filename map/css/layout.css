@@ -663,8 +663,18 @@
             cursor: pointer !important;
         }
 
-        /* 인쇄(Print) 전용 미디어 쿼리 */
+        /* 인쇄 전용 요소는 평소 화면에서 숨김 */
+        #print-store-list-box,
+        #print-floor-badge {
+            display: none;
+        }
+
+        /* 인쇄(Print) 전용 미디어 쿼리 — 가로 전용 · 외벽 맞춤 · 우측 3열 매장 목록 */
         @media print {
+            @page {
+                size: landscape;
+                margin: 8mm;
+            }
             header,
             .panel-sidebar,
             .floating-controls,
@@ -674,25 +684,115 @@
             #scale-measure-guide-banner,
             .map-top-right-group,
             .map-top-left-group,
-            .toast {
+            .toast,
+            .menu-tab,
+            #hvac-legend,
+            #png-guide-banner,
+            #png-edit-handles,
+            .other-drawer,
+            .other-shade,
+            #loading {
                 display: none !important;
             }
-            body, html, .main-container, #viewport, #map-container {
+            html, body {
                 width: 100% !important;
                 height: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: var(--white) !important;
-                overflow: visible !important;
+                overflow: hidden !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            svg, svg * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .main-container, #viewport, #map-container {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                transform: none !important;
+                background: var(--white) !important;
+                overflow: hidden !important;
             }
             #map-container svg {
                 width: 100% !important;
-                height: auto !important;
-                max-height: 98vh !important;
+                height: 100% !important;
+                max-width: none !important;
+                max-height: none !important;
+                display: block !important;
             }
-            @page {
-                size: landscape;
-                margin: 10mm;
+            #print-floor-badge {
+                display: inline-block !important;
+                position: fixed;
+                top: 0;
+                left: 0;
+                z-index: 9998;
+                background: var(--white);
+                border: 1px solid var(--primary);
+                border-radius: var(--radius);
+                padding: 2px 8px;
+                font-size: 10px;
+                font-weight: 700;
+                color: var(--primary);
+            }
+            #print-store-list-box {
+                display: flex !important;
+                flex-direction: column;
+                position: fixed;
+                right: 0;
+                top: 50%;
+                bottom: 0;
+                width: 42%;
+                background: var(--white);
+                border: 1px solid var(--primary);
+                border-radius: var(--radius);
+                padding: 6px 8px;
+                z-index: 9999;
+                overflow: hidden;
+            }
+            .print-store-list-hdr {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px solid var(--line);
+                padding-bottom: 3px;
+                margin-bottom: 4px;
+                font-size: 10px;
+                font-weight: 700;
+                color: var(--primary);
+            }
+            .print-store-list-hdr span.cnt {
+                font-size: 9px;
+                font-weight: 600;
+                color: var(--text-sub);
+            }
+            .print-store-list-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 1.5px 6px;
+                font-size: 8.5px;
+                line-height: 1.35;
+                color: var(--text-main);
+                overflow: hidden;
+            }
+            .print-store-list-item {
+                display: flex;
+                align-items: baseline;
+                gap: 3px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .print-store-list-item .num {
+                color: var(--text-sub);
+                font-size: 7.5px;
+                font-weight: 700;
+                flex-shrink: 0;
             }
         }
 

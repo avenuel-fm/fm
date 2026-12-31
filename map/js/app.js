@@ -98,25 +98,29 @@
             }
         });
 
-        // 도면 출력(인쇄) 실행
-        function executePrint() {
-            closePrintDropdown();
+        // 도면 출력(인쇄) 준비: 외벽 안쪽 클리핑 · 가로 용지 맞춤 · 우측 3열 매장 목록 · 체크된 레이어 유지
+        let _activePrintCleanup = null;
+
+        function preparePrintView(opts) {
+            if (_activePrintCleanup) {
+                try { _activePrintCleanup(); } catch (e) {}
+                _activePrintCleanup = null;
+            }
 
             const chkDetails = document.getElementById('chk-print-store-details');
             const chkSymbols = document.getElementById('chk-print-symbols');
-            const isPrintDetails = chkDetails ? chkDetails.checked : true;
-            const isPrintSymbols = chkSymbols ? chkSymbols.checked : true;
+            const isPrintDetails = (opts && typeof opts.details === 'boolean') ? opts.details : (chkDetails ? chkDetails.checked : true);
+            const isPrintSymbols = (opts && typeof opts.symbols === 'boolean') ? opts.symbols : (chkSymbols ? chkSymbols.checked : true);
 
             const svgEl = mapContainer ? mapContainer.querySelector('svg') : document.querySelector('#map-container svg');
-            if (!svgEl) {
-                window.print();
-                return;
-            }
+            if (!svgEl) return null;
+
+            const SVG_NS = 'http://www.w3.org/2000/svg';
 
             // 1. 매장 상세 텍스트 임시 레이어 주입
             let printDetailsLayer = null;
             if (isPrintDetails) {
-                printDetailsLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                printDetailsLayer = document.createElementNS(SVG_NS, 'g');
                 printDetailsLayer.setAttribute('id', 'print-store-details-layer');
 
                 const isValidValue = (v) => {
@@ -140,9 +144,7 @@
                         if (isValidValue(s.gas)) summaryParts.push(`가스: ${s.gas}`);
                     }
 
-                    // 입력되지 않은 값(빈값, '-', 미사용 등)은 표시하지 않고, 유효한 값이 있을 때만 매장명 아래 줄바꿈으로 좌측정렬 배치
                     if (summaryParts.length > 0) {
-                        // 매장명 텍스트 위치 및 경계(BBox) 기준으로 겹치지 않게 하단 배치
                         let startX = s.x - 30;
                         let baseY = s.y + 20;
                         if (s.textElement) {
@@ -155,11 +157,11 @@
                             } catch (err) {}
                         }
 
-                        const textGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                        const textGroup = document.createElementNS(SVG_NS, 'g');
                         textGroup.setAttribute('class', 'print-store-details-group');
 
                         summaryParts.forEach((part, idx) => {
-                            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                            const text = document.createElementNS(SVG_NS, 'text');
                             text.setAttribute('font-family', 'Pretendard, sans-serif');
                             text.setAttribute('font-size', '8');
                             text.setAttribute('font-weight', '500');
@@ -176,7 +178,7 @@
                 svgEl.appendChild(printDetailsLayer);
             }
 
-            // 2. 심벌 표시/숨김 제어
+            // 2. 심벌 표시/숨김 제어 (체크된 레이어 상태 유지)
             const symbolsLayer = svgEl.querySelector('#map-symbols-layer');
             const prevSymbolsDisplay = symbolsLayer ? symbolsLayer.style.display : '';
             if (symbolsLayer) {
@@ -189,16 +191,142 @@
                 }
             }
 
-            // 3. 인쇄 실행
-            window.print();
+            // 3. 외벽 도형 안쪽 클리핑 & 외벽 영역 기준 viewBox 맞춤 (선택한 가로 용지에 꽉 채움)
+            const prevViewBox = svgEl.getAttribute('viewBox');
+            const prevPreserve = svgEl.getAttribute('preserveAspectRatio');
+            const savedClips = [];
+            let printClipEl = null;
+            let addedDefs = null;
 
-            // 4. 인쇄 완료 후 원상 복구
+            const area = typeof wallArea === 'function' ? wallArea(0) : null;
+            if (area && area.length) {
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                for (const poly of area) {
+                    for (const ring of poly) {
+                        for (const pt of ring) {
+                            if (pt[0] < minX) minX = pt[0];
+                            if (pt[1] < minY) minY = pt[1];
+                            if (pt[0] > maxX) maxX = pt[0];
+                            if (pt[1] > maxY) maxY = pt[1];
+                        }
+                    }
+                }
+                if (isFinite(minX) && maxX > minX && maxY > minY) {
+                    let defs = svgEl.querySelector('defs');
+                    if (!defs) {
+                        defs = document.createElementNS(SVG_NS, 'defs');
+                        svgEl.insertBefore(defs, svgEl.firstChild);
+                        addedDefs = defs;
+                    }
+                    const oldClip = defs.querySelector('#print-outer-wall-clip');
+                    if (oldClip) oldClip.remove();
+
+                    printClipEl = document.createElementNS(SVG_NS, 'clipPath');
+                    printClipEl.setAttribute('id', 'print-outer-wall-clip');
+                    printClipEl.setAttribute('clipPathUnits', 'userSpaceOnUse');
+                    const clipPathNode = document.createElementNS(SVG_NS, 'path');
+                    clipPathNode.setAttribute('clip-rule', 'evenodd');
+                    clipPathNode.setAttribute('d', area.map(poly => poly.map(r => 'M' + r.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z').join('')).join(''));
+                    printClipEl.appendChild(clipPathNode);
+                    defs.appendChild(printClipEl);
+
+                    Array.from(svgEl.children).forEach(child => {
+                        const tag = (child.tagName || '').toLowerCase();
+                        if (tag === 'defs' || tag === 'style' || tag === 'title' || tag === 'desc') return;
+                        if (child.id === 'floor-outline-layer') return; // 외벽 테두리선 자체는 그대로 표시
+                        savedClips.push([child, child.getAttribute('clip-path')]);
+                        child.setAttribute('clip-path', 'url(#print-outer-wall-clip)');
+                    });
+
+                    const w = maxX - minX;
+                    const h = maxY - minY;
+                    const pad = Math.max(w, h) * 0.012;
+                    svgEl.setAttribute('viewBox', `${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${(w + pad * 2).toFixed(1)} ${(h + pad * 2).toFixed(1)}`);
+                }
+            }
+            svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+            // 4. 우측 중간~하단 3열 매장명 리스트 주입 (순수 매장만 가나다순)
+            const oldListBox = document.getElementById('print-store-list-box');
+            if (oldListBox) oldListBox.remove();
+            const oldFloorBadge = document.getElementById('print-floor-badge');
+            if (oldFloorBadge) oldFloorBadge.remove();
+
+            const floor = (typeof FLOORS !== 'undefined' && FLOORS[currentFloorIdx]) ? FLOORS[currentFloorIdx] : null;
+            const floorName = floor ? floor.name : '';
+
+            const printFloorBadge = document.createElement('div');
+            printFloorBadge.id = 'print-floor-badge';
+            printFloorBadge.textContent = floorName ? `에비뉴엘 · ${floorName}` : '에비뉴엘';
+            document.body.appendChild(printFloorBadge);
+
+            let printStoreListBox = null;
+            const pureStores = (typeof currentStores !== 'undefined' ? currentStores : [])
+                .filter(s => s && s.type !== 'utility' && !(typeof isCorridorStore === 'function' && isCorridorStore(s)))
+                .map(s => (typeof StoreBook !== 'undefined' && typeof StoreBook.show === 'function') ? StoreBook.show(s.name) : String(s.name || '').trim())
+                .filter(Boolean)
+                .sort((a, b) => a.localeCompare(b, 'ko'));
+
+            if (pureStores.length > 0) {
+                printStoreListBox = document.createElement('div');
+                printStoreListBox.id = 'print-store-list-box';
+                const hdr = document.createElement('div');
+                hdr.className = 'print-store-list-hdr';
+                hdr.innerHTML = `<span>${floorName ? floorName + ' ' : ''}매장 목록</span><span class="cnt">총 ${pureStores.length}개</span>`;
+                const grid = document.createElement('div');
+                grid.className = 'print-store-list-grid';
+                pureStores.forEach((name, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'print-store-list-item';
+                    const num = document.createElement('span');
+                    num.className = 'num';
+                    num.textContent = String(idx + 1).padStart(2, '0');
+                    const label = document.createElement('span');
+                    label.textContent = name;
+                    item.appendChild(num);
+                    item.appendChild(label);
+                    grid.appendChild(item);
+                });
+                printStoreListBox.appendChild(hdr);
+                printStoreListBox.appendChild(grid);
+                document.body.appendChild(printStoreListBox);
+            }
+
+            document.body.classList.add('printing-map');
+
             const cleanup = () => {
+                document.body.classList.remove('printing-map');
                 if (printDetailsLayer) printDetailsLayer.remove();
                 if (symbolsLayer) symbolsLayer.style.display = prevSymbolsDisplay;
+                savedClips.forEach(([el, prev]) => {
+                    if (prev === null || prev === undefined) el.removeAttribute('clip-path');
+                    else el.setAttribute('clip-path', prev);
+                });
+                if (printClipEl) printClipEl.remove();
+                if (addedDefs) addedDefs.remove();
+                if (prevViewBox !== null) svgEl.setAttribute('viewBox', prevViewBox);
+                else svgEl.removeAttribute('viewBox');
+                if (prevPreserve !== null) svgEl.setAttribute('preserveAspectRatio', prevPreserve);
+                else svgEl.removeAttribute('preserveAspectRatio');
+                if (printStoreListBox) printStoreListBox.remove();
+                if (printFloorBadge) printFloorBadge.remove();
+                if (_activePrintCleanup === cleanup) _activePrintCleanup = null;
             };
+            _activePrintCleanup = cleanup;
+            return cleanup;
+        }
+
+        // 도면 출력(인쇄) 실행
+        function executePrint() {
+            closePrintDropdown();
+            const cleanup = preparePrintView();
+            if (!cleanup) {
+                window.print();
+                return;
+            }
+            window.print();
             window.addEventListener('afterprint', cleanup, { once: true });
-            setTimeout(cleanup, 2000);
+            setTimeout(cleanup, 3000);
         }
 
 
