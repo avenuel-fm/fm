@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.13"></script>
-<script>window.WS_VERSION = '0.3.13';</script>
-<script src="offline.js?v=0.3.13"></script>
-<script src="ws-api.js?v=0.3.13"></script>
+<script src="config.js?v=0.3.14"></script>
+<script>window.WS_VERSION = '0.3.14';</script>
+<script src="offline.js?v=0.3.14"></script>
+<script src="ws-api.js?v=0.3.14"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1124,6 +1124,8 @@ select.lgin{text-align:center;padding:0}
 .mtnote{margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--line)}.mtnote small{display:block;color:var(--text-sub);margin:0 0 var(--sp-1)}
 .mtg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}@media (min-width:768px){.mtg{grid-template-columns:repeat(4,minmax(0,1fr))}}.mtg.w{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mtc{min-width:0}.mtc small{display:block;color:var(--text-sub);margin-top:var(--sp-1)}.mtc .whim img{width:100%;height:100%;object-fit:cover;cursor:pointer}.mtg.w .dfph .dfcam{width:94%;padding:0}.mts-body>.mtc .dfph{aspect-ratio:auto;height:220px}
+.whim.dfph.no-photo{border:2px solid var(--error);background:#FEF3F2}.whim.dfph.no-photo .dfcam{border-color:var(--error);color:var(--error)}.mtc small.mtph-warn{color:var(--error);font-size:11px;font-weight:700;margin-top:4px}
+.mtcam-box{position:relative;width:100%;aspect-ratio:4/3;max-height:58vh;background:#111827;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--sp-2)}.mtcam-v{width:100%;height:100%;object-fit:cover;display:block}.mtcam-st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--size-m);padding:var(--sp-3);text-align:center}
 .mth{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-1);min-height:32px;margin-bottom:var(--sp-1)}.mth select{min-width:0;flex:1}.mth .mttype{font-size:var(--size-m);font-weight:700;line-height:1.2}
 .mtbrk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;user-select:none;padding:2px 6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}.mtbrk input{width:15px;height:15px;margin:0;accent-color:var(--error);cursor:pointer}.mtbrk.on{border-color:var(--error);color:var(--error)}
 .mtc .mtv{width:100%;min-width:0;text-align:right;margin-top:var(--sp-1)}.mtc .mtv:disabled{background:var(--tint);color:var(--muted);cursor:not-allowed}.mtadd{width:100%;margin-top:var(--sp-2)}
@@ -1134,7 +1136,7 @@ select.lgin{text-align:center;padding:0}
 .mtc .whbs{display:flex;gap:var(--sp-1)}.mtc .whbs .btn{flex:1;min-width:0;padding:0 var(--sp-1)}.mtc .whbs .mtphdel{flex:0 0 auto;padding:0 var(--sp-2)}
 .t-c{color:#1F5FA8;font-weight:600}.t-h{color:var(--error);font-weight:600}.t-r{color:#18202B;font-weight:600}
 .mttype option.t-c{color:#1F5FA8}.mttype option.t-h{color:var(--error)}.mttype option.t-r{color:#18202B}
-.mtsl{display:block;margin:var(--sp-3) 0 var(--sp-2)}.spad.mtpad{height:150px;border:1px solid var(--line)}.spad.mtpad.inked{border-color:var(--navy)}.mtpad img{width:100%;height:100%;object-fit:contain}
+.mtsl{display:block;margin:var(--sp-3) 0 var(--sp-2)}.spad.mtpad{height:150px;border:1px solid var(--line);position:relative}.spad.mtpad.inked{border-color:var(--navy)}.spad.mtpad.locked{background:var(--tint);border-style:dashed;border-color:var(--line2);touch-action:pan-y;cursor:not-allowed}.mts-lock-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:var(--sp-2);font-size:var(--size-s);font-weight:600;color:var(--sub);background:rgba(241,244,248,.85);pointer-events:none;z-index:2}.spad.mtpad.locked .mts-lock-msg{display:flex}.mtpad img{width:100%;height:100%;object-fit:contain}
 .mtsa{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);margin-top:var(--sp-2)}.mtsa small{color:var(--sub)}
 .whim.mtbig{aspect-ratio:auto;height:34vh;cursor:default}.mtbig img{width:100%;height:100%;object-fit:contain}.mtt{width:100%;text-align:right;margin-bottom:var(--sp-2)}.mtn>b{align-self:center;min-width:2.5em}.mtz{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}.mtz .btn{flex:1;min-width:0;padding:0 var(--sp-1)}.mtdel{display:block;margin:var(--sp-3) 0 0 auto}
 .mtact{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}.mtact .btn{flex:1;min-width:0}.mtact .btn.on{background:var(--tint);border-color:var(--navy);color:var(--navy);font-weight:600}
@@ -1154,13 +1156,17 @@ select.lgin{text-align:center;padding:0}
 .mtmgr-note-row{flex:0 0 100%;display:flex;align-items:center;gap:var(--sp-2);margin-top:2px}.mtmgr-note-lbl{width:calc(28px + var(--sp-2) + 80px);flex:none;text-align:right;font-size:var(--size-s);font-weight:600;color:var(--navy)}.mtmgr-note{flex:1;min-width:0}
 @media (max-width:640px){.mtmgr-row{padding:var(--sp-2);gap:var(--sp-1)}.mtmgr-grip{width:24px}.mtmgr-fl{width:72px}.mtmgr-nm{flex:1 1 calc(100% - 110px)}.mtmgr-row.elec .mtmgr-nm{flex:1 1 calc(100% - 106px)}.mtmgr-mulw{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-mulw small{text-align:left}.mtmgr-kind{flex:1 1 36%;width:auto;min-width:90px}.mtmgr-note-row{gap:var(--sp-1)}.mtmgr-note-lbl{width:calc(24px + var(--sp-1) + 72px)}.mtmgr-types{flex:1}.mtmgr-chk{flex:1;justify-content:center;padding:0 var(--sp-1)}.mtmgr-del{padding:0 var(--sp-2)}}
 .mtfsep{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-3) 0 var(--sp-2);color:var(--navy);font-weight:700;font-size:var(--size-m)}.mtfsep::after{content:'';flex:1;height:2px;background:var(--navy)}.mtfsep:first-child{margin-top:0}
-.mtw-wrap{overflow-x:auto}
-.mtl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.mtl td,.mtl th{border-bottom:1px solid var(--line);padding:9px var(--sp-2);text-align:right;overflow-wrap:anywhere}
-.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-3)}
-.mtl .n{text-align:left}.mtl.w th.n{width:22%}.mtl.w th.v{width:12%}.mtl.w th.u{width:10%;background:var(--tint);color:var(--text-sub);font-weight:600}.mtl.w td.u{background:var(--tint);font-weight:600;color:var(--navy)}.mtl.w th:last-child,.mtl.w td:last-child{width:8%;text-align:center;padding-right:var(--sp-3)}.mtl.e th.n{width:42%}.mtl.e th:nth-child(2),.mtl.e td:nth-child(2){width:14%;text-align:center}.mtl.e th:nth-child(3){width:24%}.mtl.e th:last-child,.mtl.e td:last-child{width:20%;padding-right:var(--sp-3)}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.mtl{width:100%;border-collapse:collapse;table-layout:auto;font-size:13px}.mtl td,.mtl th{border-bottom:1px solid var(--line);padding:9px var(--sp-1);text-align:center;white-space:nowrap;vertical-align:middle}
+.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-3);text-align:left;white-space:normal;word-break:keep-all}
+.mtl th:last-child,.mtl td:last-child{padding-right:var(--sp-3)}
+.mtl .n{text-align:left}.mtl small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.mtst-ok{display:inline-block;padding:1px 6px;border-radius:var(--radius);background:var(--navy);color:var(--white);font-size:11px;font-weight:700}
+.mtst-no{display:inline-block;padding:1px 6px;border-radius:var(--radius);border:1px solid var(--error);color:var(--error);background:var(--white);font-size:11px;font-weight:700}
+.mtst-brk{display:inline-block;padding:1px 6px;border-radius:var(--radius);background:var(--error);color:var(--white);font-size:11px;font-weight:700}
+.mtst-na{color:var(--muted);font-size:12px}
 .mtl tr.mtfl td{background:var(--tint);color:var(--navy);font-weight:600;font-size:var(--size-s);text-align:left;padding:6px var(--sp-3);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}.mtl tr.mtfl:first-of-type td{border-top:1px solid var(--line)}
 .mtl .mtdel-col{width:64px;text-align:center;padding-right:var(--sp-3)}.mtl .mtdel-inline{min-height:30px;padding:0 var(--sp-2);font-size:var(--size-s);border-color:var(--error);color:var(--error);width:auto;text-align:center}
-@media (max-width:640px){.mtl.w{min-width:600px}.mtl td,.mtl th{padding:9px var(--sp-1)}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl.w th:last-child,.mtl.w td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}}
+@media (max-width:640px){.mtl{font-size:12px}.mtl td,.mtl th{padding:8px 3px}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl th:last-child,.mtl td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}.mtst-ok,.mtst-no,.mtst-brk{padding:1px 4px;font-size:11px}}
 .mtl .n button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;width:100%;min-height:34px;cursor:pointer}.mtl .mtno{color:var(--red);font-size:12px}
 </style>
 <!-- QR 도구는 QR 화면에서만 씀 → 첫 화면을 막지 않게 따로 받음 (결정 76) -->
@@ -1174,7 +1180,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.13' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.14' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1226,7 +1232,7 @@ function toastNext() {
   setTimeout(() => { t.classList.add('hide'); setTimeout(toastNext, 500); }, toastMs());
 }
 function dialog(html) { $('layer').innerHTML = '<div class="dialog-back" onclick="if(event.target===this)closeDialog()"><div class="dialog" role="dialog" aria-modal="true">' + html + '</div></div>'; }
-function closeDialog() { $('layer').innerHTML = ''; }
+function closeDialog() { if (typeof mtCamStop === 'function') mtCamStop(); $('layer').innerHTML = ''; }
 // 메뉴 줄 아이콘(결정 186): 22px 선 그림, 칸 색은 줄마다 style 로 (06 문서 「메뉴 줄 아이콘 규칙」)
 const _pi = (b, z = 22) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>';
 const ICON = {
@@ -1621,7 +1627,10 @@ async function boot(fromStart) {
   idleStart();
   arcStart();
   if (window.WS_API && typeof loadOpsSummary === 'function') loadOpsSummary();
-  if (['login', 'loading', 'retry', 'sign'].indexOf(S.view) !== -1) go('main');
+  if (['login', 'loading', 'retry', 'sign'].indexOf(S.view) !== -1) {
+    if (typeof mtResumePos === 'function' && mtResumePos()) return;
+    go('main');
+  }
   else if (S.view === 'main') render();   // 먼저 보여 준 지난번 화면을 새 숫자로
 }
 let arcTimer = null, arcBusy = false, arcShownIds = '';
@@ -2857,17 +2866,27 @@ function tbmAdd() {
 }
 function tbmDel(i) { if (!confirm((i + 1) + '번 줄을 지울까요?')) return; S.tbm.works.splice(i, 1); S.tbm.edit = -1; tbmDirty(); render(); }
 function tbmCheck(k) { S.tbm.checks[k] = !S.tbm.checks[k]; tbmDirty(); render(); }
-// 사진: 카메라·파일 둘 다, 긴 변 1600px·70% JPEG로 줄여 보냄 (03 9장)
-function shrinkJpeg(file, max, q, gray) {
+// 사진: 카메라·파일 둘 다, 긴 변 1600px·70% JPEG로 줄여 보냄 (03 9장). createImageBitmap 지원 기기에서는 저메모리 리사이즈로 안드로이드 튕김 방지
+async function shrinkJpeg(file, max, q, gray) {
+  const draw = (src, w, h) => {
+    const sc = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+    if (gray) { const d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = Math.round(0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]); g.putImageData(d, 0, 0); }
+    return c.toDataURL('image/jpeg', q);
+  };
+  if (typeof createImageBitmap === 'function') {
+    let bm = null;
+    try {
+      bm = await createImageBitmap(file, { resizeWidth: max, resizeQuality: 'medium' });
+      const out = draw(bm, bm.width, bm.height);
+      bm.close();
+      return out;
+    } catch (e) { if (bm && bm.close) try { bm.close(); } catch (_) {} }
+  }
   return new Promise((ok, no) => {
     const u = URL.createObjectURL(file), im = new Image();
-    im.onload = () => {
-      const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
-      c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-      if (gray) { const d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = Math.round(0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]); g.putImageData(d, 0, 0); }
-      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', q));
-    };
+    im.onload = () => { const out = draw(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); ok(out); };
     im.onerror = () => { URL.revokeObjectURL(u); no(new Error('사진을 읽지 못했습니다')); };
     im.src = u;
   });
@@ -7823,10 +7842,36 @@ function renderMeter() {
   const R = (k, name, sm) => '<button class="row" onclick="openMt(\'' + k + '\')"><span class="ico" style="background:var(--blue-bg);color:var(--blue)">' + ICON.meter + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b><small>' + sm + '</small></span>' + ICON.chev + '</button>';
   return topbar('점검 ›', '계량기 검침') + '<div class="wrap list">' + R('elec', MT_KIND.elec, '사진 · 검침값 · 엑셀 받기') + R('water', MT_KIND.water, '냉수·온수·환수 · 매장 서명 · PDF') + '</div>';
 }
-async function openMt(kind) {
-  mtClear(); S.mt = { kind, ym: rwToday().slice(0, 7), stores: null, ph: {}, avg3: {}, mgr: false, list: false, idx: 0, removed: [], reordered: false }; go('mt'); await mtLoad(S.mt.ym);
+const MT_POS_KEY = 'ws_mt_pos';
+function mtPosSave() {
+  try {
+    const g = S.mt; if (!g || !g.kind) return;
+    sessionStorage.setItem(MT_POS_KEY, JSON.stringify({ kind: g.kind, ym: g.ym, idx: g.idx || 0, list: !!g.list, fromList: !!g.fromList, ts: Date.now() }));
+  } catch (e) {}
 }
-function mtClear() { if (S.mt && S.mt.ph) { Object.values(S.mt.ph).forEach(u => URL.revokeObjectURL(u)); S.mt.ph = {}; } }
+function mtPosClear() { try { sessionStorage.removeItem(MT_POS_KEY); } catch (e) {} }
+function mtResumePos() {
+  if (!window.WS_API) return false;
+  let p = null;
+  try { p = JSON.parse(sessionStorage.getItem(MT_POS_KEY) || 'null'); } catch (e) {}
+  if (!p || !MT_KIND[p.kind] || !p.ym || Date.now() - (p.ts || 0) > 1800000) { mtPosClear(); return false; }
+  openMt(p.kind, p);
+  toast('이전 검침 화면으로 복구했습니다');
+  return true;
+}
+async function openMt(kind, restore) {
+  mtClear();
+  const ym = (restore && restore.ym) || rwToday().slice(0, 7);
+  S.mt = { kind, ym, stores: null, ph: {}, avg3: {}, mgr: false, list: !!(restore && restore.list), fromList: !!(restore && restore.fromList), idx: (restore && Number(restore.idx)) || 0, removed: [], reordered: false };
+  mtPosSave();
+  go('mt');
+  await mtLoad(ym, !!(restore && restore.list));
+}
+let mtCamStream = null;
+function mtCamStop() {
+  if (mtCamStream) { try { mtCamStream.getTracks().forEach(t => t.stop()); } catch (e) {} mtCamStream = null; }
+}
+function mtClear() { mtCamStop(); if (S.mt && S.mt.ph) { Object.values(S.mt.ph).forEach(u => { if (String(u).startsWith('blob:')) URL.revokeObjectURL(u); }); S.mt.ph = {}; } }
 function mtSet(r) {
   const g = S.mt; g.stores = r.stores.length ? r.stores : [mtStore(g.kind)]; g.saved = r.saved; g.avg3 = r.avg3 || {}; g.stores.forEach(x => { x.snap = mtSnap(x); if (g.kind === 'elec') x.meters.forEach((m, j) => { m.t = m.t || MT_NAMES[j % 2]; }); }); g.ch = {}; g.dirty = false; g.pdfUrl = null;
   g.idx = Math.max(0, Math.min(g.idx || 0, g.stores.length - 1));
@@ -7866,34 +7911,40 @@ function mtBack() {
     const dirty = g.dirty || g.reordered || (g.removed && g.removed.length);
     if (dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return;
     store(mtDraftKey(), null);
-    g.mgr = false; g.dirty = false; g.reordered = false; g.removed = []; g.list = false;
+    g.mgr = false; g.dirty = false; g.reordered = false; g.removed = []; g.list = false; g.fromList = false;
     if (dirty) { mtClear(); g.stores = null; render(); mtLoad(g.ym, false); }
     else { render(); window.scrollTo(0, 0); }
     return;
   }
   if (g && g.list) {
-    g.list = false;
+    g.list = false; g.fromList = false;
+    render(); window.scrollTo(0, 0);
+    return;
+  }
+  if (g && g.fromList) {
+    g.list = true; g.fromList = false;
     render(); window.scrollTo(0, 0);
     return;
   }
   if (!mtLeaveOk()) return;
   if (g) g.dirty = false;
+  mtPosClear();
   go('meter');
 }
 function mtNavStore(d) {
   const g = S.mt; if (!g || !g.stores || !g.stores.length) return;
   const n = (g.idx || 0) + d;
   if (n < 0 || n >= g.stores.length) return;
-  g.idx = n; render(); window.scrollTo(0, 0);
+  g.idx = n; mtPosSave(); render(); window.scrollTo(0, 0);
 }
 function mtListToggle() {
   const g = S.mt; if (!g) return;
-  g.list = !g.list; g.mgr = false; render(); window.scrollTo(0, 0);
+  g.list = !g.list; g.fromList = false; g.mgr = false; mtPosSave(); render(); window.scrollTo(0, 0);
 }
 function mtMonth(d) {
   const g = S.mt, [y, m] = g.ym.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + d, 1)).toISOString().slice(0, 7);
   if (g.busy || x > rwToday().slice(0, 7) || !mtLeaveOk()) return;
-  mtClear(); g.stores = null; g.dirty = false; g.ym = x; render(); mtLoad(x);
+  mtClear(); g.stores = null; g.dirty = false; g.ym = x; mtPosSave(); render(); mtLoad(x);
 }
 function mtState() {
   const g = S.mt, all = (g.stores || []).flatMap(s => s.meters), n = all.filter(m => m.v !== '' || (m.use || '') !== '' || !!m.broken).length;
@@ -8000,12 +8051,52 @@ function mtRmPhoto(i, j) {
 }
 function mtAddMeter(i) { const L = S.mt.stores[i].meters; if (L.length >= 10) return toast('계량기는 매장마다 10개까지 넣을 수 있습니다'); L.push(mtMeter(S.mt.kind === 'water' ? MT_TYPES[0] : MT_NAMES[L.length % 2])); mtUnsign(i); mtTouch(i); render(); }
 function mtRmMeter(i, j) { const L = S.mt.stores[i].meters, m = L[j]; if ((m.v || m.photo) && !confirm('이 계량기를 지울까요?')) return; L.splice(j, 1); mtUnsign(i); mtTouch(i); render(); }
+function mtCamClose() { mtCamStop(); closeDialog(); }
+function mtCamNative(i, j) {
+  mtCamStop(); closeDialog(); mtPosSave();
+  const inp = $('mtf-' + i + '-' + j);
+  if (inp) inp.click();
+}
+async function mtCamOpen(i, j) {
+  mtPosSave();
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return mtCamNative(i, j);
+  mtCamStop();
+  const g = S.mt, s = g.stores[i], m = s.meters[j];
+  dialog('<h2 class="ehdh">' + h((s.name || '매장') + ' · ' + (g.kind === 'water' ? (m.t || '계량기 ' + (j + 1)) : '계량기 촬영')) + '</h2>' +
+    '<div class="mtcam-box"><video id="mtCamV" class="mtcam-v" autoplay playsinline muted></video><div id="mtCamSt" class="mtcam-st">카메라를 켜는 중…</div></div>' +
+    '<div class="ehda"><button class="btn big" onclick="mtCamClose()">닫기</button><button class="btn big" onclick="mtCamNative(' + i + ',' + j + ')">기본 카메라</button><button class="btn big pri" id="mtCamBtn" disabled onclick="mtCamSnap(' + i + ',' + j + ')">촬영</button></div>');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1600 }, height: { ideal: 1200 } }, audio: false });
+    const v = $('mtCamV');
+    if (!v) { stream.getTracks().forEach(t => t.stop()); return; }
+    mtCamStream = stream;
+    v.srcObject = stream;
+    await v.play();
+    const st = $('mtCamSt'); if (st) st.style.display = 'none';
+    const btn = $('mtCamBtn'); if (btn) btn.disabled = false;
+  } catch (e) {
+    mtCamNative(i, j);
+  }
+}
+function mtCamSnap(i, j) {
+  const v = $('mtCamV'); if (!v || !v.videoWidth) return;
+  const max = 1600, sc = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(v.videoWidth * sc)); c.height = Math.max(1, Math.round(v.videoHeight * sc));
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(v, 0, 0, c.width, c.height);
+  const data = c.toDataURL('image/jpeg', 0.72);
+  mtCamStop(); closeDialog();
+  const g = S.mt, m = g.stores[i].meters[j];
+  if (g.kind === 'elec') { m.photo = { data, src: data }; mtTouch(i); }
+  else { if (g.ph[m.k] && String(g.ph[m.k]).startsWith('blob:')) URL.revokeObjectURL(g.ph[m.k]); g.ph[m.k] = data; }
+  render(); mtAsk(i, j);
+}
 async function mtPhoto(i, j, el) {
   const f = (el.files || [])[0]; el.value = ''; if (!f) return;
   const g = S.mt, m = g.stores[i].meters[j];
   try {
     const data = await shrinkJpeg(f, 1600, 0.7);
-    if (g.kind === 'elec') { m.photo = { data, src: data }; mtTouch(i); } else { if (g.ph[m.k]) URL.revokeObjectURL(g.ph[m.k]); g.ph[m.k] = URL.createObjectURL(f); }
+    if (g.kind === 'elec') { m.photo = { data, src: data }; mtTouch(i); } else { if (g.ph[m.k] && String(g.ph[m.k]).startsWith('blob:')) URL.revokeObjectURL(g.ph[m.k]); g.ph[m.k] = URL.createObjectURL(f); }
     render(); mtAsk(i, j);
   } catch (e) { toast(e.message); }
 }
@@ -8022,31 +8113,58 @@ function mtAskOk(i, j) {
   closeDialog(); render();
   const w = mtWarn(m); if (w) toast(w);
 }
-// 매장 카드 안 서명칸 (결정 428, 소화기 QR 점검의 서명칸 모양). 손을 뗄 때마다 담아 둠
+// 매장 카드 안 서명칸 (결정 428, 소화기 QR 점검의 서명칸 모양). 화면에 완전히 보일 때만 입력 가능 · 짧은 터치 자동 무시
 function mtSignBox(s, i) {
-  return (s.sign ? '<div class="spad mtpad inked"><img src="' + h(s.sign.src) + '" alt="매장 서명"></div>' : '<div class="spad mtpad"><canvas class="g"></canvas><canvas class="i" aria-label="' + h(s.name || '매장 ' + (i + 1)) + ' 서명 칸"></canvas></div>') +
+  return (s.sign ? '<div class="spad mtpad inked"><img src="' + h(s.sign.src) + '" alt="매장 서명"></div>' : '<div class="spad mtpad"><canvas class="g"></canvas><canvas class="i" aria-label="' + h(s.name || '매장 ' + (i + 1)) + ' 서명 칸"></canvas><div class="mts-lock-msg">서명 칸이 화면에 모두 보이도록<br>아래로 스크롤해 주세요</div></div>') +
     '<div class="mtsa"><small role="status"></small><button class="btn sm" onclick="mtSignClear(' + i + ')">지우기</button></div>';
+}
+function mtSignSync() {
+  if (S.view !== 'mt' || !S.mt || S.mt.kind !== 'water' || S.mt.list || S.mt.mgr) return;
+  const topEl = document.querySelector('.top'), barEl = document.querySelector('.nwbar');
+  const topLim = topEl ? topEl.getBoundingClientRect().bottom : 0;
+  const botLim = barEl ? barEl.getBoundingClientRect().top : window.innerHeight;
+  document.querySelectorAll('.spad.mtpad:not(.inked)').forEach(box => {
+    const r = box.getBoundingClientRect();
+    const full = r.height > 0 && r.top >= topLim - 1 && r.bottom <= botLim + 1;
+    box.classList.toggle('locked', !full);
+  });
 }
 function mtPad(i) {
   const s = S.mt.stores[i], e = $('mtsg-' + s.k); if (!e || s.sign) return;
-  const box = e.querySelector('.spad'), pad = makeSignPad(box, '서명', () => {}, true);
+  const box = e.querySelector('.spad');
+  box.addEventListener('pointerdown', ev => {
+    mtSignSync();
+    if (box.classList.contains('locked')) ev.stopImmediatePropagation();
+  }, true);
+  const pad = makeSignPad(box, '서명', () => {}, true);
   const keep = () => {
     if (pad.empty()) return;
-    if (!pad.has()) { e.querySelector('small').textContent = '서명이 너무 짧습니다. 크게 써 주세요.'; return; }
+    if (!pad.has()) { pad.clear(); const sm = e.querySelector('small'); if (sm) sm.textContent = '짧은 터치는 무시되었습니다.'; return; }
     const data = pad.png(); s.signer = ''; s.sign = { data, src: data }; s.snap = mtSnap(s); e.querySelector('small').textContent = '서명했습니다. 저장을 눌러 주세요.'; mtTouch(i);
   };
   ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, keep));
 }
-function mtPads() { (S.mt.stores || []).forEach((s, i) => mtPad(i)); }
+function mtPads() {
+  (S.mt.stores || []).forEach((s, i) => mtPad(i));
+  mtSignSync();
+  if (!window._mtSignWatch) {
+    window._mtSignWatch = true;
+    window.addEventListener('scroll', mtSignSync, { passive: true });
+    window.addEventListener('resize', mtSignSync, { passive: true });
+  }
+}
 function mtSignClear(i) {
   const s = S.mt.stores[i], had = !!s.sign, e = $('mtsg-' + s.k); s.sign = null; s.signer = ''; if (had) mtTouch(i);
   if (e) { e.innerHTML = mtSignBox(s, i); mtPad(i); }
 }
 function mtCell(s, i, m, j) {
   const g = S.mt, w = g.kind === 'water', src = w ? g.ph[m.k] : m.photo && m.photo.src, nm = h((s.name || '매장 ' + (i + 1)) + ' ' + (w ? (m.t || '계량기 ' + (j + 1)) : '검침값')), warn = mtWarn(m), u = mtUsage(m);
-  const pickCam = '<label class="btn dfbt dfcam">' + ICON.cam + ' 카메라<input type="file" accept="image/*" capture="environment" hidden onchange="mtPhoto(' + i + ',' + j + ',this)"></label>';
-  const phBox = '<div class="whim dfph">' + (src ? '<img src="' + h(src) + '" alt="' + nm + ' 사진" onclick="mtAsk(' + i + ',' + j + ')">' : pickCam) + '</div>' +
-    (src ? '<div class="whbs">' + pickCam + '<button class="btn sm mtphdel" onclick="mtRmPhoto(' + i + ',' + j + ')" aria-label="' + nm + ' 사진 지우기">삭제</button></div>' : '');
+  const phMsg = !src ? '사진이 입력되지 않았습니다' : (!w && m.photo && !m.photo.id ? '사진이 저장되지 않았습니다' : '');
+  const pickCam = '<button type="button" class="btn dfbt dfcam" onclick="mtCamOpen(' + i + ',' + j + ')">' + ICON.cam + ' 카메라</button>';
+  const fileIn = '<input type="file" id="mtf-' + i + '-' + j + '" accept="image/*" capture="environment" hidden onchange="mtPhoto(' + i + ',' + j + ',this)">';
+  const phBox = '<div class="whim dfph' + (phMsg ? ' no-photo' : '') + '">' + (src ? '<img src="' + h(src) + '" alt="' + nm + ' 사진" onclick="mtAsk(' + i + ',' + j + ')">' : pickCam) + '</div>' + fileIn +
+    (src ? '<div class="whbs">' + pickCam + '<button class="btn sm mtphdel" onclick="mtRmPhoto(' + i + ',' + j + ')" aria-label="' + nm + ' 사진 지우기">삭제</button></div>' : '') +
+    (phMsg ? '<small class="mtph-warn" role="status">' + phMsg + '</small>' : '');
   const inp = (f, label) => '<input class="inp mtv" data-f="' + f + '" inputmode="decimal" maxlength="12" placeholder="' + label + '" aria-label="' + nm + ' ' + label + '" value="' + h(m[f]) + '" oninput="mtIn(' + i + ',' + j + ',\'' + f + '\',this)"' + (f === 'v' ? ' onblur="mtBlur(' + i + ',' + j + ')"' : '') + '>';
   const curInp = m.broken ? '<input class="inp mtv" data-f="v" aria-label="' + nm + ' 금월" value="고장" disabled>' : inp('v', '금월');
   const mul = !w ? mtMul(m) : 1;
@@ -8081,8 +8199,9 @@ function mtScrollCard(k) {
 }
 function mtEdit(k) {
   const g = S.mt;
+  g.fromList = !!g.list;
   if (k && g.stores) { const i = g.stores.findIndex(s => s.k === k); if (i >= 0) g.idx = i; }
-  g.list = false; g.mgr = false; render(); window.scrollTo(0, 0);
+  g.list = false; g.mgr = false; mtPosSave(); render(); window.scrollTo(0, 0);
 }
 // 매장 관리 (수도·전기 공통: 추가 · 삭제 · 층 · 매장명 · 계량기 종류/배율 · 마우스 드래그 순서 이동)
 let mtDragIdx = -1;
@@ -8237,25 +8356,36 @@ function mtBody() {
   return mtCard(g.stores[g.idx], g.idx);
 }
 function mtList(stores) {
-  const g = S.mt, w = g.kind === 'water', no = '<span class="mtno">미입력</span>';
-  const val = m => '<div><b' + (m.broken || mtWarn(m) ? ' class="mtno"' : '') + '>' + (m.broken ? '고장' : (mtFmt(m.v) || no)) + '</b><small>전 ' + (mtFmt(m.prev) || '-') + '</small></div>';
-  const useVal = m => { const u = mtUsage(m); return '<div><b' + (u.bad ? ' class="mtno"' : '') + '>' + h(u.txt) + '</b></div>'; };
+  const g = S.mt, w = g.kind === 'water';
+  const mSt = m => {
+    const hasUse = String((m && m.use) || '').trim() !== '';
+    if (m.broken && !hasUse) return '<span class="mtst-brk">고장</span>';
+    if (m.v !== '' || hasUse) return '<span class="mtst-ok">완료</span>';
+    return '<span class="mtst-no">미입력</span>';
+  };
+  const grpSt = ms => {
+    if (!ms.length) return '<span class="mtst-na">-</span>';
+    if (ms.some(m => m.broken && String(m.use || '').trim() === '')) return '<span class="mtst-brk">고장</span>';
+    if (ms.every(m => m.v !== '' || String(m.use || '').trim() !== '')) return '<span class="mtst-ok">완료</span>';
+    return '<span class="mtst-no">미입력</span>';
+  };
   let lastFl = null;
   const rows = stores.filter(s => s.name.trim()).map(s => {
     const fl = mtFloor(s) || '추가 매장';
     let sep = '';
-    if (fl !== lastFl) { sep = '<tr class="mtfl"><td colspan="' + (w ? 8 : 4) + '">' + h(fl) + '</td></tr>'; lastFl = fl; }
+    if (fl !== lastFl) { sep = '<tr class="mtfl"><td colspan="' + (w ? 5 : 4) + '">' + h(fl) + '</td></tr>'; lastFl = fl; }
     if (w) {
       return sep + '<tr><td class="n"><button onclick="mtEdit(\'' + s.k + '\')">' + h(s.name) + (mtFloor(s) ? '<small>' + mtFloor(s) + '</small>' : '') + '</button></td>' +
-        MT_TYPES.map(t => { const ms = s.meters.filter(m => m.t === t); return '<td>' + (ms.map(val).join('') || '-') + '</td><td class="u">' + (ms.map(useVal).join('') || '-') + '</td>'; }).join('') +
-        '<td aria-label="' + (s.sign ? '서명 받음' : '서명 전') + '">' + (s.sign ? '✓' : '–') + '</td></tr>';
+        MT_TYPES.map(t => '<td>' + grpSt(s.meters.filter(m => m.t === t)) + '</td>').join('') +
+        '<td aria-label="' + (s.sign ? '서명 받음' : '서명 전') + '">' + (s.sign ? '<span class="mtst-ok">✓</span>' : '<span class="mtst-no">미서명</span>') + '</td></tr>';
     }
-    const m0 = s.meters[0] || mtMeter(''), u = mtUsage(m0), sub = [mtFloor(s), m0.t].filter(Boolean).join(' · ');
+    const m0 = s.meters[0] || mtMeter(''), sub = [mtFloor(s), m0.t].filter(Boolean).join(' · ');
+    const phSt = m0.photo ? (m0.photo.id ? '<span class="mtst-ok">완료</span>' : '<span class="mtst-no">미저장</span>') : '<span class="mtst-no">미등록</span>';
     return sep + '<tr><td class="n"><button onclick="mtEdit(\'' + s.k + '\')">' + h(s.name) + (sub ? '<small>' + h(sub) + '</small>' : '') + '</button></td>' +
-      '<td>' + h(mtFmt(String(mtMul(m0)))) + '</td><td>' + val(m0) + '</td><td><b' + (u.bad ? ' class="mtno"' : '') + '>' + h(u.txt) + '</b></td></tr>';
+      '<td>' + h(mtFmt(String(mtMul(m0)))) + '</td><td>' + mSt(m0) + '</td><td>' + phSt + '</td></tr>';
   }).join('');
   if (!rows) return '<div class="banner b-gray">저장한 매장이 없습니다</div>';
-  return '<div class="card' + (w ? ' mtw-wrap' : '') + '"><table class="mtl ' + (w ? 'w' : 'e') + '"><tr><th class="n">' + (w ? '매장명' : '구분') + '</th>' + (w ? MT_TYPES.map(t => '<th class="v ' + mtTypeCls(t) + '">' + t + '</th><th class="u">사용량</th>').join('') + '<th>서명</th>' : '<th>배율</th><th>검침값</th><th>사용량</th>') + '</tr>' + rows + '</table></div>';
+  return '<div class="card"><table class="mtl ' + (w ? 'w' : 'e') + '"><tr><th class="n">' + (w ? '매장명' : '구분') + '</th>' + (w ? MT_TYPES.map(t => '<th class="' + mtTypeCls(t) + '">' + t + '</th>').join('') + '<th>서명</th>' : '<th>배율</th><th>검침</th><th>사진</th>') + '</tr>' + rows + '</table></div>';
 }
 function renderMt() {
   const g = S.mt, w = g.kind === 'water', [y, m] = g.ym.split('-');
@@ -8392,7 +8522,7 @@ async function mtExcel() {
   }
   const buf = await wb.xlsx.writeBuffer();
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-  a.download = '전기검침_' + md.ym + '.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  a.download = md.ym + '_전기계량기_검침표.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 const MT_CSS = '.mtp{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#1E3A5F;background:#FFFFFF}.mtp *{box-sizing:border-box}' +
   '.mtp .pg{width:1123px;height:793px;padding:30px 34px;overflow:hidden;background:#FFFFFF;page-break-after:always;break-after:page}.mtp .pg:last-child{page-break-after:auto;break-after:auto}' +
@@ -8460,7 +8590,7 @@ async function mtBuildPdf(afterSave) {
     await loadH2p(); await Promise.all(Array.from(wrap.querySelectorAll('img'), im => im.decode().catch(() => {})));
     const keepY = window.scrollY; window.scrollTo(0, 0);
     let blob; try {
-      blob = await html2pdf().set({ margin: 0, filename: g.ym + '_수도검침.pdf', image: { type: 'jpeg', quality: 0.9 },
+      blob = await html2pdf().set({ margin: 0, filename: g.ym + '_수도계량기_검침표.pdf', image: { type: 'jpeg', quality: 0.9 },
         html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 1123 },
         jsPDF: { unit: 'px', format: [1123, 794], orientation: 'landscape', hotfixes: ['px_scaling'] }, pagebreak: { mode: ['css'] } }).from(wrap.querySelector('.mtp')).outputPdf('blob');
     } finally { window.scrollTo(0, keepY); }
@@ -8478,7 +8608,7 @@ async function mtBuildPdf(afterSave) {
 }
 async function mtPdf() {
   const g = S.mt; if (g.busy) return;
-  const show = () => { const a = document.createElement('a'); a.href = g.pdfUrl; a.dataset.pv = JSON.stringify({ name: '수도계량기 검침표', sub: g.ym }); pdfOpen(a); };
+  const show = () => { const a = document.createElement('a'); a.href = g.pdfUrl; a.dataset.pv = JSON.stringify({ name: g.ym + '_수도계량기_검침표.pdf', sub: g.ym }); pdfOpen(a); };
   if (g.pdfUrl) return show();
   if (!await mtSave(true)) return;
   if (await mtBuildPdf(false)) show();
