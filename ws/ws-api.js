@@ -407,7 +407,7 @@
       const one = async (p, ext) => p && p.data ? { file: await upload('dw_photo', dataUrlToBlob(p.data), ext) } : p && p.id ? { id: p.id } : null;
       const stores = [];
       for (const s of d.stores || []) {
-        const meters = []; for (const m of s.meters) meters.push({ k: m.k, t: m.t, mul: m.mul || '', prev: m.prev, v: m.v, broken: !!m.broken, photo: d.kind === 'elec' ? await one(m.photo, 'jpg') : null });
+        const meters = []; for (const m of s.meters) meters.push({ k: m.k, t: m.t, mul: m.mul || '', prev: m.prev, v: m.v, use: m.use || '', broken: !!m.broken, photo: d.kind === 'elec' ? await one(m.photo, 'jpg') : null });
         stores.push({ k: s.k, name: s.name, floor: s.floor || '', note: s.note || '', signer: s.signer, sign: await one(s.sign, 'png'), meters });
       }
       const pd = { kind: d.kind, ym: d.ym, removed: d.removed || [], stores };
