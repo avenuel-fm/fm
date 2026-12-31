@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.3.14"></script>
-<script>window.WS_VERSION = '0.3.14';</script>
-<script src="offline.js?v=0.3.14"></script>
-<script src="ws-api.js?v=0.3.14"></script>
+<script src="config.js?v=0.3.15"></script>
+<script>window.WS_VERSION = '0.3.15';</script>
+<script src="offline.js?v=0.3.15"></script>
+<script src="ws-api.js?v=0.3.15"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1125,7 +1125,7 @@ select.lgin{text-align:center;padding:0}
 .mtg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}@media (min-width:768px){.mtg{grid-template-columns:repeat(4,minmax(0,1fr))}}.mtg.w{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mtc{min-width:0}.mtc small{display:block;color:var(--text-sub);margin-top:var(--sp-1)}.mtc .whim img{width:100%;height:100%;object-fit:cover;cursor:pointer}.mtg.w .dfph .dfcam{width:94%;padding:0}.mts-body>.mtc .dfph{aspect-ratio:auto;height:220px}
 .whim.dfph.no-photo{border:2px solid var(--error);background:#FEF3F2}.whim.dfph.no-photo .dfcam{border-color:var(--error);color:var(--error)}.mtc small.mtph-warn{color:var(--error);font-size:11px;font-weight:700;margin-top:4px}
-.mtcam-box{position:relative;width:100%;aspect-ratio:4/3;max-height:58vh;background:#111827;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--sp-2)}.mtcam-v{width:100%;height:100%;object-fit:cover;display:block}.mtcam-st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--size-m);padding:var(--sp-3);text-align:center}
+.mtcam-box{position:relative;width:100%;aspect-ratio:4/3;max-height:58vh;background:#111827;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--sp-2)}.mtcam-v{width:100%;height:100%;object-fit:cover;display:block}.mtcam-st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--size-m);padding:var(--sp-3);text-align:center}.mtcam-row{display:flex;gap:var(--sp-2);width:92%;max-width:360px}.mtcam-row .dfbt{flex:1;min-width:0;width:auto}
 .mth{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-1);min-height:32px;margin-bottom:var(--sp-1)}.mth select{min-width:0;flex:1}.mth .mttype{font-size:var(--size-m);font-weight:700;line-height:1.2}
 .mtbrk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;user-select:none;padding:2px 6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}.mtbrk input{width:15px;height:15px;margin:0;accent-color:var(--error);cursor:pointer}.mtbrk.on{border-color:var(--error);color:var(--error)}
 .mtc .mtv{width:100%;min-width:0;text-align:right;margin-top:var(--sp-1)}.mtc .mtv:disabled{background:var(--tint);color:var(--muted);cursor:not-allowed}.mtadd{width:100%;margin-top:var(--sp-2)}
@@ -1180,7 +1180,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.14' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.3.15' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -8161,9 +8161,11 @@ function mtCell(s, i, m, j) {
   const g = S.mt, w = g.kind === 'water', src = w ? g.ph[m.k] : m.photo && m.photo.src, nm = h((s.name || '매장 ' + (i + 1)) + ' ' + (w ? (m.t || '계량기 ' + (j + 1)) : '검침값')), warn = mtWarn(m), u = mtUsage(m);
   const phMsg = !src ? '사진이 입력되지 않았습니다' : (!w && m.photo && !m.photo.id ? '사진이 저장되지 않았습니다' : '');
   const pickCam = '<button type="button" class="btn dfbt dfcam" onclick="mtCamOpen(' + i + ',' + j + ')">' + ICON.cam + ' 카메라</button>';
+  const pickFile = '<label class="btn dfbt mtfile">' + ICON.folder + ' 파일첨부<input type="file" accept="image/*" hidden onclick="mtPosSave()" onchange="mtPhoto(' + i + ',' + j + ',this)"></label>';
   const fileIn = '<input type="file" id="mtf-' + i + '-' + j + '" accept="image/*" capture="environment" hidden onchange="mtPhoto(' + i + ',' + j + ',this)">';
-  const phBox = '<div class="whim dfph' + (phMsg ? ' no-photo' : '') + '">' + (src ? '<img src="' + h(src) + '" alt="' + nm + ' 사진" onclick="mtAsk(' + i + ',' + j + ')">' : pickCam) + '</div>' + fileIn +
-    (src ? '<div class="whbs">' + pickCam + '<button class="btn sm mtphdel" onclick="mtRmPhoto(' + i + ',' + j + ')" aria-label="' + nm + ' 사진 지우기">삭제</button></div>' : '') +
+  const emptyPick = w ? pickCam : '<div class="mtcam-row">' + pickCam + pickFile + '</div>';
+  const phBox = '<div class="whim dfph' + (phMsg ? ' no-photo' : '') + '">' + (src ? '<img src="' + h(src) + '" alt="' + nm + ' 사진" onclick="mtAsk(' + i + ',' + j + ')">' : emptyPick) + '</div>' + fileIn +
+    (src ? '<div class="whbs">' + pickCam + (!w ? pickFile : '') + '<button class="btn sm mtphdel" onclick="mtRmPhoto(' + i + ',' + j + ')" aria-label="' + nm + ' 사진 지우기">삭제</button></div>' : '') +
     (phMsg ? '<small class="mtph-warn" role="status">' + phMsg + '</small>' : '');
   const inp = (f, label) => '<input class="inp mtv" data-f="' + f + '" inputmode="decimal" maxlength="12" placeholder="' + label + '" aria-label="' + nm + ' ' + label + '" value="' + h(m[f]) + '" oninput="mtIn(' + i + ',' + j + ',\'' + f + '\',this)"' + (f === 'v' ? ' onblur="mtBlur(' + i + ',' + j + ')"' : '') + '>';
   const curInp = m.broken ? '<input class="inp mtv" data-f="v" aria-label="' + nm + ' 금월" value="고장" disabled>' : inp('v', '금월');
