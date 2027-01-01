@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.4"></script>
-<script>window.WS_VERSION = '0.4.4';</script>
-<script src="offline.js?v=0.4.4"></script>
-<script src="ws-api.js?v=0.4.4"></script>
+<script src="config.js?v=0.4.5"></script>
+<script>window.WS_VERSION = '0.4.5';</script>
+<script src="offline.js?v=0.4.5"></script>
+<script src="ws-api.js?v=0.4.5"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,7 +195,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .back{width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--radius)}
 .ttl{display:flex;flex-direction:column;flex:1 1 150px;min-width:0}
 .ttl small{font-size:var(--size-s);color:var(--muted);white-space:nowrap}
-.ttl b{font-size:var(--size-l)}.ttl .ttlv{margin-left:var(--sp-1);font-size:var(--size-s);font-weight:400;opacity:.7;white-space:nowrap}
+.ttl b{font-size:var(--size-l)}.ttl .ttlv{margin-left:var(--sp-1);font-size:var(--size-s);font-weight:400;opacity:.7;white-space:nowrap}.ttl .ttlv-test{margin-left:4px;font-size:var(--size-s);font-weight:400;color:#DCE6F2;white-space:nowrap}
 /* 좁은 휴대폰: 날짜는 윗줄 전체, 앱 이름·판 번호와 버튼은 아랫줄에 나란히 (겹침 수정) */
 .top-in{row-gap:var(--sp-1)}.top .ttl{display:contents}.top .ttl small{flex:0 0 100%}.top .ttl b{flex:1 1 0;min-width:90px}
 .me{display:inline-flex;align-items:center;height:30px;padding:0 var(--sp-2);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue-d);font-size:var(--size-s);font-weight:500;white-space:nowrap;align-self:flex-end}.me,.me~.btn.sm,.lo-wrap .btn.sm{justify-content:center;min-width:92px;min-height:0;height:30px;padding:0 var(--sp-2)}.lo-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px;align-self:flex-end}.idle-t{font-size:11px;line-height:1.1;color:var(--white);font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
@@ -233,7 +233,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .scmp-foot{padding:var(--sp-3) var(--sp-4);background:var(--tint);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
 .scmp-finfo{font-size:var(--size-s);color:var(--ink)}
 .scmp-fbtns{display:flex;gap:var(--sp-2);flex-wrap:wrap}
-.verbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:2px 2px;font-size:var(--size-s);color:var(--sub)}
+.verbar{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);padding:2px 2px;font-size:var(--size-s);color:var(--sub)}
 .verbar-r{display:flex;align-items:center;gap:6px}
 .verbar-live{height:34px;padding:0 10px;border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--navy);font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .verbar-live:hover{background:var(--tint)}
@@ -270,7 +270,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .opbtn b{display:block;font-size:var(--size-m);color:var(--ink)}.opbtn small{display:block;font-size:11px;color:var(--sub)}
 .opbtn.on{background:var(--navy);color:var(--white)}.opbtn.on b,.opbtn.on small{color:var(--white)}
 .opbtn.locked{border-color:var(--line);background:var(--tint);color:var(--muted);cursor:not-allowed}.opbtn.locked b{color:var(--sub)}
-.optag{padding:2px 6px;border:1px solid var(--navy);border-radius:var(--radius);color:var(--navy);background:var(--tint);font-size:11px;font-weight:700;white-space:nowrap}
+.optag{padding:2px 6px;border:1px solid var(--navy);border-radius:var(--radius);color:var(--navy);background:var(--tint);font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0}
 .optag.err{border-color:var(--error);color:var(--error);background:var(--white)}
 .optag.hot{background:var(--navy);color:var(--white);border-color:var(--navy)}
 .optag.dash{background:var(--white);color:var(--navy);border-style:dashed}
@@ -1148,7 +1148,7 @@ select.lgin{text-align:center;padding:0}
 .map-riskbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--white);border-bottom:2px solid var(--error);font-size:12px;color:var(--ink)}
 .map-riskbar b{color:var(--error)}
 .fr-card{border-color:var(--navy);margin-bottom:var(--sp-2)}
-.fr-lv{display:inline-block;padding:1px 6px;border:1px solid var(--navy);border-radius:var(--radius);font-size:11px;font-weight:700;color:var(--navy);background:var(--white);margin-right:6px}
+.fr-lv{display:inline-block;padding:1px 6px;border:1px solid var(--navy);border-radius:var(--radius);font-size:11px;font-weight:700;color:var(--navy);background:var(--white);margin-right:6px;white-space:nowrap;flex-shrink:0}
 .fr-lv.hi{border-color:var(--error);color:var(--error)}
 .rep-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:var(--sp-3)}
 @media (min-width:640px){.rep-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1164,16 +1164,16 @@ select.lgin{text-align:center;padding:0}
 .lb-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:768px){.lb-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .lb-kpi{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:var(--white)}
-.lb-kpi small{display:block;font-size:12px;color:var(--sub)}
+.lb-kpi small{display:block;font-size:14px;font-weight:700;color:var(--navy)}
 .lb-kpi b{display:block;font-size:24px;color:var(--navy);margin-top:4px}
 .lb-kpi b.err{color:var(--error)}
 .lb-sum{border:1px solid var(--navy);border-radius:var(--radius);background:var(--tint);padding:12px 14px}
 .lb-sum-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.lb-sum-hd b{font-size:13px;color:var(--navy)}
+.lb-sum-hd b{font-size:15px;color:var(--navy)}
 .lb-sum-grid{display:grid;grid-template-columns:1fr;gap:8px}
 @media (min-width:768px){.lb-sum-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .lb-sum-item{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);padding:10px 12px}
-.lb-sum-item small{display:block;font-size:11px;color:var(--sub);font-weight:700}
+.lb-sum-item small{display:block;font-size:13px;color:var(--navy);font-weight:700}
 .lb-sum-item b{display:block;font-size:13px;color:var(--ink);margin-top:3px}
 .lb-sum-item span{display:block;font-size:12px;color:var(--sub);margin-top:2px}
 .lb-sum-item span.err{color:var(--error);font-weight:700}
@@ -1184,6 +1184,8 @@ select.lgin{text-align:center;padding:0}
 .lb-acc-hd .l{display:flex;align-items:center;gap:8px}
 .lb-acc-bd{border-top:1px solid var(--line2);background:var(--white)}
 .lb-acc-bd .strow{padding-left:22px}
+.dialog-back{z-index:260}
+.toast{z-index:300}
 /* 2단계 개선(6·8번): 열화상 R·S·T·N · 매장 통합 폴더 */
 .p2-leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;font-weight:600}
 .p2-leg span{display:inline-flex;align-items:center;gap:5px}
@@ -1256,7 +1258,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.4' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.5' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1402,11 +1404,11 @@ const PARENT = { inspect: 'main', fire: 'inspect', eh: 'inspect', thtrend: 'insp
 function back() { if (S.view === 'pdf') return go((S.pdf && S.pdf.from) || 'main'); if (S.view === 'mt') return mtBack(); if (S.view === 'csck') return csLeave(); if (S.view === 'risk' && S.rk && S.rk.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'wh' && S.wh && (S.wh.d.dirty || S.wh.n.dirty || S.wh.r.dirty) && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'df' && S.df && S.df.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'nw' && !nwLeaveOk()) return; if (S.view === 'log' && !lgLeaveOk()) return; if (S.view === 'ahu' && !ahuLeaveOk()) return; if ((S.view === 'clim' || S.view === 'use') && !clLeaveOk()) return; if (S.view === 'rep') return repBack(); if (S.view === 'uhr') return uhBack(); if (S.view === 'tbm' && S.tbm && S.tbm.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; go(PARENT[S.view] || 'main'); }
 
 function topbar(sub, title) {
-  const u = S.user || {}, ver = title === '업무지원' ? '' : (window.WS_VERSION || S.ver);   // 메인 상단 제목에는 버전 숫자 미표시
+  const u = S.user || {}, v = window.WS_VERSION || S.ver, isMain = title === '업무지원', ver = isMain ? '' : v;
   const idleHtml = (typeof isPcIdleTarget === 'function' && isPcIdleTarget() && S.token && S.user)
     ? '<span class="idle-t" id="idleTime" aria-label="자동 로그아웃 남은 시간">' + idleText() + '</span>' : '';
   return '<header class="top"><div class="top-in">' +
-    '<div class="ttl"><small>' + h(sub) + '</small><b>' + h(title) + (ver ? '<span class="ttlv">v' + h(ver) + '</span>' : '') + '</b></div>' +
+    '<div class="ttl"><small>' + h(sub) + '</small><b>' + h(title) + (isMain ? '<span class="ttlv-test"> - Test ver' + (v ? ' v' + h(v) : '') + '</span>' : (ver ? '<span class="ttlv">v' + h(ver) + '</span>' : '')) + '</b></div>' +
     '<span class="me">' + h(u.name) + ' · ' + h(u.part) + '</span>' +
     (window.WS_OFFLINE ? WS_OFFLINE.chip() : '') +   // 「저장 대기 n건」 (오프라인 임시 저장, 결정 222) — 없으면 숨김
     '<span class="lo-wrap">' + idleHtml + '<button class="btn sm" onclick="logoutAsk()">로그아웃</button></span>' +
@@ -1570,11 +1572,11 @@ function afterLogin() {
   try { const u = new URL(a, location.href); if (u.origin === location.origin && /\/eq\.html$/.test(u.pathname) && /^[2-9a-km-np-z]{12}$/.test(u.searchParams.get('eq') || '')) { location.href = u.href; return true; } } catch (e) {}
   return false;
 }
-function loggedIn(r, via) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; S.bioAutoSkip = false; S.bioAutoTried = false; if (r.user && r.user.staff_id) { S.loginStaff = r.user.staff_id; store('ws_last_staff', r.user.staff_id); S.bioPrompt = (via !== 'bio') && isMobileBioCapable() && !bioHasLocal(r.user.staff_id) && !store('ws_bio_dismiss_' + r.user.staff_id); } S.pin = ''; S.sign = null; idleStart(); }
+function loggedIn(r, via) { S.token = r.token; store('ws_token', r.token); SHELL.set(r.token); S.user = r.user; S.bioAutoSkip = false; S.bioAutoTried = false; if (r.user && r.user.staff_id) { S.loginStaff = r.user.staff_id; store('ws_last_staff', r.user.staff_id); S.bioPrompt = (via !== 'bio') && isMobileBioCapable() && !bioHasLocal(r.user.staff_id) && !store('ws_bio_dismiss_' + r.user.staff_id); } S.pin = ''; S.sign = null; idleStart(); if (typeof wsCheckVersionOnLogin === 'function') wsCheckVersionOnLogin(); }
 const OFFMSG = '이 기기에 저장했습니다. 신호가 잡히면 자동으로 보냅니다';   // 서버에 들어가기 전에는 「저장되었습니다」라고 하지 않음 (결정 222)
 function logoutAsk() { if (window.WS_OFFLINE && WS_OFFLINE.count() && !confirm('아직 전송되지 않은 저장 대기 ' + WS_OFFLINE.count() + '건이 있습니다. 로그아웃해도 이 기기에 남아 있다가, 본인이 다시 로그인하면 보냅니다. 로그아웃할까요?')) return; logout(); }
 if (window.WS_OFFLINE) { WS_OFFLINE.tokenFn = () => S.token; WS_OFFLINE.onSent = n => toast('저장 대기 ' + n + '건을 전송했습니다'); }
-function logout(expired) { idleStop(); arcStop(); const last = store('ws_last_staff') || (S.user && S.user.staff_id) || S.loginStaff || ''; if (last) store('ws_last_staff', last); S.loginStaff = last; S.bioAutoSkip = expired === undefined; S.bioAutoTried = false; store('ws_token', null); store('ws_main', null); SHELL.set(''); bootSeq++; S.token = ''; S.user = null; S.sign = null; S.pin = ''; S.view = 'login'; histReset(); render(); if (expired === 'idle') { const m = '10분간 입력이 없어 자동 로그아웃되었습니다.'; if ($('pinMsg')) $('pinMsg').textContent = m; toast(m); } else if (expired === true) toast('다시 로그인해 주세요.'); }
+function logout(expired) { idleStop(); arcStop(); if (expired === 'idle') store('ws_idle_logout', '1'); const last = store('ws_last_staff') || (S.user && S.user.staff_id) || S.loginStaff || ''; if (last) store('ws_last_staff', last); S.loginStaff = last; S.bioAutoSkip = expired === undefined; S.bioAutoTried = false; store('ws_token', null); store('ws_main', null); SHELL.set(''); bootSeq++; S.token = ''; S.user = null; S.sign = null; S.pin = ''; S.view = 'login'; histReset(); render(); if (expired === 'idle') { const m = '10분간 입력이 없어 자동 로그아웃되었습니다.'; if ($('pinMsg')) $('pinMsg').textContent = m; toast(m); } else if (expired === true) toast('다시 로그인해 주세요.'); }
 
 /* ── PC 10분 무입력 자동 로그아웃 (결정 482) — 마우스 PC 화면에서만 동작, 휴대폰·태블릿은 미적용 ── */
 const IDLE_DEFAULT_MS = 10 * 60 * 1000;
@@ -1699,6 +1701,7 @@ async function boot(fromStart) {
   if (!r.needSign) setTimeout(prefetch, 0);   // 메인이 뜬 뒤 TBM·명일 작업을 뒤에서 미리 받음
   if (!r.needSign) store('ws_main', JSON.stringify({ sid: r.user.staff_id, user: r.user, fire: r.fire, docs: r.docs, menuOff: S.menuOff }));   // 다음 접속 때 먼저 보여 줄 메인 화면
   if (r.needSign) { S.sign = { mode: 'token', name: r.user.name, part: r.user.part, busy: false, msg: '' }; S.view = 'sign'; render(); return; }   // 표는 있는데 오늘 서명이 없음
+  if (typeof wsCheckVersionOnLogin === 'function') wsCheckVersionOnLogin();
   if (afterLogin()) return;
   idleStart();
   arcStart();
@@ -1800,7 +1803,7 @@ function renderMain() {
     csAlertBox + '</div>';
   const gearSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
-    '<div class="verbar"><span><b>Test ver</b>' + (S.ver ? ' v' + h(S.ver) : '') + '</span><span class="verbar-r"><button type="button" class="verbar-live" id="btnLiveBoard" onclick="openLiveBoard()">안전 현황판</button><button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></span></div>' +
+    '<div class="verbar"><span class="verbar-r"><button type="button" class="verbar-live" id="btnLiveBoard" onclick="openLiveBoard()">안전 현황판</button><button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></span></div>' +
     bioCard +
     '<div class="grid6">' +
     t('docs', '서류작업', 'TBM' + (S.docs ? ' · 오늘 서명 ' + S.docs.signs + '명' : ' · 명일 작업 예정'), ICON.docs) +
@@ -1809,6 +1812,7 @@ function renderMain() {
     t('map', '지도', '에비뉴엘 도면', ICON.map) +
     t('cad', 'CAD', '도면 보기 · 올리기', ICON.cad) +   // CAD (WS_CAD.md): 전 직원 열람·업로드. 환경설정에서 끄기 가능 (결정 210)
     (menuOff('mat') ? '' : soon('자재현황', '준비중', ICON.box)) +
+    (menuOff('sugwang') ? '' : '<button type="button" class="tile" onclick="toast(\'수광비 자동입력 기능은 추후 연결 예정입니다.\')"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>연동 예정</small></span></button>') +
     '</div>' + csBtn + mainTodo() + (typeof renderMainOps === 'function' ? renderMainOps() : '') +
     '</div>';
 }
@@ -2676,7 +2680,7 @@ function openLiveBoard() {
     '<div class="lb-body">' +
       '<div class="lb-kpis">' +
         '<div class="lb-kpi"><small>당월 소화기 점검률</small><b>' + firePct + '%</b></div>' +
-        '<div class="lb-kpi"><small>화재 위험 레이더</small><b class="' + (radars.length ? 'err' : '') + '">' + radars.length + '건' + (radars.length ? ' (주의)' : ' (안전)') + '</b></div>' +
+        '<div class="lb-kpi"><small>화재 위험</small><b class="' + (radars.length ? 'err' : '') + '">' + radars.length + '건' + (radars.length ? ' (주의)' : ' (안전)') + '</b></div>' +
         '<div class="lb-kpi"><small>금일 미확인 이상징후</small><b class="' + ((lb.anoCnt || 0) ? 'err' : '') + '">' + (lb.anoCnt || 0) + '건</b></div>' +
         '<div class="lb-kpi"><small>월 종이 서류 절감</small><b>약 ' + (lb.paperSaved || 0) + '장</b></div>' +
       '</div>' +
@@ -2684,7 +2688,7 @@ function openLiveBoard() {
         '<div class="lb-sum-hd"><b>핵심 안전 지표 3대 요약</b><span class="optag">자동 요약</span></div>' +
         '<div class="lb-sum-grid">' +
           '<div class="lb-sum-item"><small>① 당월 소화기 점검률</small><b>' + fireDone + ' / ' + fireTot + '대 완료 (' + firePct + '%)</b><span class="' + (fireRemain ? 'err' : '') + '">' + (fireRemain ? '미점검·이상 ' + fireRemain + '대 확인 필요' : '전 대수 점검 완료') + '</span></div>' +
-          '<div class="lb-sum-item"><small>② 화재 위험 레이더</small><b>' + flKeys.length + '개 층 · 총 ' + radars.length + '건 감지</b><span class="' + (radars.length ? 'err' : '') + '">' + (radars.length ? '위험도 상 ' + hiCnt + '건 · 중 ' + midCnt + '건' : '중첩 위험 매장 없음') + '</span></div>' +
+          '<div class="lb-sum-item"><small>② 화재 위험</small><b>' + flKeys.length + '개 층 · 총 ' + radars.length + '건 감지</b><span class="' + (radars.length ? 'err' : '') + '">' + (radars.length ? '위험도 상 ' + hiCnt + '건 · 중 ' + midCnt + '건' : '중첩 위험 매장 없음') + '</span></div>' +
           '<div class="lb-sum-item"><small>③ 금일 미확인 이상징후</small><b>총 ' + (lb.anoCnt || 0) + '건 ' + ((lb.anoCnt || 0) ? '확인 대기' : '완료') + '</b><span>' + h(anoDesc) + '</span></div>' +
         '</div>' +
       '</div>' +
@@ -9807,10 +9811,14 @@ function wsVerLt(a, b) {
   return false;
 }
 let wsVerLastChk = 0, wsVerReloading = false;
-async function wsCheckVersion() {
+function wsLocalDay() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+async function wsCheckVersion(force) {
   if (!window.WS_API || !window.WS_VERSION || wsVerReloading) return;
   const now = Date.now();
-  if (now - wsVerLastChk < 30000) return;
+  if (!force && now - wsVerLastChk < 30000) return;
   wsVerLastChk = now;
   try {
     const res = await fetch('version.json?t=' + now, { cache: 'no-store' });
@@ -9828,10 +9836,24 @@ async function wsCheckVersion() {
     setTimeout(() => location.reload(), 2000);
   } catch (e) {}
 }
+function wsCheckVersionOnLogin() {
+  if (!window.WS_API || !window.WS_VERSION) return;
+  const today = wsLocalDay();
+  let need = false;
+  if (store('ws_ver_chk_day') !== today) {
+    store('ws_ver_chk_day', today);
+    need = true;
+  }
+  if (typeof isPcIdleTarget === 'function' && isPcIdleTarget() && store('ws_idle_logout') === '1') {
+    store('ws_idle_logout', null);
+    need = true;
+  }
+  if (need) wsCheckVersion(true);
+}
 if (window.WS_API && window.WS_VERSION) {
-  setTimeout(wsCheckVersion, 3000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wsCheckVersion(); });
-  setInterval(wsCheckVersion, 30 * 60 * 1000);
+  setInterval(() => {
+    if (typeof isPcIdleTarget === 'function' && !isPcIdleTarget()) wsCheckVersion();
+  }, 30 * 60 * 1000);
 }
 </script>
 </body>
