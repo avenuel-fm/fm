@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.3"></script>
-<script>window.WS_VERSION = '0.4.3';</script>
-<script src="offline.js?v=0.4.3"></script>
-<script src="ws-api.js?v=0.4.3"></script>
+<script src="config.js?v=0.4.4"></script>
+<script>window.WS_VERSION = '0.4.4';</script>
+<script src="offline.js?v=0.4.4"></script>
+<script src="ws-api.js?v=0.4.4"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1256,7 +1256,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.3' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.4' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -9795,6 +9795,44 @@ function render() {
   if (m && m.user && m.sid === String(S.token).split('.')[0]) { S.user = m.user; S.fire = m.fire; S.docs = m.docs; S.menuOff = m.menuOff || []; S.cached = true; S.view = 'main'; render(); }
   await boot(true);
 })();
+
+function wsVerLt(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    if ((pa[i] || 0) < (pb[i] || 0)) return true;
+    if ((pa[i] || 0) > (pb[i] || 0)) return false;
+  }
+  return false;
+}
+let wsVerLastChk = 0, wsVerReloading = false;
+async function wsCheckVersion() {
+  if (!window.WS_API || !window.WS_VERSION || wsVerReloading) return;
+  const now = Date.now();
+  if (now - wsVerLastChk < 30000) return;
+  wsVerLastChk = now;
+  try {
+    const res = await fetch('version.json?t=' + now, { cache: 'no-store' });
+    if (!res.ok) return;
+    const j = await res.json();
+    const latest = j && j.version ? String(j.version).trim() : '';
+    if (!latest || !wsVerLt(window.WS_VERSION, latest)) return;
+    try {
+      const prev = JSON.parse(sessionStorage.getItem('ws_ver_reloaded') || 'null');
+      if (prev && prev.v === latest && now - prev.at < 30000) return;
+      sessionStorage.setItem('ws_ver_reloaded', JSON.stringify({ v: latest, at: now }));
+    } catch (e) {}
+    wsVerReloading = true;
+    toast('새 버전(v' + latest + ')으로 업데이트되었습니다. 2초 후 자동으로 새로고침합니다…');
+    setTimeout(() => location.reload(), 2000);
+  } catch (e) {}
+}
+if (window.WS_API && window.WS_VERSION) {
+  setTimeout(wsCheckVersion, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wsCheckVersion(); });
+  setInterval(wsCheckVersion, 30 * 60 * 1000);
+}
 </script>
 </body>
 </html>
