@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.11"></script>
-<script>window.WS_VERSION = '0.4.11';</script>
-<script src="offline.js?v=0.4.11"></script>
-<script src="ws-api.js?v=0.4.11"></script>
+<script src="config.js?v=0.4.12"></script>
+<script>window.WS_VERSION = '0.4.12';</script>
+<script src="offline.js?v=0.4.12"></script>
+<script src="ws-api.js?v=0.4.12"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,6 +246,10 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile{background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:60px;cursor:pointer;text-align:left}
 .tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d);font-size:20px;line-height:1}
 .row .ico{font-size:22px;line-height:1}
+.sub-sort-list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.sub-grip{display:inline-flex;align-items:center;justify-content:center;width:24px;min-height:40px;margin-left:-4px;color:var(--sub);font-size:18px;letter-spacing:-2px;line-height:1;cursor:grab;flex:none;user-select:none;-webkit-user-select:none;touch-action:none}
+.sub-grip:active{cursor:grabbing;color:var(--navy)}
+.row.dragging{background:var(--tint);border:2px solid var(--navy);opacity:.9}
 .cs-ico{font-size:18px;line-height:1;flex-shrink:0}
 .opbtn-l{display:flex;align-items:center;gap:8px;min-width:0}
 .opbtn-ico{font-size:18px;flex-shrink:0;line-height:1}
@@ -1263,7 +1267,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.11' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.12' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2135,8 +2139,74 @@ const menuCanOpen = () => isBoss();
 function subRow(key, fn, bg, col, ico, name, sm, dis) {
   if (menuOff(key) || menuOff(key.split('.')[0])) return '';
   const st = 'background:' + bg + ';color:' + col;
-  if (dis) return '<button class="row" disabled style="opacity:.5;cursor:default"><span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b></span></button>';
-  return '<button class="row" onclick="' + fn + '"><span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b><small>' + sm + '</small></span>' + ICON.chev + '</button>';
+  const grip = '<span class="sub-grip" aria-label="순서 이동" title="드래그하여 순서 변경">⋮⋮</span>';
+  if (dis) return '<button class="row" data-sub-key="' + h(key) + '" disabled style="opacity:.5;cursor:default">' + grip + '<span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b></span></button>';
+  return '<button class="row" data-sub-key="' + h(key) + '" onclick="if(window.__subDragStop)return;' + fn + '">' + grip + '<span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b><small>' + sm + '</small></span>' + ICON.chev + '</button>';
+}
+function subOrderRows(group, items) {
+  const valid = (items || []).filter(x => x && x[1]);
+  let saved = [];
+  try { saved = JSON.parse(store('ws_sub_order_' + group) || '[]'); } catch (e) {}
+  if (Array.isArray(saved) && saved.length) {
+    valid.sort((a, b) => {
+      const ia = saved.indexOf(a[0]), ib = saved.indexOf(b[0]);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return 0;
+    });
+  }
+  return '<div class="sub-sort-list" data-sub-group="' + h(group) + '">' + valid.map(x => x[1]).join('') + '</div>';
+}
+function mountSubSort() {
+  document.querySelectorAll('.sub-sort-list').forEach(list => {
+    const group = list.getAttribute('data-sub-group');
+    list.querySelectorAll('.sub-grip').forEach(grip => {
+      grip.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+      grip.addEventListener('pointerdown', e => {
+        if (e.button && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const row = grip.closest('.row');
+        if (!row) return;
+        let moved = false;
+        const startY = e.clientY;
+        row.classList.add('dragging');
+        if (grip.setPointerCapture) { try { grip.setPointerCapture(e.pointerId); } catch (err) {} }
+        const onMove = ev => {
+          if (!moved && Math.abs(ev.clientY - startY) > 4) moved = true;
+          const rows = Array.from(list.querySelectorAll(':scope > .row'));
+          for (const target of rows) {
+            if (target === row) continue;
+            const rect = target.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (ev.clientY < mid) {
+              if (target.previousElementSibling !== row) list.insertBefore(row, target);
+              break;
+            }
+            if (target === rows[rows.length - 1] && ev.clientY >= mid) {
+              list.appendChild(row);
+            }
+          }
+        };
+        const onUp = () => {
+          row.classList.remove('dragging');
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (moved) {
+            window.__subDragStop = true;
+            setTimeout(() => { window.__subDragStop = false; }, 250);
+            const order = Array.from(list.querySelectorAll(':scope > .row[data-sub-key]')).map(el => el.getAttribute('data-sub-key'));
+            store('ws_sub_order_' + group, JSON.stringify(order));
+          }
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    });
+  });
 }
 const menuLabel = k => { for (const m of MENU) { if (m[0] === k) return m[1]; const x = (m[2] || []).find(y => m[0] + '.' + y[0] === k); if (x) return x[1]; } return k; };
 async function setMenu(k, on) {
@@ -2416,7 +2486,7 @@ async function staffDel(id) {
 }
 
 /* ── 메인 통합 운영 (1·4·6·7·8번): 교대 인수인계 · 이상징후 유무 · 월말 결산 · 반복고장 · 외주 작업 캘린더 ── */
-let opsActive = null;   // 'handover' | 'anomaly' | 'month' | 'repeat' | null
+let opsActive = 'handover';   // 'handover' | 'anomaly' | 'month' | 'repeat' | null
 let opsShift = '주간';
 let opsHoEdit = false;
 let opsHoHist = false;
@@ -3036,15 +3106,17 @@ function renderMainOps() {
 /* ── 서류작업 (WS_서류작업.md) ── */
 function renderDocs() {
   const n = S.docs ? S.docs.signs : null;
-  const R = (k, fn, bg, col, ico, name, sm) => subRow('docs.' + k, fn, bg, col, ico, name, sm);
+  const R = (k, fn, bg, col, ico, name, sm) => ['docs.' + k, subRow('docs.' + k, fn, bg, col, ico, name, sm)];
   return topbar('업무지원 ›', '서류작업') + '<div class="wrap list">' +
-    R('tbm', 'openTbm()', 'var(--green-bg)', 'var(--green)', '👷', 'TBM', '오늘 서명 ' + (n == null ? '…' : n + '명') + ' · 작업 표 · 사진 · PDF') +
-    R('nw', 'openNw()', 'var(--blue-bg)', 'var(--blue)', '📅', '명일 작업 예정', '내일 작업 입력 · 그림으로 저장') +
-    R('att', 'openAtt()', 'var(--tint)', 'var(--navy)', '🧑‍🤝‍🧑', '출근현황', '근무 스케줄 엑셀 → 날짜별 조직도 · 그림으로 저장') +
-    R('ahu', 'openAhu()', 'var(--blue-bg)', 'var(--blue)', '🌡️', '온습도/공조기/에어커튼 입력', 'AHU 환기온도 11:00 · 16:00 · 매장 온습도 · 가동시간 · 리포트') +
-    R('log', 'openLog()', 'var(--tint)', 'var(--sub)', '📘', '종합업무일지', '에너지 사용량 · 날씨 · 금일작업 · B4 인쇄 (PC)') +
-    R('risk', 'openRw()', 'var(--orange-bg)', 'var(--orange)', '⚠️', '위험작업신청서', '신청서 사진 · 날짜 · 업체 · 위치 · 검색 · 인쇄 A4') +
-    R('work', 'openWh()', 'var(--blue-bg)', 'var(--blue)', '🌗', '주간/야간 작업내역', '작업 전·후 사진 · 사용자재 · 방염서류 · 각서 · 인쇄 A4 · PDF') +
+    subOrderRows('docs', [
+      R('tbm', 'openTbm()', 'var(--green-bg)', 'var(--green)', '👷', 'TBM', '오늘 서명 ' + (n == null ? '…' : n + '명') + ' · 작업 표 · 사진 · PDF'),
+      R('nw', 'openNw()', 'var(--blue-bg)', 'var(--blue)', '📅', '명일 작업 예정', '내일 작업 입력 · 그림으로 저장'),
+      R('att', 'openAtt()', 'var(--tint)', 'var(--navy)', '🧑‍🤝‍🧑', '출근현황', '근무 스케줄 엑셀 → 날짜별 조직도 · 그림으로 저장'),
+      R('ahu', 'openAhu()', 'var(--blue-bg)', 'var(--blue)', '🌡️', '온습도/공조기/에어커튼 입력', 'AHU 환기온도 11:00 · 16:00 · 매장 온습도 · 가동시간 · 리포트'),
+      R('log', 'openLog()', 'var(--tint)', 'var(--sub)', '📘', '종합업무일지', '에너지 사용량 · 날씨 · 금일작업 · B4 인쇄 (PC)'),
+      R('risk', 'openRw()', 'var(--orange-bg)', 'var(--orange)', '⚠️', '위험작업신청서', '신청서 사진 · 날짜 · 업체 · 위치 · 검색 · 인쇄 A4'),
+      R('work', 'openWh()', 'var(--blue-bg)', 'var(--blue)', '🌗', '주간/야간 작업내역', '작업 전·후 사진 · 사용자재 · 방염서류 · 각서 · 인쇄 A4 · PDF')
+    ]) +
     '</div>';
 }
 /* 미리 받기 (결정 78): 메인이 뜬 뒤 자주 여는 화면 내용을 뒤에서 받아 두고, 열 때 바로 보여 준 뒤 새로 받음 */
@@ -4366,19 +4438,21 @@ async function atUpSave() {
 
 /* ── 점검 ── */
 function renderInspect() {
-  const R = (k, fn, bg, col, ico, name, sm, dis) => subRow('inspect.' + k, fn, bg, col, ico, name, sm, dis);
+  const R = (k, fn, bg, col, ico, name, sm, dis) => ['inspect.' + k, subRow('inspect.' + k, fn, bg, col, ico, name, sm, dis)];
   return topbar('업무지원 ›', '점검') + '<div class="wrap list">' +
-    R('fire', "go('fire')", 'var(--blue-bg)', 'var(--blue)', '🧯', '소화기/소화전/공기호흡기 점검', 'QR 관리 · 월별 점검 현황') +
-    R('eh', 'openEh()', 'var(--orange-bg)', 'var(--orange)', '🔌', '전열필증', '층·매장별 전열기기 관리 · 신고필증' + (CAN_PRINT ? ' 출력' : ' (출력은 PC에서)')) +
-    R('thermal', 'openThermal()', 'var(--blue-bg)', 'var(--blue)', '📷', '열화상 리포트 자동 작성', 'FLIR 열화상 사진 → 점검 보고서(.atr) · PC 전용', !thCanOpen()) +
-    (window.WS_API ? R('thtrend', 'openThTrend()', 'var(--blue-bg)', 'var(--blue)', '📈', '열화상 R·S·T·N 온도 추이', '상간 온도 비교 그래프 · FLIR/PDF 비교표') : '') +
-    R('meter', 'openMeter()', 'var(--blue-bg)', 'var(--blue)', '⏲️', '계량기 검침', '전기 · 수도 수검침 · 월말') +
-    R('cs', 'openCs()', 'var(--green-bg)', 'var(--green)', '⛑️', '공사장 점검', '공사 현장 안전 순찰 · 사진 · 날짜별 현장별 PDF') +
-    R('defect', 'openDf()', 'var(--green-bg)', 'var(--green)', '🛠️', '매장 하자 점검', '현장·하자내용 · 사진 · 서명 · 인쇄 A4 · PDF') +
-    (window.WS_API ? R('stfolder', 'openStFolder()', 'var(--green-bg)', 'var(--green)', '📁', '매장별 통합 디지털 폴더', '도면협의서 · 공사장 · 하자 · 도면파일 한 곳에 모아보기') : '') +
-    (window.WS_API ? R('nearmiss', 'openNearMiss()', 'var(--orange-bg)', 'var(--orange)', '🚨', '아차사고 제보 · 사례집', '현장 위험 10초 제보 · Before/After 개선 사례') : '') +
-    (window.WS_API ? R('eqcard', 'openEqCard()', 'var(--blue-bg)', 'var(--blue)', '🏷️', '핵심 설비 QR 이력카드', '공조기 · 펌프 · 변압기 제원·수리·열화상 조회') : '') +
-    R('storecmp', 'openScmp()', 'var(--blue-bg)', 'var(--blue)', '🔍', '매장명 비교·수정', '지도 엑셀 · 전열필증 · 열화상 매장명 대조 및 수정 · PC 전용') +
+    subOrderRows('inspect', [
+      R('fire', "go('fire')", 'var(--blue-bg)', 'var(--blue)', '🧯', '소화기/소화전/공기호흡기 점검', 'QR 관리 · 월별 점검 현황'),
+      R('eh', 'openEh()', 'var(--orange-bg)', 'var(--orange)', '🔌', '전열필증', '층·매장별 전열기기 관리 · 신고필증' + (CAN_PRINT ? ' 출력' : ' (출력은 PC에서)')),
+      R('thermal', 'openThermal()', 'var(--blue-bg)', 'var(--blue)', '📷', '열화상 리포트 자동 작성', 'FLIR 열화상 사진 → 점검 보고서(.atr) · PC 전용', !thCanOpen()),
+      (window.WS_API ? R('thtrend', 'openThTrend()', 'var(--blue-bg)', 'var(--blue)', '📈', '열화상 R·S·T·N 온도 추이', '상간 온도 비교 그래프 · FLIR/PDF 비교표') : null),
+      R('meter', 'openMeter()', 'var(--blue-bg)', 'var(--blue)', '⏲️', '계량기 검침', '전기 · 수도 수검침 · 월말'),
+      R('cs', 'openCs()', 'var(--green-bg)', 'var(--green)', '⛑️', '공사장 점검', '공사 현장 안전 순찰 · 사진 · 날짜별 현장별 PDF'),
+      R('defect', 'openDf()', 'var(--green-bg)', 'var(--green)', '🛠️', '매장 하자 점검', '현장·하자내용 · 사진 · 서명 · 인쇄 A4 · PDF'),
+      (window.WS_API ? R('stfolder', 'openStFolder()', 'var(--green-bg)', 'var(--green)', '📁', '매장별 통합 디지털 폴더', '도면협의서 · 공사장 · 하자 · 도면파일 한 곳에 모아보기') : null),
+      (window.WS_API ? R('nearmiss', 'openNearMiss()', 'var(--orange-bg)', 'var(--orange)', '🚨', '아차사고 제보 · 사례집', '현장 위험 10초 제보 · Before/After 개선 사례') : null),
+      (window.WS_API ? R('eqcard', 'openEqCard()', 'var(--blue-bg)', 'var(--blue)', '🏷️', '핵심 설비 QR 이력카드', '공조기 · 펌프 · 변압기 제원·수리·열화상 조회') : null),
+      R('storecmp', 'openScmp()', 'var(--blue-bg)', 'var(--blue)', '🔍', '매장명 비교·수정', '지도 엑셀 · 전열필증 · 열화상 매장명 대조 및 수정 · PC 전용')
+    ]) +
     '</div>';
 }
 
@@ -4573,9 +4647,11 @@ function renderFire() {
     '<div class="card" style="padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)"><div style="display:flex;justify-content:space-between;font-size:var(--size-m)"><span style="color:var(--muted)">이번 달 점검</span><span><b style="color:var(--green)">' + done + '</b> / ' + c.total + '대</span></div>' +
     '<div class="bar" style="height:8px"><span style="width:' + pct + '%;background:var(--green)"></span></div></div>' +
     periodBanner(st, c) + eqNotice() +
-    '<button class="row" onclick="openQr()"><span class="ico" style="background:var(--blue-bg);color:var(--blue);width:48px;height:48px">🏷️</span><span class="fname"><b style="font-size:var(--size-m)">소화기/소화전/공기호흡기 QR 관리</b></span>' + ICON.chev + '</button>' +
-    '<button class="row" onclick="openStatus()"><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">🏪</span><span class="fname"><b style="font-size:var(--size-m)">매장별 소화기 점검 현황</b></span>' + ICON.chev + '</button>' +
-    '<button class="row" onclick="openHyd()"><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">🚒</span><span class="fname"><b style="font-size:var(--size-m)">공용부 소화기/소화전/공기호흡기 점검 현황</b></span>' + ICON.chev + '</button>' +
+    subOrderRows('fire', [
+      ['fire.qr', '<button class="row" data-sub-key="fire.qr" onclick="if(window.__subDragStop)return;openQr()"><span class="sub-grip" aria-label="순서 이동" title="드래그하여 순서 변경">⋮⋮</span><span class="ico" style="background:var(--blue-bg);color:var(--blue);width:48px;height:48px">🏷️</span><span class="fname"><b style="font-size:var(--size-m)">소화기/소화전/공기호흡기 QR 관리</b></span>' + ICON.chev + '</button>'],
+      ['fire.status', '<button class="row" data-sub-key="fire.status" onclick="if(window.__subDragStop)return;openStatus()"><span class="sub-grip" aria-label="순서 이동" title="드래그하여 순서 변경">⋮⋮</span><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">🏪</span><span class="fname"><b style="font-size:var(--size-m)">매장별 소화기 점검 현황</b></span>' + ICON.chev + '</button>'],
+      ['fire.hyd', '<button class="row" data-sub-key="fire.hyd" onclick="if(window.__subDragStop)return;openHyd()"><span class="sub-grip" aria-label="순서 이동" title="드래그하여 순서 변경">⋮⋮</span><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">🚒</span><span class="fname"><b style="font-size:var(--size-m)">공용부 소화기/소화전/공기호흡기 점검 현황</b></span>' + ICON.chev + '</button>']
+    ]) +
     '</div>';
 }
 /* ── ③ 공용부 소화기/소화전/공기호흡기 점검 현황 (결정 224 · 230, supabase/23_fire_equip.sql) ──
@@ -9889,6 +9965,7 @@ function render() {
     html = h2 !== html ? h2 : html + '<div class="wrap backbar"><button class="btn big" onclick="back()">' + ICON.back + '뒤로</button></div>';
   }
   $('app').innerHTML = html;
+  if (['docs', 'inspect', 'fire'].includes(S.view) && typeof mountSubSort === 'function') mountSubSort();
   if (S.view === 'spec' && S.sp && S.sp.boot) spDraw();
   if (S.view === 'qr') { drawQrs(); qrMarkPartial(); }
   if (S.view === 'sign') mountSign();
