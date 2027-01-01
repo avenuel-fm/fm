@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="../apps.js"></script>
   <script src="config.js"></script>
-  <script>window.DW_VERSION = '1.9.12';</script>
+  <script>window.DW_VERSION = '1.9.13';</script>
   <script src="dw-api.js"></script>
   <title>잠실점 에비뉴엘 도면협의</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -911,6 +911,14 @@ img,svg,video,canvas{max-width:100%}
 .pin-dot.mini{width:18px;height:18px;margin:-9px 0 0 -9px;font-size:11px;pointer-events:none}
 .plan-editor-box{border:2px solid var(--navy);border-radius:var(--radius);padding:var(--sp-3);margin-top:var(--sp-3);background:var(--white)}
 .plan-editor-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-2);flex-wrap:wrap}
+
+/* v1.9.13: 소장 전용 사용자 관리 목록 */
+.user-list{border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
+.user-row{padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
+.user-row:last-child{border-bottom:0}
+.user-info{display:flex;flex-direction:column;gap:4px}
+.user-title{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.user-acts{display:flex;gap:var(--sp-2)}
 </style>
 <style>
 /* 어두운 화면 (결정 98): 화면만 색을 뒤집고 사진·서명·QR은 되돌림. 인쇄·저장 이미지는 그대로 흰 바탕 */
@@ -1344,6 +1352,7 @@ var GuideIndexer = (function () {
       '<div class="gear-bd">' +
       '<button type="button" class="btn gear-item" data-act="gearSync">' + ICON.refresh + '<span>' + (S.boot.sb ? '다시 불러오기 (동기화)' : '구글시트 동기화') + '</span><span class="gear-sub">' + esc(S.syncedAt) + '</span></button>' +
       '<button type="button" class="btn gear-item" data-act="gearGuide">' + ICON.doc + '<span>지침 관리</span></button>' +
+      (S.auth && S.auth.role === '소장' ? '<button type="button" class="btn gear-item" data-act="gearUsers"><span>사용자 관리</span><span class="gear-sub">소장 전용</span></button>' : '') +
       '<button type="button" class="btn gear-item theme-btn" onclick="toggleTheme()">' + themeLabel() + '</button>' +
       '</div></aside></div>';
     var ov = $('.gear-ov', layer), close = function () { document.removeEventListener('keydown', onKey); closeModal(); };
@@ -1353,14 +1362,104 @@ var GuideIndexer = (function () {
     $('#gearX').onclick = close;
     $('[data-act="gearSync"]', layer).onclick = function () { close(); openDashboard().then(function () { toast('최신 내용으로 불러왔습니다'); }); };
     $('[data-act="gearGuide"]', layer).onclick = function () { close(); openGuideAdmin(); };
+    var gu = $('[data-act="gearUsers"]', layer);
+    if (gu) gu.onclick = function () { close(); openUsers(); };
     requestAnimationFrame(function () { ov.classList.add('open'); });
+  }
+
+  function openUsers() {
+    if (!S.auth || S.auth.role !== '소장') { toast('소장만 사용자를 관리할 수 있습니다.', true); return Promise.resolve(); }
+    S.view = 'users'; dwHistSync('users'); closeGuide();
+    loading('사용자 목록을 불러오는 중…');
+    return api('apiListUsers', S.auth).then(function (list) {
+      S.users = Array.isArray(list) ? list : [];
+      if (S.view === 'users') renderUsers();
+    }).catch(function (e) { toast(errMsg(e), true); openDashboard(); });
+  }
+
+  function renderUsers() {
+    var list = S.users || [];
+    var chiefCnt = list.filter(function (u) { return u.role === '소장'; }).length;
+    app.innerHTML =
+      '<header class="topbar"><div class="topbar-in">' +
+      '<div class="tb-title"><div><div class="t1">설정 › 소장 전용</div><div class="t2">사용자 관리</div></div></div>' +
+      '<div class="tb-actions"><button type="button" class="btn sm" data-act="dash">대시보드</button></div>' +
+      '</div></header>' +
+      '<div class="wrap" style="padding-bottom:84px">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;padding-bottom:var(--sp-3);border-bottom:1px solid var(--line)">' +
+      '<div><h1 style="margin:0;font-size:var(--size-xl);font-weight:600">사용자 목록 (' + list.length + '명)</h1>' +
+      '<div class="small muted" style="margin-top:var(--sp-1)">사용자를 추가하거나 이름·권한·PIN 번호를 편집·삭제할 수 있습니다.</div></div>' +
+      '<button type="button" class="btn pri" id="btnAddUser">+ 사용자 추가</button></div>' +
+      '<div class="user-list">' +
+      (list.length ? list.map(function (u) {
+        var lockDel = u.role === '소장' && chiefCnt <= 1;
+        return '<div class="user-row"><div class="user-info"><div class="user-title"><b>' + esc(u.name) + '</b>' +
+          '<span class="' + (u.role === '소장' ? 'state-filled' : 'state-outlined') + '">' + esc(u.role) + '</span></div>' +
+          '<div class="small muted">PIN 설정됨 · 로그인 시 역할 자동 인식</div></div>' +
+          '<div class="user-acts"><button type="button" class="btn sm" data-uedit="' + esc(u.id) + '">편집</button>' +
+          '<button type="button" class="btn sm del" data-udel="' + esc(u.id) + '"' + (lockDel ? ' disabled title="최소 1명의 소장이 필요합니다"' : '') + '>삭제</button></div></div>';
+      }).join('') : '<div class="empty">등록된 사용자가 없습니다.</div>') +
+      '</div></div>' +
+      '<div class="backbar no-print"><button type="button" class="btn big" data-act="dash">' + ICON.back + '뒤로</button></div>';
+
+    $('#btnAddUser').onclick = function () { openUserModal(null); };
+    $$('[data-uedit]').forEach(function (b) {
+      b.onclick = function () { var u = list.filter(function (x) { return x.id === b.dataset.uedit; })[0]; if (u) openUserModal(u); };
+    });
+    $$('[data-udel]').forEach(function (b) {
+      b.onclick = function () { var u = list.filter(function (x) { return x.id === b.dataset.udel; })[0]; if (u) deleteUserAsk(u); };
+    });
+  }
+
+  function openUserModal(u) {
+    var isEdit = !!u;
+    layer.innerHTML = '<div class="overlay no-print"><section class="dialog" role="dialog" aria-modal="true">' +
+      '<h3>' + (isEdit ? '사용자 편집' : '사용자 추가') + '</h3>' +
+      '<div style="display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-3)">' +
+      '<div><label class="lbl" for="uName">이름</label><input class="inp" id="uName" type="text" value="' + esc(u ? u.name : '') + '" placeholder="예: 홍길동"></div>' +
+      '<div><label class="lbl" for="uRole">권한</label><select class="inp" id="uRole">' +
+      ['소장', '부소장', '담당자'].map(function (r) { return '<option value="' + r + '"' + ((u ? u.role : '담당자') === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div><label class="lbl" for="uPin">' + (isEdit ? '새 PIN 번호 (변경 시에만 입력)' : 'PIN 번호 (숫자 4자리 이상)') + '</label>' +
+      '<input class="inp" id="uPin" type="password" inputmode="numeric" maxlength="12" placeholder="' + (isEdit ? '비워 두면 기존 PIN 유지' : '예: 1234') + '"></div>' +
+      '<div class="err" id="uErr" style="margin-top:0;min-height:0"></div></div>' +
+      '<div class="acts"><button type="button" class="btn" id="uCancel">취소</button>' +
+      '<button type="button" class="btn pri main-act" id="uSave">' + (isEdit ? '수정 저장' : '추가') + '</button></div></section></div>';
+    var ov = $('.overlay', layer);
+    $('#uCancel').onclick = closeModal;
+    ov.onclick = function (e) { if (e.target === ov) closeModal(); };
+    $('#uSave').onclick = function () {
+      var payload = { id: u ? u.id : '', name: $('#uName').value, role: $('#uRole').value, pin: $('#uPin').value };
+      $('#uSave').disabled = true;
+      api('apiSaveUser', S.auth, payload).then(function (list) {
+        S.users = list; closeModal(); renderUsers();
+        toast(isEdit ? '사용자 정보를 수정했습니다' : '사용자를 추가했습니다');
+      }, function (e) {
+        $('#uSave').disabled = false;
+        $('#uErr').textContent = errMsg(e);
+      });
+    };
+    $('#uName').focus();
+  }
+
+  function deleteUserAsk(u) {
+    dialog({
+      title: '사용자 삭제',
+      body: '<div class="small" style="margin-top:var(--sp-1);line-height:1.6"><b>' + esc(u.name) + '</b> (' + esc(u.role) + ') 사용자를 삭제할까요?<br>삭제하면 해당 PIN으로 더 이상 로그인할 수 없습니다.</div>',
+      actions: [{ label: '취소', value: false }, { label: '삭제', cls: 'del main-act', value: true }]
+    }).then(function (ok) {
+      if (!ok) return;
+      return api('apiDeleteUser', S.auth, u.id).then(function (list) {
+        S.users = list; renderUsers(); toast(u.name + ' 사용자를 삭제했습니다');
+      }, function (e) { toast(errMsg(e), true); });
+    });
   }
 
   function renderDashboard() {
     window.scrollTo(0, 0);
     app.innerHTML =
       '<header class="topbar"><div class="topbar-in">' +
-      '<div class="tb-title" style="flex:1 1 260px"><div><div class="t1">' + esc(S.boot.storeLabel) + ' · 시설팀' + (S.boot.version ? ' · v' + esc(S.boot.version) : '') + '</div><div class="t2">도면협의 대시보드 - ' + esc(S.auth.role) + ' 접속 중</div></div></div>' +
+      '<div class="tb-title" style="flex:1 1 260px"><div><div class="t1">' + esc(S.boot.storeLabel) + ' · 시설팀' + (S.boot.version ? ' · v' + esc(S.boot.version) : '') + '</div><div class="t2">도면협의 대시보드' + (S.auth.role === '담당자' ? '' : ' - ' + esc(S.auth.role) + ' 접속 중') + '</div></div></div>' +
       '<div class="tb-actions">' +
       '<button type="button" class="btn pri" data-act="new">+ 새 도면협의</button>' +
       '<button type="button" class="btn sm" data-act="logout">로그아웃</button>' +
@@ -1676,7 +1775,8 @@ var GuideIndexer = (function () {
     }
     el.innerHTML = '<details class="sendlog"><summary class="hd">' + ICON.mail + ' 최근 변경사항 <span class="c">' + list.length + '건 · 최근 순</span><span class="chev">' + ICON.chev + '</span></summary><ul>' + list.map(function (x) {
       var t = LOG_T[x.t] || [x.t, 'pdf'];
-      var body = esc(x.d || '') + (x.to ? ' → ' + esc(x.to) : '') + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener"' + pvAttr({ name: (S.store && S.store.docNo ? S.store.docNo + '_' : '') + (x.round || '') + '차.pdf', meta: x.d || '', f: x.f || '' }) + '>열기</a>' : '') + (x.by ? ' <span class="who">· ' + esc(x.by) + '</span>' : '');
+      var tn = (S.store && S.store.tenant) || (S.review && S.review.tenant) || '';
+      var body = esc(x.d || '') + (x.to ? ' → ' + esc(x.to) : '') + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener"' + pvAttr({ name: (S.store && S.store.docNo ? S.store.docNo + '_' : '') + (x.round || '') + '차' + (tn ? '_' + tn : '') + '.pdf', meta: x.d || '', f: x.f || '' }) + '>열기</a>' : '') + (x.by ? ' <span class="who">· ' + esc(x.by) + '</span>' : '');
       var m = String(x.at || '').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
       var when = m ? m[2] + '/' + m[3] + ' (' + DOW[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] + ') ' + m[4] : esc(x.at);
       return '<li><span class="dt" title="' + esc(x.at) + '">' + when + '</span><span class="tg ' + t[1] + '">' + t[0] + '</span><span>' + body + '</span></li>';
@@ -5051,7 +5151,8 @@ var GuideIndexer = (function () {
   }
 
   function pdfName() {
-    var base = (S.store ? S.store.docNo : '도면검토서') + '_' + S.round + '차_' + (S.review.tenant || '');
+    var tn = (S.review && S.review.tenant) || (S.store && S.store.tenant) || '';
+    var base = (S.store ? S.store.docNo : '도면검토서') + '_' + S.round + '차' + (tn ? '_' + tn : '');
     return base.replace(/[\\/:*?"<>|]+/g, '_') + '.pdf';
   }
 
@@ -5514,7 +5615,7 @@ var GuideIndexer = (function () {
       return;
     }
     if (S.view === 'edit') { leaveEditor(openDashboard); return; }
-    if (S.view === 'gadmin') { openDashboard(); return; }
+    if (S.view === 'gadmin' || S.view === 'users') { openDashboard(); return; }
   });
   if (typeof MutationObserver !== 'undefined' && layer) {
     new MutationObserver(function () {

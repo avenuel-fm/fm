@@ -191,7 +191,10 @@
     apiGuideRemove: (a, id) => rpc('dw_guide_remove', { p_a: a, p_id: id }),
     apiGuideRemoveArchived: (a, id) => rpc('dw_guide_remove_archived', { p_a: a, p_id: id }),
     apiGuideRename: (a, id, info) => rpc('dw_guide_rename', { p_a: a, p_id: id, p_info: info || {} }),
-    apiGuideCancel: a => rpc('dw_guide_cancel', { p_a: a })
+    apiGuideCancel: a => rpc('dw_guide_cancel', { p_a: a }),
+    apiListUsers: a => rpc('dw_list_users', { p_a: a }),
+    apiSaveUser: (a, u) => rpc('dw_save_user', { p_a: a, p_user: u || {} }),
+    apiDeleteUser: (a, id) => rpc('dw_delete_user', { p_a: a, p_id: String(id || '') })
   };
 
   window.DW_API = {
