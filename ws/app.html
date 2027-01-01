@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.0"></script>
-<script>window.WS_VERSION = '0.4.0';</script>
-<script src="offline.js?v=0.4.0"></script>
-<script src="ws-api.js?v=0.4.0"></script>
+<script src="config.js?v=0.4.1"></script>
+<script>window.WS_VERSION = '0.4.1';</script>
+<script src="offline.js?v=0.4.1"></script>
+<script src="ws-api.js?v=0.4.1"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1167,6 +1167,20 @@ select.lgin{text-align:center;padding:0}
 .lb-kpi small{display:block;font-size:12px;color:var(--sub)}
 .lb-kpi b{display:block;font-size:24px;color:var(--navy);margin-top:4px}
 .lb-kpi b.err{color:var(--error)}
+/* 2단계 개선(6·8번): 열화상 R·S·T·N · 매장 통합 폴더 */
+.p2-leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;font-weight:600}
+.p2-leg span{display:inline-flex;align-items:center;gap:5px}
+.p2-leg i{display:inline-block;width:14px;height:3px}
+.p2-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.p2-tbl th,.p2-tbl td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.p2-tbl th{background:var(--tint);color:var(--navy);font-weight:700}
+.p2-tbl .errtxt{color:var(--error);font-weight:700}
+.p2-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+@media (max-width:640px){.p2-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.p2-step{border:1px solid var(--line);border-radius:var(--radius);padding:6px;text-align:center;font-size:11px;background:var(--white);color:var(--sub)}
+.p2-step.done{background:var(--navy);color:var(--white);border-color:var(--navy);font-weight:700}
+.p2-step.warn{border:2px solid var(--error);color:var(--error);font-weight:700}
+.p2-ftabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .mtmgr-top{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}.mtmgr-top .inp{flex:1;min-width:0}.mtmgr-top .btn{flex:none;padding:0 var(--sp-3)}
 .mtmgr-sec{background:var(--tint);color:var(--navy);font-weight:600;font-size:var(--size-s);padding:6px var(--sp-3);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}.mtmgr-sec:first-child{border-top:0}
 .mtmgr-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line);background:var(--white)}.mtmgr-row:last-child{border-bottom:0}
@@ -1206,7 +1220,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.0' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.1' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1348,7 +1362,7 @@ new MutationObserver(() => {
     else if (!open && histGuard) { histGuard = false; histSkip(); history.back(); }
   } catch (e) {}
 }).observe($('layer'), { childList: true });
-const PARENT = { inspect: 'main', fire: 'inspect', eh: 'inspect', cs: 'inspect', df: 'inspect', meter: 'inspect', mt: 'meter', scmp: 'inspect', csck: 'cs', qr: 'fire', hyd: 'fire', hydfl: 'hyd', status: 'fire', floor: 'status', docs: 'main', set: 'main', risk: 'set', map: 'main', cad: 'main', spec: 'main', tbm: 'docs', nw: 'docs', log: 'docs', rw: 'docs', wh: 'docs', ahu: 'docs', clim: 'docs', use: 'docs', rep: 'docs', kw: 'set', uhr: 'use', att: 'docs', attup: 'att' };
+const PARENT = { inspect: 'main', fire: 'inspect', eh: 'inspect', thtrend: 'inspect', stfolder: 'inspect', cs: 'inspect', df: 'inspect', meter: 'inspect', mt: 'meter', scmp: 'inspect', csck: 'cs', qr: 'fire', hyd: 'fire', hydfl: 'hyd', status: 'fire', floor: 'status', docs: 'main', set: 'main', risk: 'set', map: 'main', cad: 'main', spec: 'main', tbm: 'docs', nw: 'docs', log: 'docs', rw: 'docs', wh: 'docs', ahu: 'docs', clim: 'docs', use: 'docs', rep: 'docs', kw: 'set', uhr: 'use', att: 'docs', attup: 'att' };
 function back() { if (S.view === 'pdf') return go((S.pdf && S.pdf.from) || 'main'); if (S.view === 'mt') return mtBack(); if (S.view === 'csck') return csLeave(); if (S.view === 'risk' && S.rk && S.rk.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'wh' && S.wh && (S.wh.d.dirty || S.wh.n.dirty || S.wh.r.dirty) && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'df' && S.df && S.df.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'nw' && !nwLeaveOk()) return; if (S.view === 'log' && !lgLeaveOk()) return; if (S.view === 'ahu' && !ahuLeaveOk()) return; if ((S.view === 'clim' || S.view === 'use') && !clLeaveOk()) return; if (S.view === 'rep') return repBack(); if (S.view === 'uhr') return uhBack(); if (S.view === 'tbm' && S.tbm && S.tbm.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; go(PARENT[S.view] || 'main'); }
 
 function topbar(sub, title) {
@@ -1769,7 +1783,7 @@ function renderMap() {
   const riskBar = mf
     ? '<div class="map-riskbar"><span><b>화재 위험 포커스 · ' + h(mf.floor || '') + ' ' + h(mf.store || '') + '</b> (' + h((mf.reasons || []).join(' · ')) + ')</span><button type="button" class="btn sm" onclick="S.mapFocus=null;render()">닫기</button></div>'
     : '';
-  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + riskBar + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.142" title="에비뉴엘 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
+  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + riskBar + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.143" title="에비뉴엘 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
     '<button class="btn mapback" onclick="back()">' + ICON.back + '뒤로</button></div>';   // 뒤로는 왼쪽 아래 작은 버튼 (결정 160)
 }
 /** 지도 전체화면: 지도 칸을 화면 가득 + 되면 기기 전체화면 (아이폰은 기기 전체화면이 없어 화면 가득만) */
@@ -1788,7 +1802,8 @@ document.addEventListener('fullscreenchange', () => {   // 기기 뒤로 가기�
   else mapFull(false);
 });
 window.WS_MAP = { full: on => mapFull(on), load: () => call('mapLoad'), save: (k, v, ver) => call('mapSave', k, v, ver), base: (k, v) => call('mapBase', k, v),
-  days: () => call('mapDays'), at: at => call('mapAt', at), restore: day => call('mapRestore', day), mark: b => call('mapMark', b) };   // 기록·되돌리기 (결정 132) · 저장 차수 (결정 382)
+  days: () => call('mapDays'), at: at => call('mapAt', at), restore: day => call('mapRestore', day), mark: b => call('mapMark', b),
+  getRiskFocus: () => S.mapFocus || null };   // 기록·되돌리기 (결정 132) · 저장 차수 (결정 382) · 화재 위험 포커스 연동
 /* ── 시방서 검색 (결정 140, WS_시방서검색.md): 도면협의 지침 검색 자료를 읽기만. 검색 방식은 fm/dw/app.html searchGuide 와 같음 ── */
 const SP_KW = ['방화구획', '방화셔터', '감지기', '방염', '분전반', '스프링클러', '제연'];
 async function openSpec() {
@@ -2371,10 +2386,6 @@ async function loadOpsSummary(ym) {
 }
 
 function opsToggle(k) {
-  const o = S.ops;
-  if (k === 'month' && o && o.monthClose && !o.monthClose.isOpen) {
-    return toast('월말 결산은 매월 말일 4일 전(' + o.monthClose.openDate + ')부터 말일 23:59까지 열립니다');
-  }
   opsActive = opsActive === k ? null : k;
   render();
 }
@@ -2493,7 +2504,13 @@ async function opsAckAnomaly(key) {
 }
 
 function opsOpenMapRisk(floor, store, reasonsStr) {
-  S.mapFocus = { floor: floor || '', store: store || '', reasons: String(reasonsStr || '').split('|').filter(Boolean) };
+  const allRadars = (S.ops && Array.isArray(S.ops.fireRadar)) ? S.ops.fireRadar : [];
+  S.mapFocus = {
+    floor: floor || '',
+    store: store || '',
+    reasons: String(reasonsStr || '').split('|').filter(Boolean),
+    items: allRadars.map(r => ({ floor: r.floor || '', store: r.store || '', level: r.level || '', reasons: Array.isArray(r.reasons) ? r.reasons : [] }))
+  };
   tile('map');
 }
 
@@ -2716,7 +2733,7 @@ function renderOpsPanel() {
         (pendingRows || histRows ? pendingRows + histRows : '<div class="strow"><span class="fname"><small>기록된 이상징후가 없습니다.</small></span></div>') + '</div>';
     }
     const radarCard = radars.length
-      ? '<div class="card fr-card"><div class="card-hd"><span>화재 위험 통합 레이더 (' + radars.length + '건 중첩 감지)</span><span class="optag hot">우선 확인</span></div>' +
+      ? '<div class="card fr-card"><div class="card-hd"><span>소화기 1~5일 미완료 · 화재 위험 체크 (' + radars.length + '곳)</span><span class="optag hot">우선 확인</span></div>' +
         radars.map(fr => '<div class="strow"><span class="fname"><b><span class="fr-lv' + (fr.level === '상' ? ' hi' : '') + '">위험도 ' + h(fr.level) + '</span>' + h(fr.floor) + ' · ' + h(fr.store) + '</b>' +
           '<small>' + h((fr.reasons || []).join(' · ')) + '</small></span>' +
           '<button type="button" class="btn sm" onclick="opsOpenMapRisk(\'' + h(fr.floor) + '\',\'' + h(fr.store) + '\',\'' + h((fr.reasons || []).join('|')) + '\')">지도 보기 ›</button>' +
@@ -2731,12 +2748,15 @@ function renderOpsPanel() {
   }
   if (opsActive === 'month') {
     const mc = o.monthClose || {};
-    const mcRange = mc.openDate ? (h(mc.openDate.slice(5)) + ' ~ ' + h((mc.closeDate || '').slice(5)) + ' 23:59') : '말일 4일 전 ~ 말일 23:59';
+    const cutoff = mc.cutoffDate || mc.closeDate || '';
+    const start = mc.startDate || mc.openDate || '';
+    const mcRange = cutoff ? ('수집 기준일: ' + h(cutoff) + ' (말일 1일 전)') : '매월 말일 1일 전 기준 수집';
+    const rangeSub = (start && cutoff) ? (h(start) + ' ~ ' + h(cutoff) + ' 기준') : '말일 1일 전 기준';
     return '<div class="card"><div class="card-hd"><span>' + h(mc.ym || '') + ' 월말 결산 보고서</span><span class="optag">' + mcRange + '</span></div>' +
-      '<div class="strow"><span class="fname"><b>월간 안전·예방 성과 보고서 (PDF)</b><small>점검률 · 위험시정 · 종이절감 경영진 보고용</small></span><button type="button" class="btn sm pri" onclick="openMonthlyReport()">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>수도계량기 검침표 (PDF)</b><small>저장 매장 ' + (mc.water || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'water\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>전기계량기 검침 (엑셀)</b><small>저장 매장 ' + (mc.elec || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'elec\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>이번 달 AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div></div>';
+      '<div class="strow"><span class="fname"><b>월간 안전·예방 성과 보고서 (PDF)</b><small>' + rangeSub + ' · 점검률 · 위험시정 · 종이절감</small></span><button type="button" class="btn sm pri" onclick="openMonthlyReport()">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>수도계량기 검침표 (PDF)</b><small>' + rangeSub + ' · 저장 매장 ' + (mc.water || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'water\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>전기계량기 검침 (엑셀)</b><small>' + rangeSub + ' · 저장 매장 ' + (mc.elec || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'elec\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>' + rangeSub + ' · AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div></div>';
   }
   if (opsActive === 'repeat') {
     const top = o.repeatTop5 || [];
@@ -2752,13 +2772,12 @@ function renderMainOps() {
   const o = S.ops;
   const anoN = (o && Array.isArray(o.anomalies) ? o.anomalies.length : 0) + (o && Array.isArray(o.fireRadar) ? o.fireRadar.length : 0);
   const mc = (o && o.monthClose) || {};
-  const mcLocked = o ? !mc.isOpen : true;
-  const mcBadge = mcLocked ? '<span class="optag lock">' + h((mc.openDate || '마지막주 화').slice(5)) + '</span>' : '<span class="optag">오픈됨</span>';
+  const mcBadge = '<span class="optag">' + (mc.cutoffDate ? h(mc.cutoffDate.slice(5)) + ' 기준' : '상시 열람') + '</span>';
 
   const opsBtns = '<div class="ops4">' +
     '<button type="button" class="opbtn' + (opsActive === 'handover' ? ' on' : '') + '" onclick="opsToggle(\'handover\')"><span><b>교대 인수인계</b><small>주·야간 브리핑</small></span><span class="optag">오늘</span></button>' +
-    '<button type="button" class="opbtn' + (opsActive === 'anomaly' ? ' on' : '') + '" onclick="opsToggle(\'anomaly\')"><span><b>이상징후 유무</b><small>교차 감지 알림</small></span><span class="optag' + (anoN ? ' err' : '') + '">' + anoN + '건</span></button>' +
-    '<button type="button" class="opbtn' + (opsActive === 'month' ? ' on' : '') + (mcLocked ? ' locked' : '') + '" onclick="opsToggle(\'month\')"><span><b>월말 결산</b><small>말일 4일 전~말일</small></span>' + mcBadge + '</button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'anomaly' ? ' on' : '') + '" onclick="opsToggle(\'anomaly\')"><span><b>이상징후 유무</b><small>소화기 미완료·위험도</small></span><span class="optag' + (anoN ? ' err' : '') + '">' + anoN + '건</span></button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'month' ? ' on' : '') + '" onclick="opsToggle(\'month\')"><span><b>월말 결산</b><small>상시 열람 · 말일 1일 전</small></span>' + mcBadge + '</button>' +
     '<button type="button" class="opbtn' + (opsActive === 'repeat' ? ' on' : '') + '" onclick="opsToggle(\'repeat\')"><span><b>반복고장</b><small>90일 TOP 5</small></span><span class="optag">조회</span></button>' +
     '</div>';
 
@@ -4143,9 +4162,11 @@ function renderInspect() {
     R('fire', "go('fire')", 'var(--blue-bg)', 'var(--blue)', ICON.fire, '소화기/소화전/공기호흡기 점검', 'QR 관리 · 월별 점검 현황') +
     R('eh', 'openEh()', 'var(--orange-bg)', 'var(--orange)', ICON.plug, '전열필증', '층·매장별 전열기기 관리 · 신고필증' + (CAN_PRINT ? ' 출력' : ' (출력은 PC에서)')) +
     R('thermal', 'openThermal()', 'var(--blue-bg)', 'var(--blue)', ICON.therm, '열화상 리포트 자동 작성', 'FLIR 열화상 사진 → 점검 보고서(.atr) · PC 전용', !thCanOpen()) +
+    (window.WS_API ? R('thermal', 'openThTrend()', 'var(--blue-bg)', 'var(--blue)', ICON.therm, '열화상 R·S·T·N 온도 추이', '상간 온도 비교 그래프 · FLIR/PDF 비교표') : '') +
     R('meter', 'openMeter()', 'var(--blue-bg)', 'var(--blue)', ICON.meter, '계량기 검침', '전기 · 수도 수검침 · 월말') +
     R('cs', 'openCs()', 'var(--green-bg)', 'var(--green)', ICON.hat, '공사장 점검', '공사 현장 안전 순찰 · 사진 · 날짜별 현장별 PDF') +
     R('defect', 'openDf()', 'var(--green-bg)', 'var(--green)', ICON.file, '매장 하자 점검', '현장·하자내용 · 사진 · 서명 · 인쇄 A4 · PDF') +
+    (window.WS_API ? R('cs', 'openStFolder()', 'var(--green-bg)', 'var(--green)', ICON.folder || ICON.file, '매장별 통합 디지털 폴더', '도면협의서 · 공사장 · 하자 · 도면파일 한 곳에 모아보기') : '') +
     R('storecmp', 'openScmp()', 'var(--blue-bg)', 'var(--blue)', ICON.search, '매장명 비교·수정', '지도 엑셀 · 전열필증 · 열화상 매장명 대조 및 수정 · PC 전용') +
     '</div>';
 }
@@ -9181,6 +9202,204 @@ function renderScmp() {
   const mobWarn = CAN_PRINT ? '' : '<div class="banner b-gray">매장명 비교·수정은 넓은 PC 화면에서 사용하시는 것을 권장합니다.</div>';
   return topbar('업무지원 › 점검 ›', '매장명 비교·수정') + '<div class="wrap scmp-wrap">' + mobWarn + srcHtml + tblHtml + '</div>';
 }
+/* ── 2단계 개선: 6번 열화상 R·S·T·N 상간 온도 추이 + FLIR/PDF · 8번 매장별 통합 디지털 폴더 ── */
+let thTrendPanel = '';
+let stFolderSel = '';
+let stFolderTab = 'dw';
+let stFolderQ = '';
+
+async function openThTrend() {
+  S.thtrend = null;
+  go('thtrend');
+  try {
+    const r = await run('thermalList', S.token);
+    if (r && r.ok) {
+      S.thtrend = { rows: r.rows || [] };
+      if (!thTrendPanel && S.thtrend.rows.length) thTrendPanel = S.thtrend.rows[0].panel;
+    } else {
+      S.thtrend = { rows: [] };
+    }
+  } catch (e) { S.thtrend = { rows: [] }; }
+  if (S.view === 'thtrend') render();
+}
+
+function thTrendPick(p) { thTrendPanel = p; render(); }
+
+function thTrendDlg() {
+  const ym = rwToday().slice(0, 7);
+  dialog('<h2 class="ehdh">열화상 R·S·T·N 측정값 추가</h2>' +
+    '<label class="ehf">측정 연월 (YYYY-MM)<input id="thYm" class="inp" value="' + h(ym) + '" maxlength="7"></label>' +
+    '<label class="ehf">분전반명<input id="thPanel" class="inp" placeholder="예: B1F LV-3 메인 분전반" value="' + h(thTrendPanel || '') + '"></label>' +
+    '<label class="ehf">층<input id="thFloor" class="inp" placeholder="예: B1F" maxlength="10"></label>' +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">' +
+      '<label class="ehf">R상 (°C)<input id="thR" class="inp" inputmode="decimal" placeholder="40.1"></label>' +
+      '<label class="ehf">S상 (°C)<input id="thS" class="inp" inputmode="decimal" placeholder="39.8"></label>' +
+      '<label class="ehf">T상 (°C)<input id="thT" class="inp" inputmode="decimal" placeholder="54.2"></label>' +
+      '<label class="ehf">N상 (°C)<input id="thN" class="inp" inputmode="decimal" placeholder="38.9"></label>' +
+    '</div>' +
+    '<label class="ehf">FLIR 리포트 파일명<input id="thFlir" class="inp" placeholder="예: LV3_202701.atr"></label>' +
+    '<div id="thM" class="ehmsg" role="alert"></div>' +
+    '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button class="btn big pri" style="flex:2" onclick="thTrendSaveGo()">저장</button></div>');
+}
+
+async function thTrendSaveGo() {
+  const d = {
+    ym: $('thYm').value.trim(), panel: $('thPanel').value.trim(), floor: $('thFloor').value.trim(),
+    r: $('thR').value.trim(), s: $('thS').value.trim(), t: $('thT').value.trim(), n: $('thN').value.trim(),
+    flir: $('thFlir').value.trim()
+  };
+  try {
+    const res = await run('thermalSave', S.token, d);
+    if (!res.ok) { $('thM').textContent = res.error; return; }
+    thTrendPanel = d.panel;
+    closeDialog();
+    toast('열화상 R·S·T·N 측정값을 저장했습니다');
+    openThTrend();
+  } catch (e) { $('thM').textContent = e.message || '저장 실패'; }
+}
+
+async function thTrendImport(inp) {
+  const f = inp && inp.files && inp.files[0];
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    let rows = [];
+    if (f.name.toLowerCase().endsWith('.json')) {
+      const j = JSON.parse(txt);
+      rows = Array.isArray(j) ? j : (Array.isArray(j.rows) ? j.rows : []);
+    } else {
+      const lines = txt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      lines.forEach((ln, idx) => {
+        const c = ln.split(',').map(x => x.trim());
+        if (idx === 0 && !/^\d{4}-/.test(c[0])) return;
+        if (c.length >= 6) rows.push({ ym: c[0], panel: c[1], floor: c[2] || '', r: c[3], s: c[4], t: c[5], n: c[6] || c[5], flir: c[7] || f.name });
+      });
+    }
+    if (!rows.length) return toast('가져올 R·S·T·N 측정 행이 없습니다');
+    const res = await run('thermalSave', S.token, { rows });
+    if (!res.ok) return toast(res.error);
+    toast(res.saved + '건의 열화상 데이터를 불러왔습니다');
+    openThTrend();
+  } catch (e) { toast('리포트 파일 읽기 실패'); }
+  inp.value = '';
+}
+
+function thTrendPrint(panel, rows) {
+  const w = window.open('', '_blank', 'width=860,height=1000');
+  if (!w) return toast('팝업 차단을 해제해 주세요');
+  w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + h(panel) + ' 열화상 R·S·T·N 비교 리포트</title>' +
+    '<style>body{font-family:"Malgun Gothic",sans-serif;margin:28px;color:#18202B}h1{margin:0 0 6px;font-size:19px;color:#1E3A5F}p{margin:0 0 14px;color:#5F6B7A;font-size:12px}' +
+    'table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #D8DDE5;padding:8px 10px;text-align:center}th{background:#F1F4F8;color:#1E3A5F}.err{color:#B42318;font-weight:700}@media print{button{display:none}}</style></head><body>' +
+    '<h1>열화상 R·S·T·N 상간 온도 비교 리포트 · ' + h(panel) + '</h1><p>업무지원앱 자동 생성 PDF · 출력일 ' + rwToday() + '</p>' +
+    '<table><thead><tr><th>측정 연월</th><th>R상</th><th>S상</th><th>T상</th><th>N상</th><th>상간차(ΔT)</th><th>FLIR 원본</th></tr></thead><tbody>' +
+    rows.map(x => '<tr><td>' + h(x.ym) + '</td><td>' + x.r + '°C</td><td>' + x.s + '°C</td><td>' + x.t + '°C</td><td>' + x.n + '°C</td><td class="' + (Number(x.delta) >= 10 ? 'err' : '') + '">' + x.delta + '°C</td><td>' + h(x.flir || '-') + '</td></tr>').join('') +
+    '</tbody></table><div style="margin-top:16px"><button onclick="window.print()">인쇄 / PDF 저장</button></div></body></html>');
+  w.document.close();
+}
+
+function renderThTrend() {
+  if (!S.thtrend) return topbar('점검 ›', '열화상 R·S·T·N 온도 추이') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
+  const all = S.thtrend.rows || [];
+  const panels = Array.from(new Set(all.map(x => x.panel)));
+  if (!panels.includes(thTrendPanel)) thTrendPanel = panels[0] || '';
+  const rows = all.filter(x => x.panel === thTrendPanel);
+  let chart = '<div class="strow"><span class="fname"><small>등록된 열화상 R·S·T·N 측정 데이터가 없습니다. [+ 측정값 입력] 또는 리포트 파일을 불러오세요.</small></span></div>';
+  if (rows.length) {
+    const minT = 20, maxT = 70, cols = { r: '#1E3A5F', s: '#2563EB', t: '#B42318', n: '#5F6B7A' };
+    const xAt = i => rows.length === 1 ? 240 : 45 + Math.round((i / (rows.length - 1)) * 410);
+    const yAt = v => Math.round(130 - ((Math.min(maxT, Math.max(minT, Number(v))) - minT) / (maxT - minT)) * 100);
+    const line = k => '<polyline fill="none" stroke="' + cols[k] + '" stroke-width="2.2" points="' + rows.map((r, i) => xAt(i) + ',' + yAt(r[k])).join(' ') + '"/>' +
+      rows.map((r, i) => '<circle cx="' + xAt(i) + '" cy="' + yAt(r[k]) + '" r="3.5" fill="' + cols[k] + '"/>').join('');
+    const svg = '<svg viewBox="0 0 500 155" style="width:100%;max-width:580px;border:1px solid var(--line2);background:#fff;display:block;margin-bottom:10px">' +
+      '<line x1="30" y1="' + yAt(50) + '" x2="470" y2="' + yAt(50) + '" stroke="#D8DDE5" stroke-dasharray="4 3"/>' +
+      line('r') + line('s') + line('t') + line('n') +
+      rows.map((r, i) => '<text x="' + (xAt(i) - 18) + '" y="148" font-size="10" fill="#5F6B7A">' + h(r.ym) + '</text>').join('') + '</svg>';
+    chart = '<div style="padding:var(--sp-3)">' +
+      '<div class="p2-leg"><span><i style="background:#1E3A5F"></i>R상</span><span><i style="background:#2563EB"></i>S상</span><span><i style="background:#B42318"></i>T상</span><span><i style="background:#5F6B7A"></i>N상</span></div>' +
+      svg +
+      '<div style="overflow-x:auto"><table class="p2-tbl"><thead><tr><th>월</th><th>R</th><th>S</th><th>T</th><th>N</th><th>ΔT</th><th>FLIR</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td><b>' + h(r.ym) + '</b></td><td>' + r.r + '°C</td><td>' + r.s + '°C</td><td>' + r.t + '°C</td><td>' + r.n + '°C</td>' +
+        '<td class="' + (Number(r.delta) >= 10 ? 'errtxt' : '') + '">' + r.delta + '°C</td><td>' + h(r.flir || '-') + '</td></tr>').join('') +
+      '</tbody></table></div></div>';
+  }
+  return topbar('점검 ›', '열화상 R·S·T·N 온도 추이') + '<div class="wrap list">' +
+    '<div class="card"><div class="card-hd"><span>분전반별 R·S·T·N 상간 온도 비교</span><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      '<button type="button" class="btn sm pri" onclick="thTrendDlg()">+ 측정값 입력</button>' +
+      '<label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">리포트 불러오기<input type="file" accept=".csv,.json" hidden onchange="thTrendImport(this)"></label>' +
+      (rows.length ? '<button type="button" class="btn sm" onclick="thTrendPrint(\'' + h(thTrendPanel) + '\',S.thtrend.rows.filter(x=>x.panel===\'' + h(thTrendPanel) + '\'))">PDF 비교표</button>' : '') +
+    '</div></div>' +
+    (panels.length ? '<div style="padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line2)"><select class="inp" onchange="thTrendPick(this.value)">' +
+      panels.map(p => '<option value="' + h(p) + '"' + (p === thTrendPanel ? ' selected' : '') + '>' + h(p) + '</option>').join('') + '</select></div>' : '') +
+    chart + '</div></div>';
+}
+
+async function openStFolder() {
+  S.stfolder = null;
+  go('stfolder');
+  try {
+    const r = await run('storeFolderList', S.token, stFolderQ);
+    S.stfolder = (r && r.ok) ? r : { dw: [], cs: [], df: [], cad: [] };
+  } catch (e) { S.stfolder = { dw: [], cs: [], df: [], cad: [] }; }
+  if (S.view === 'stfolder') render();
+}
+
+function stFolderPick(name) { stFolderSel = name; render(); }
+function stFolderSetTab(t) { stFolderTab = t; render(); }
+function stFolderSearch(v) { stFolderQ = v; render(); }
+
+function renderStFolder() {
+  if (!S.stfolder) return topbar('점검 ›', '매장별 통합 디지털 폴더') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
+  const d = S.stfolder, dw = d.dw || [], cs = d.cs || [], df = d.df || [], cad = d.cad || [];
+  const names = [];
+  const seen = {};
+  const addName = nm => { const k = String(nm || '').trim(); if (k && !seen[k]) { seen[k] = 1; names.push(k); } };
+  dw.forEach(x => addName(x.name || x.tenant));
+  cs.forEach(x => addName(x.name));
+  df.forEach(x => addName(x.store));
+  const q = String(stFolderQ || '').trim().toLowerCase();
+  const filtered = q ? names.filter(n => n.toLowerCase().includes(q)) : names;
+  if (!stFolderSel || !filtered.includes(stFolderSel)) stFolderSel = filtered[0] || '';
+  const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+  const keyN = norm(stFolderSel);
+  const myDw = dw.find(x => norm(x.name) === keyN || (x.tenant && keyN.includes(norm(x.tenant))));
+  const myCs = cs.filter(x => norm(x.name) === keyN || (myDw && x.dwStoreId === myDw.id));
+  const myDf = df.filter(x => norm(x.store) === keyN || (myDw && myDw.tenant && norm(x.store).includes(norm(myDw.tenant))));
+  const myCad = cad.filter(x => !keyN || norm(x.title).includes(keyN) || (myDw && myDw.tenant && norm(x.title).includes(norm(myDw.tenant))));
+  const dwDocs = myDw ? (myDw.docs || []) : [];
+  const csDocs = myCs.flatMap(x => x.docs || []);
+  const badSum = csDocs.reduce((s, x) => s + (Number(x.bad) || 0), 0);
+  const docsMap = { dw: dwDocs, cs: csDocs, df: myDf, cad: myCad };
+  const curList = docsMap[stFolderTab] || [];
+
+  const steps = '<div class="p2-steps">' +
+    '<div class="p2-step' + (dwDocs.length ? ' done' : '') + '">1. 도면협의 ' + dwDocs.length + '건</div>' +
+    '<div class="p2-step' + (myCad.length ? ' done' : '') + '">2. 도면파일 ' + myCad.length + '건</div>' +
+    '<div class="p2-step' + (badSum > 0 ? ' warn' : (csDocs.length ? ' done' : '')) + '">3. 공사장 미흡 ' + badSum + '</div>' +
+    '<div class="p2-step' + (myDf.length ? ' warn' : ' done') + '">4. 하자 ' + myDf.length + '건</div>' +
+    '<div class="p2-step' + (dwDocs.length && badSum === 0 && myDf.length === 0 ? ' done' : '') + '">5. 오픈 준비</div></div>';
+
+  return topbar('점검 ›', '매장별 통합 디지털 폴더') + '<div class="wrap list">' +
+    '<div class="card"><div class="card-hd"><span>매장 선택 (' + filtered.length + '곳)</span></div>' +
+      '<div style="padding:var(--sp-2) var(--sp-3);display:flex;gap:8px;flex-wrap:wrap">' +
+        '<input class="inp" style="flex:1;min-width:160px" placeholder="매장명 검색" value="' + h(stFolderQ) + '" oninput="stFolderSearch(this.value)">' +
+        (filtered.length ? '<select class="inp" style="flex:1;min-width:180px" onchange="stFolderPick(this.value)">' +
+          filtered.map(n => '<option value="' + h(n) + '"' + (n === stFolderSel ? ' selected' : '') + '>' + h(n) + '</option>').join('') + '</select>' : '') +
+      '</div></div>' +
+    (stFolderSel ? '<div class="card"><div class="card-hd"><span>' + h(stFolderSel) + ' 통합 문서 폴더</span></div>' +
+      '<div style="padding:var(--sp-3)">' + steps +
+      '<div class="p2-ftabs">' +
+        '<button type="button" class="btn sm' + (stFolderTab === 'dw' ? ' pri' : '') + '" onclick="stFolderSetTab(\'dw\')">도면협의서 (' + dwDocs.length + ')</button>' +
+        '<button type="button" class="btn sm' + (stFolderTab === 'cs' ? ' pri' : '') + '" onclick="stFolderSetTab(\'cs\')">공사장 점검 (' + csDocs.length + ')</button>' +
+        '<button type="button" class="btn sm' + (stFolderTab === 'df' ? ' pri' : '') + '" onclick="stFolderSetTab(\'df\')">하자 점검 (' + myDf.length + ')</button>' +
+        '<button type="button" class="btn sm' + (stFolderTab === 'cad' ? ' pri' : '') + '" onclick="stFolderSetTab(\'cad\')">매장 도면파일 (' + myCad.length + ')</button>' +
+      '</div>' +
+      '<div class="card" style="border-color:var(--line2)">' +
+        (curList.length ? curList.map(it => '<div class="strow"><span class="fname"><b>' + h(it.title) + '</b><small>' + h(it.meta || '') + '</small></span>' +
+          (it.url ? '<a class="btn sm" href="' + h(it.url) + '" target="_blank" rel="noopener">열기</a>' : '<span class="optag">기록됨</span>') + '</div>').join('')
+          : '<div class="strow"><span class="fname"><small>해당 폴더에 등록된 문서가 없습니다.</small></span></div>') +
+      '</div></div></div>' : '') +
+    '</div>';
+}
 /* ── 그리기 ── */
 function render() {
   let html;
@@ -9211,6 +9430,8 @@ function render() {
   else if (S.view === 'hyd') html = renderHyd();
   else if (S.view === 'hydfl') html = S.hq ? renderHydFloor() : renderHyd();
   else if (S.view === 'eh') html = renderEh();
+  else if (S.view === 'thtrend') html = renderThTrend();
+  else if (S.view === 'stfolder') html = renderStFolder();
   else if (S.view === 'cs') html = renderCs();
   else if (S.view === 'csck') html = renderCsCk();
   else if (S.view === 'rw') html = renderRw();

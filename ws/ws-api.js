@@ -426,7 +426,11 @@
     riskSave: (token, rows) => rpc('ws_risk_save', { p_token: token, p_rows: rows || [] }),
     opsSummary: (token, ym) => rpc('ws_ops_summary', { p_token: token, p_ym: ym || '' }),
     handoverSave: (token, d) => rpc('ws_handover_save', { p_token: token, p_day: (d && d.day) || '', p_shift: (d && d.shift) || '주간', p_memo: (d && d.memo) || '', p_ack: !!(d && d.ack), p_cfg: (d && d.cfg) || null }),
-    anomalyAck: (token, key, cat, txt) => rpc('ws_anomaly_ack', { p_token: token, p_key: String(key || ''), p_cat: String(cat || ''), p_txt: String(txt || '') })
+    anomalyAck: (token, key, cat, txt) => rpc('ws_anomaly_ack', { p_token: token, p_key: String(key || ''), p_cat: String(cat || ''), p_txt: String(txt || '') }),
+    thermalList: token => rpc('ws_thermal_list', { p_token: token }),
+    thermalSave: (token, d) => rpc('ws_thermal_save', { p_token: token, p_d: d || {} }),
+    thermalDelete: (token, id) => rpc('ws_thermal_delete', { p_token: token, p_id: Number(id) }),
+    storeFolderList: (token, q) => rpc('ws_store_folder_list', { p_token: token, p_q: q || '' })
   };
 
   /* ── 오프라인 임시 저장 (결정 222): 공조기 환기온도 · 가동시간 · 온습도 저장은 먼저 기기 상자에 넣고 보냄 ──

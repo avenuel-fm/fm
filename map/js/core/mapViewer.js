@@ -182,11 +182,129 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                 } else {
                     updateTransform();
                 }
+                if (typeof renderMapRiskOverlay === 'function') {
+                    renderMapRiskOverlay(floor.code);
+                }
             } catch (err) {
                 console.error(err);
                 showToast(`도면 로드 실패: ${err.message}`);
             } finally {
                 loading.style.display = 'none';
+            }
+        }
+
+        // 이상징후 「지도 보기」 연동: 매장명 아래 붉은색 점 + 그 아래 위험 내역 표시
+        var _riskFocusCenteredKey = '';
+        function getParentRiskFocus() {
+            try {
+                if (window.parent && window.parent !== window && window.parent.WS_MAP && typeof window.parent.WS_MAP.getRiskFocus === 'function') {
+                    return window.parent.WS_MAP.getRiskFocus();
+                }
+            } catch (e) {}
+            return window.__mapRiskFocus || null;
+        }
+
+        function renderMapRiskOverlay(floorCode) {
+            const svgEl = mapContainer ? mapContainer.querySelector('svg') : document.querySelector('#map-container svg');
+            if (!svgEl) return;
+            const prev = svgEl.querySelector('#map-risk-overlay-layer');
+            if (prev) prev.remove();
+
+            const focus = getParentRiskFocus();
+            if (!focus) return;
+
+            const normFl = (v) => String(v || '').trim().toUpperCase();
+            const normName = (v) => String(v || '').replace(/\s+/g, '').toLowerCase();
+            const curFl = normFl(floorCode);
+
+            const rawList = Array.isArray(focus.items) && focus.items.length
+                ? focus.items.filter(it => normFl(it.floor) === curFl)
+                : (normFl(focus.floor) === curFl ? [focus] : []);
+            // 클릭한 대상 매장이 items에 없으면 보강
+            if (normFl(focus.floor) === curFl && focus.store && !rawList.some(it => normName(it.store) === normName(focus.store))) {
+                rawList.unshift(focus);
+            }
+            if (!rawList.length) return;
+
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            const layer = document.createElementNS(SVG_NS, 'g');
+            layer.setAttribute('id', 'map-risk-overlay-layer');
+            layer.setAttribute('style', 'pointer-events:none;');
+
+            let focusCoord = null;
+            const targetKey = normFl(focus.floor) + ':' + normName(focus.store);
+
+            rawList.forEach(item => {
+                const want = normName(item.store);
+                if (!want) return;
+                const showName = (s) => (typeof StoreBook !== 'undefined' && typeof StoreBook.show === 'function') ? StoreBook.show(s.name) : s.name;
+                let matched = currentStores.find(s => normName(s.name) === want || normName(showName(s)) === want);
+                if (!matched) {
+                    matched = currentStores.find(s => {
+                        const a = normName(s.name), b = normName(showName(s));
+                        return (a && (a.includes(want) || want.includes(a))) || (b && (b.includes(want) || want.includes(b)));
+                    });
+                }
+                if (!matched) return;
+
+                let cx = matched.x || 0;
+                let dotY = (matched.y || 0) + 18;
+                if (matched.textElement) {
+                    try {
+                        const bbox = matched.textElement.getBBox();
+                        if (bbox && (bbox.width > 0 || bbox.height > 0)) {
+                            cx = bbox.x + bbox.width / 2;
+                            dotY = bbox.y + bbox.height + 12;
+                        }
+                    } catch (e) {}
+                }
+
+                const grp = document.createElementNS(SVG_NS, 'g');
+                grp.setAttribute('class', 'map-risk-pin');
+                grp.setAttribute('data-store', item.store || '');
+
+                // 1) 매장명 바로 아래 붉은색 점
+                const dot = document.createElementNS(SVG_NS, 'circle');
+                dot.setAttribute('class', 'map-risk-dot');
+                dot.setAttribute('cx', cx.toFixed(1));
+                dot.setAttribute('cy', dotY.toFixed(1));
+                dot.setAttribute('r', '7');
+                dot.setAttribute('fill', '#B42318');
+                dot.setAttribute('stroke', '#FFFFFF');
+                dot.setAttribute('stroke-width', '2');
+                grp.appendChild(dot);
+
+                // 2) 붉은색 점 바로 아래 위험도 내역
+                const reasons = Array.isArray(item.reasons) && item.reasons.length ? item.reasons : ['화재 위험 확인 필요'];
+                reasons.forEach((line, idx) => {
+                    const txt = document.createElementNS(SVG_NS, 'text');
+                    txt.setAttribute('class', 'map-risk-text');
+                    txt.setAttribute('x', cx.toFixed(1));
+                    txt.setAttribute('y', (dotY + 18 + idx * 15).toFixed(1));
+                    txt.setAttribute('text-anchor', 'middle');
+                    txt.setAttribute('font-family', 'Pretendard, Malgun Gothic, sans-serif');
+                    txt.setAttribute('font-size', '12');
+                    txt.setAttribute('font-weight', '700');
+                    txt.setAttribute('fill', '#B42318');
+                    txt.setAttribute('stroke', '#FFFFFF');
+                    txt.setAttribute('stroke-width', '3');
+                    txt.setAttribute('paint-order', 'stroke');
+                    txt.textContent = String(line);
+                    grp.appendChild(txt);
+                });
+
+                layer.appendChild(grp);
+
+                if (normName(item.store) === normName(focus.store) && !focusCoord) {
+                    focusCoord = { x: cx, y: dotY };
+                }
+            });
+
+            svgEl.appendChild(layer);
+
+            if (focusCoord && _riskFocusCenteredKey !== targetKey) {
+                _riskFocusCenteredKey = targetKey;
+                if (typeof focusStoreAt === 'function') focusStoreAt(focusCoord.x, focusCoord.y);
             }
         }
 

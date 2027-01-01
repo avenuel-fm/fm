@@ -733,7 +733,14 @@
 mapStore.ready.then(() => {
     renderFloorList();
     if (isPhoneView() && floorPanel && !floorPanel.classList.contains('hidden')) toggleFloorPanel();   // 휴대폰: 층 선택은 접어 두고 시작 (결정 376)
-    selectFloor(typeof currentFloorIdx !== 'undefined' ? currentFloorIdx : 0); // 각 건물별 기본층 자동 로드
+    let initIdx = typeof currentFloorIdx !== 'undefined' ? currentFloorIdx : 0;
+    const rf = typeof getParentRiskFocus === 'function' ? getParentRiskFocus() : null;
+    if (rf && rf.floor && Array.isArray(FLOORS)) {
+        const wantFl = String(rf.floor).trim().toUpperCase();
+        const foundIdx = FLOORS.findIndex(f => String(f.code || '').trim().toUpperCase() === wantFl || String(f.name || '').trim().toUpperCase() === wantFl);
+        if (foundIdx >= 0) initIdx = foundIdx;
+    }
+    selectFloor(initIdx); // 각 건물별 기본층(또는 위험도 포커스 층) 자동 로드
     updateUndoButtonState();
 }).catch(e => {
     document.body.innerHTML = '<div style="padding:40px 16px;text-align:center;font-size:16px;line-height:1.6">' +

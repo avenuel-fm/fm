@@ -158,7 +158,8 @@ function bringZoneLayersToFront() {
         infoLayer, svgEl.querySelector('#map-symbols-layer'), svgEl.querySelector('#eraser-layer'), svgEl.querySelector('#floor-outline-layer'),
         svgEl.querySelector('#hvac-zones-layer'),   // 공조존: 맨 위 50% (결정 426)
         svgEl.querySelector('#temp-zone-drawing-layer'), svgEl.querySelector('#temp-drawing-layer'),
-        svgEl.querySelector('#png-edit-handles')
+        svgEl.querySelector('#png-edit-handles'),
+        svgEl.querySelector('#map-risk-overlay-layer')
     ].forEach(el => { if (el && (el.parentElement === svgEl || el === infoLayer)) svgEl.appendChild(el); });   // 인포는 처음 만들 때 아직 도면에 안 붙어 있음
     const grid = svgEl.querySelector('#cad-floor-grid-rect');   // 그리드 열쇠: 지우개 칠 위로 올려 안 지워지게 (결정 376)
     if (grid && grid.parentElement === svgEl && isLayerLocked('grid')) svgEl.insertBefore(grid, svgEl.querySelector('#floor-outline-layer'));
@@ -1338,7 +1339,7 @@ function bringZoneLayersToFront() {
         }
 
         // 고치는 동안만 보이는 표시: 저장하지 않고, 이미 저장돼 버린 것은 열 때 지움 (11-28 1층 남은 크기 조절 틀)
-        var MAP_TEMP_SEL = '#shape-edit-handles, #hvac-edit-handles, #temp-symbol-preview, #temp-util-drawing-polyline, #scale-measure-temp-layer, #edge-fix-layer';
+        var MAP_TEMP_SEL = '#shape-edit-handles, #hvac-edit-handles, #temp-symbol-preview, #temp-util-drawing-polyline, #scale-measure-temp-layer, #edge-fix-layer, #map-risk-overlay-layer';
         function syncSvgCache() {
             const floor = FLOORS[currentFloorIdx];
             const svgEl = mapContainer.querySelector('svg');
