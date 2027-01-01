@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.7"></script>
-<script>window.WS_VERSION = '0.4.7';</script>
-<script src="offline.js?v=0.4.7"></script>
-<script src="ws-api.js?v=0.4.7"></script>
+<script src="config.js?v=0.4.8"></script>
+<script>window.WS_VERSION = '0.4.8';</script>
+<script src="offline.js?v=0.4.8"></script>
+<script src="ws-api.js?v=0.4.8"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,7 +246,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile{background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:60px;cursor:pointer;text-align:left}
 .tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d);font-size:20px;line-height:1}
 .row .ico{font-size:22px;line-height:1}
-.cs-ico{font-size:18px;margin-right:6px;line-height:1}
+.cs-ico{font-size:18px;line-height:1;flex-shrink:0}
 .opbtn-l{display:flex;align-items:center;gap:8px;min-width:0}
 .opbtn-ico{font-size:18px;flex-shrink:0;line-height:1}
 .tile .ttx{flex:1;min-width:0}
@@ -259,9 +259,9 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile.soon b{color:var(--navy)}
 .cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line);align-items:start}
 @media(min-width:860px){.cs-quick-row{grid-template-columns:repeat(4,minmax(0,1fr))}.cs-alert-box{grid-column:2/span 3}}
-.cs-quick{width:100%;min-height:56px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;text-align:left}
-.cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cs-quick-l svg{width:18px;height:18px;flex:none}
-.cs-quick-r{display:inline-flex;align-items:center;gap:4px;flex:none}
+.cs-quick{width:100%;min-height:56px;height:auto;padding:var(--sp-2) var(--sp-3);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--ink);font:inherit;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px var(--sp-2);cursor:pointer;text-align:left}
+.cs-quick-l{display:flex;align-items:center;gap:var(--sp-2);font-weight:700;color:var(--navy);flex:1 1 auto;min-width:0;word-break:keep-all;line-height:1.3}.cs-quick-l svg{width:18px;height:18px;flex:none}
+.cs-quick-r{display:inline-flex;align-items:center;gap:4px;flex:none;margin-left:auto}
 .cs-alert-box{border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);overflow:hidden}
 .cs-alert-item{width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line2);background:var(--white);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}
 .cs-alert-item:last-child{border-bottom:0}.cs-alert-item:hover{background:var(--tint)}
@@ -1262,7 +1262,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.7' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.8' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -2125,8 +2125,9 @@ const MENU = [
   ['docs', '서류작업', [['tbm', 'TBM'], ['nw', '명일 작업 예정'], ['att', '출근현황'], ['ahu', '온습도/공조기/에어커튼 입력'], ['log', '종합업무일지'], ['risk', '위험작업신청서'], ['work', '주간/야간 작업내역']]],
   ['inspect', '점검', [['fire', '소화기/소화전/공기호흡기 점검'], ['eh', '전열필증'], ['thermal', '열화상 리포트 자동 작성'], ['thtrend', '열화상 R·S·T·N 온도 추이'], ['meter', '계량기 검침'], ['cs', '공사장 점검'], ['defect', '매장 하자 점검'], ['stfolder', '매장별 통합 디지털 폴더'], ['nearmiss', '아차사고 제보 · 사례집'], ['eqcard', '핵심 설비 QR 이력카드'], ['storecmp', '매장명 비교·수정']]],
   ['spec', '시방서 검색', null], ['mat', '자재현황', null], ['sugwang', '수광비 자동입력', null], ['liveboard', '안전 현황판', null], ['map', '지도', null], ['cad', 'CAD', null]];
-const menuOff = k => (S.menuOff || []).indexOf(k) !== -1;
-const menuCanOpen = () => false;
+const menuRawOff = k => (S.menuOff || []).indexOf(k) !== -1;
+const menuOff = k => isBoss() ? false : menuRawOff(k);
+const menuCanOpen = () => isBoss();
 /** 하위 메뉴 한 줄: 꺼졌거나 윗 메뉴가 꺼졌으면 아예 숨김. dis = 이 줄만 따로 막을 때(PC 전용 등) */
 function subRow(key, fn, bg, col, ico, name, sm, dis) {
   if (menuOff(key) || menuOff(key.split('.')[0])) return '';
@@ -2145,11 +2146,11 @@ const menuSeg = (k, label, off) => '<div class="seg setseg menuseg" role="group"
   '<button type="button" class="' + (off ? '' : 'on') + '" aria-pressed="' + !off + '" onclick="setMenu(\'' + k + '\',1)">켜짐</button><button type="button" class="' + (off ? 'on' : '') + '" aria-pressed="' + off + '" onclick="setMenu(\'' + k + '\',0)">꺼짐</button></div>';
 function menuSetHtml() {
   return MENU.map(m => {
-    const k = m[0], subs = m[2], off = menuOff(k);
+    const k = m[0], subs = m[2], off = menuRawOff(k);
     if (!subs) return '<div class="strow"><span class="fname"><b>' + m[1] + '</b>' + (k === 'mat' ? '<small>준비중</small>' : '') + '</span>' + menuSeg(k, m[1], off) + '</div>';
-    const open = !!(S.menuOpen && S.menuOpen[k]), on = subs.filter(x => !menuOff(k + '.' + x[0])).length;
+    const open = !!(S.menuOpen && S.menuOpen[k]), on = subs.filter(x => !menuRawOff(k + '.' + x[0])).length;
     return '<div class="strow"><button type="button" class="menuacc" aria-expanded="' + open + '" onclick="menuAcc(\'' + k + '\')"><span class="chev' + (open ? ' open' : '') + '">' + ICON.chev + '</span><span class="fname"><b>' + m[1] + '</b><small>하위 ' + subs.length + '개 중 ' + on + '개 노출</small></span></button>' + menuSeg(k, m[1], off) + '</div>' +
-      (open ? subs.map(x => '<div class="strow menusub"><span class="fname"><b>' + x[1] + '</b></span>' + menuSeg(k + '.' + x[0], x[1], menuOff(k + '.' + x[0])) + '</div>').join('') : '');
+      (open ? subs.map(x => '<div class="strow menusub"><span class="fname"><b>' + x[1] + '</b></span>' + menuSeg(k + '.' + x[0], x[1], menuRawOff(k + '.' + x[0])) + '</div>').join('') : '');
   }).join('');
 }
 function tile(k) { if (k === 'inspect') go('inspect'); else if (k === 'docs') go('docs'); else if (k === 'spec') { if (window.WS_API) openSpec(); else toast('시방서 검색은 바로가기 앱(Supabase)에서만 열립니다'); } else if (k === 'cad') { if (window.WS_API) go('cad'); else toast('CAD는 바로가기 앱(Supabase)에서만 열립니다'); } else if (k === 'map') { if (window.WS_API) { if (typeof themeDark === 'function' && themeDark()) toggleTheme(); go('map'); } else toast('지도는 바로가기 앱(Supabase)에서만 열립니다'); } }
