@@ -736,8 +736,9 @@ mapStore.ready.then(() => {
     let initIdx = typeof currentFloorIdx !== 'undefined' ? currentFloorIdx : 0;
     const rf = typeof getParentRiskFocus === 'function' ? getParentRiskFocus() : null;
     if (rf && rf.floor && Array.isArray(FLOORS)) {
-        const wantFl = String(rf.floor).trim().toUpperCase();
-        const foundIdx = FLOORS.findIndex(f => String(f.code || '').trim().toUpperCase() === wantFl || String(f.name || '').trim().toUpperCase() === wantFl);
+        const norm = (v) => typeof normalizeRiskFloor === 'function' ? normalizeRiskFloor(v) : String(v || '').trim().toUpperCase();
+        const wantFl = norm(rf.floor);
+        const foundIdx = FLOORS.findIndex(f => norm(f.code) === wantFl || norm(f.name) === wantFl);
         if (foundIdx >= 0) initIdx = foundIdx;
     }
     selectFloor(initIdx); // 각 건물별 기본층(또는 위험도 포커스 층) 자동 로드

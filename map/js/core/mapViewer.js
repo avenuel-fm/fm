@@ -193,6 +193,19 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
             }
         }
 
+        // 층 코드 정규화 (5F / 5층 / B1 / B1F / 지하1층 → FLOORS code 형식)
+        function normalizeRiskFloor(v) {
+            let s = String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+            if (!s) return '';
+            const mBase = s.match(/^지하(\d+)층?$/);
+            if (mBase) return 'B' + mBase[1];
+            const mBF = s.match(/^B(\d+)F$/);
+            if (mBF) return 'B' + mBF[1];
+            const mFl = s.match(/^(\d+)층$/);
+            if (mFl) return mFl[1] + 'F';
+            return s;
+        }
+
         // 이상징후 「지도 보기」 연동: 매장명 아래 붉은색 점 + 그 아래 위험 내역 표시
         var _riskFocusCenteredKey = '';
         function getParentRiskFocus() {
@@ -213,7 +226,7 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
             const focus = getParentRiskFocus();
             if (!focus) return;
 
-            const normFl = (v) => String(v || '').trim().toUpperCase();
+            const normFl = (v) => normalizeRiskFloor(v);
             const normName = (v) => String(v || '').replace(/\s+/g, '').toLowerCase();
             const curFl = normFl(floorCode);
 

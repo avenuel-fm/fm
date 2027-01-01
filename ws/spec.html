@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.1"></script>
+<script src="config.js?v=0.4.2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1173,6 +1173,15 @@ select.lgin{text-align:center;padding:0}
 .p2-step.done{background:var(--navy);color:var(--white);border-color:var(--navy);font-weight:700}
 .p2-step.warn{border:2px solid var(--error);color:var(--error);font-weight:700}
 .p2-ftabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+/* 3단계 개선(25·27·29번): 아차사고 Before/After */
+.p3-ba-wrap{padding:var(--sp-3);border-bottom:1px solid var(--line2)}
+.p3-ba-wrap:last-child{border-bottom:0}
+.p3-ba{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:600px){.p3-ba{grid-template-columns:1fr 1fr}}
+.p3-box{border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;background:var(--white)}
+.p3-box.bad{border-color:var(--error)}
+.p3-box small{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+.p3-box b{display:block;font-size:13px;color:var(--ink)}
 .mtmgr-top{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}.mtmgr-top .inp{flex:1;min-width:0}.mtmgr-top .btn{flex:none;padding:0 var(--sp-3)}
 .mtmgr-sec{background:var(--tint);color:var(--navy);font-weight:600;font-size:var(--size-s);padding:6px var(--sp-3);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}.mtmgr-sec:first-child{border-top:0}
 .mtmgr-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line);background:var(--white)}.mtmgr-row:last-child{border-bottom:0}
@@ -1200,6 +1209,16 @@ select.lgin{text-align:center;padding:0}
 .mtl .mtdel-col{width:64px;text-align:center;padding-right:var(--sp-3)}.mtl .mtdel-inline{min-height:30px;padding:0 var(--sp-2);font-size:var(--size-s);border-color:var(--error);color:var(--error);width:auto;text-align:center}
 @media (max-width:640px){.mtl{font-size:12px}.mtl td,.mtl th{padding:8px 3px}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl th:last-child,.mtl td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}.mtst-ok,.mtst-no,.mtst-brk{padding:1px 4px;font-size:11px}}
 .mtl .n button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;width:100%;min-height:34px;cursor:pointer}.mtl .mtno{color:var(--red);font-size:12px}
+/* 화재 위험 통합 층별 아코디언 */
+.fr-acc{border-bottom:1px solid var(--line)}.fr-acc:last-child{border-bottom:0}
+.fr-acc-hd{width:100%;border:0;background:var(--white);padding:10px var(--sp-3);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;font:inherit;text-align:left}
+.fr-acc-hd:hover{background:var(--tint)}
+.fr-acc-l{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.fr-acc-arr{font-size:12px;font-weight:700;color:var(--navy);width:12px;flex:none}
+.fr-acc-fl{font-size:var(--size-m);font-weight:700;color:var(--ink)}
+.fr-acc-sub{font-size:var(--size-s);color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-acc-body{border-top:1px solid var(--line);background:var(--white)}
+.fr-acc-body .strow{padding-left:26px}
 </style>
 </head>
 <body>

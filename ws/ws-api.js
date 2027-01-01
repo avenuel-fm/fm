@@ -430,7 +430,15 @@
     thermalList: token => rpc('ws_thermal_list', { p_token: token }),
     thermalSave: (token, d) => rpc('ws_thermal_save', { p_token: token, p_d: d || {} }),
     thermalDelete: (token, id) => rpc('ws_thermal_delete', { p_token: token, p_id: Number(id) }),
-    storeFolderList: (token, q) => rpc('ws_store_folder_list', { p_token: token, p_q: q || '' })
+    storeFolderList: (token, q) => rpc('ws_store_folder_list', { p_token: token, p_q: q || '' }),
+    nearmissList: token => rpc('ws_nearmiss_list', { p_token: token }),
+    nearmissSave: (token, d) => rpc('ws_nearmiss_save', { p_token: token, p_d: d || {} }),
+    rcaList: token => rpc('ws_rca_list', { p_token: token }),
+    rcaSave: (token, d) => rpc('ws_rca_save', { p_token: token, p_d: d || {} }),
+    equipCardList: token => rpc('ws_equip_card_list', { p_token: token }),
+    equipCardSave: (token, d) => rpc('ws_equip_card_save', { p_token: token, p_d: d || {} }),
+    sugwangExport: (token, ym) => rpc('ws_sugwang_export', { p_token: token, p_ym: ym || '' }),
+    sugwangSave: (token, ym, payload) => rpc('ws_sugwang_save', { p_token: token, p_ym: ym || '', p_payload: payload || {} })
   };
 
   /* ── 오프라인 임시 저장 (결정 222): 공조기 환기온도 · 가동시간 · 온습도 저장은 먼저 기기 상자에 넣고 보냄 ──

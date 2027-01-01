@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.1"></script>
-<script>window.WS_VERSION = '0.4.1';</script>
-<script src="offline.js?v=0.4.1"></script>
-<script src="ws-api.js?v=0.4.1"></script>
+<script src="config.js?v=0.4.2"></script>
+<script>window.WS_VERSION = '0.4.2';</script>
+<script src="offline.js?v=0.4.2"></script>
+<script src="ws-api.js?v=0.4.2"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1181,6 +1181,15 @@ select.lgin{text-align:center;padding:0}
 .p2-step.done{background:var(--navy);color:var(--white);border-color:var(--navy);font-weight:700}
 .p2-step.warn{border:2px solid var(--error);color:var(--error);font-weight:700}
 .p2-ftabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+/* 3단계 개선(25·27·29번): 아차사고 Before/After */
+.p3-ba-wrap{padding:var(--sp-3);border-bottom:1px solid var(--line2)}
+.p3-ba-wrap:last-child{border-bottom:0}
+.p3-ba{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:600px){.p3-ba{grid-template-columns:1fr 1fr}}
+.p3-box{border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;background:var(--white)}
+.p3-box.bad{border-color:var(--error)}
+.p3-box small{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+.p3-box b{display:block;font-size:13px;color:var(--ink)}
 .mtmgr-top{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-2)}.mtmgr-top .inp{flex:1;min-width:0}.mtmgr-top .btn{flex:none;padding:0 var(--sp-3)}
 .mtmgr-sec{background:var(--tint);color:var(--navy);font-weight:600;font-size:var(--size-s);padding:6px var(--sp-3);border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}.mtmgr-sec:first-child{border-top:0}
 .mtmgr-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line);background:var(--white)}.mtmgr-row:last-child{border-bottom:0}
@@ -1208,6 +1217,16 @@ select.lgin{text-align:center;padding:0}
 .mtl .mtdel-col{width:64px;text-align:center;padding-right:var(--sp-3)}.mtl .mtdel-inline{min-height:30px;padding:0 var(--sp-2);font-size:var(--size-s);border-color:var(--error);color:var(--error);width:auto;text-align:center}
 @media (max-width:640px){.mtl{font-size:12px}.mtl td,.mtl th{padding:8px 3px}.mtl th:first-child,.mtl td:first-child{padding-left:var(--sp-2)}.mtl th:last-child,.mtl td:last-child{padding-right:var(--sp-2)}.mtl tr.mtfl td{padding:6px var(--sp-2)}.mtst-ok,.mtst-no,.mtst-brk{padding:1px 4px;font-size:11px}}
 .mtl .n button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;width:100%;min-height:34px;cursor:pointer}.mtl .mtno{color:var(--red);font-size:12px}
+/* 화재 위험 통합 층별 아코디언 */
+.fr-acc{border-bottom:1px solid var(--line)}.fr-acc:last-child{border-bottom:0}
+.fr-acc-hd{width:100%;border:0;background:var(--white);padding:10px var(--sp-3);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);cursor:pointer;font:inherit;text-align:left}
+.fr-acc-hd:hover{background:var(--tint)}
+.fr-acc-l{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.fr-acc-arr{font-size:12px;font-weight:700;color:var(--navy);width:12px;flex:none}
+.fr-acc-fl{font-size:var(--size-m);font-weight:700;color:var(--ink)}
+.fr-acc-sub{font-size:var(--size-s);color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-acc-body{border-top:1px solid var(--line);background:var(--white)}
+.fr-acc-body .strow{padding-left:26px}
 </style>
 <!-- QR 도구는 QR 화면에서만 씀 → 첫 화면을 막지 않게 따로 받음 (결정 76) -->
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="if (typeof S !== 'undefined' && S.view === 'qr') drawQrs()"></script>
@@ -1220,7 +1239,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.1' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.2' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1362,7 +1381,7 @@ new MutationObserver(() => {
     else if (!open && histGuard) { histGuard = false; histSkip(); history.back(); }
   } catch (e) {}
 }).observe($('layer'), { childList: true });
-const PARENT = { inspect: 'main', fire: 'inspect', eh: 'inspect', thtrend: 'inspect', stfolder: 'inspect', cs: 'inspect', df: 'inspect', meter: 'inspect', mt: 'meter', scmp: 'inspect', csck: 'cs', qr: 'fire', hyd: 'fire', hydfl: 'hyd', status: 'fire', floor: 'status', docs: 'main', set: 'main', risk: 'set', map: 'main', cad: 'main', spec: 'main', tbm: 'docs', nw: 'docs', log: 'docs', rw: 'docs', wh: 'docs', ahu: 'docs', clim: 'docs', use: 'docs', rep: 'docs', kw: 'set', uhr: 'use', att: 'docs', attup: 'att' };
+const PARENT = { inspect: 'main', fire: 'inspect', eh: 'inspect', thtrend: 'inspect', stfolder: 'inspect', nearmiss: 'inspect', eqcard: 'inspect', rca: 'main', sugwang: 'main', cs: 'inspect', df: 'inspect', meter: 'inspect', mt: 'meter', scmp: 'inspect', csck: 'cs', qr: 'fire', hyd: 'fire', hydfl: 'hyd', status: 'fire', floor: 'status', docs: 'main', set: 'main', risk: 'set', map: 'main', cad: 'main', spec: 'main', tbm: 'docs', nw: 'docs', log: 'docs', rw: 'docs', wh: 'docs', ahu: 'docs', clim: 'docs', use: 'docs', rep: 'docs', kw: 'set', uhr: 'use', att: 'docs', attup: 'att' };
 function back() { if (S.view === 'pdf') return go((S.pdf && S.pdf.from) || 'main'); if (S.view === 'mt') return mtBack(); if (S.view === 'csck') return csLeave(); if (S.view === 'risk' && S.rk && S.rk.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'wh' && S.wh && (S.wh.d.dirty || S.wh.n.dirty || S.wh.r.dirty) && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'df' && S.df && S.df.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; if (S.view === 'nw' && !nwLeaveOk()) return; if (S.view === 'log' && !lgLeaveOk()) return; if (S.view === 'ahu' && !ahuLeaveOk()) return; if ((S.view === 'clim' || S.view === 'use') && !clLeaveOk()) return; if (S.view === 'rep') return repBack(); if (S.view === 'uhr') return uhBack(); if (S.view === 'tbm' && S.tbm && S.tbm.dirty && !confirm('저장하지 않은 내용이 있습니다. 저장하지 않고 나갈까요?')) return; go(PARENT[S.view] || 'main'); }
 
 function topbar(sub, title) {
@@ -1783,7 +1802,7 @@ function renderMap() {
   const riskBar = mf
     ? '<div class="map-riskbar"><span><b>화재 위험 포커스 · ' + h(mf.floor || '') + ' ' + h(mf.store || '') + '</b> (' + h((mf.reasons || []).join(' · ')) + ')</span><button type="button" class="btn sm" onclick="S.mapFocus=null;render()">닫기</button></div>'
     : '';
-  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + riskBar + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.143" title="에비뉴엘 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
+  return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도') + riskBar + '<iframe class="mapframe keep-color" src="../map/index.html?v=0.26.144" title="에비뉴엘 도면" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
     '<button class="btn mapback" onclick="back()">' + ICON.back + '뒤로</button></div>';   // 뒤로는 왼쪽 아래 작은 버튼 (결정 160)
 }
 /** 지도 전체화면: 지도 칸을 화면 가득 + 되면 기기 전체화면 (아이폰은 기기 전체화면이 없어 화면 가득만) */
@@ -2372,6 +2391,8 @@ let opsHoMonths = {};
 let opsHoWeeks = {};
 let opsCalSel = '';
 let opsAnoHist = false;
+let opsFrOpen = {};
+function opsFrToggle(fl) { opsFrOpen[fl] = !opsFrOpen[fl]; render(); }
 
 async function loadOpsSummary(ym) {
   if (!window.WS_API || !S.token || !S.user) return;
@@ -2732,12 +2753,38 @@ function renderOpsPanel() {
         '<button type="button" class="btn sm" onclick="opsAnoHistToggle()">‹ 미확인 목록</button></div>' +
         (pendingRows || histRows ? pendingRows + histRows : '<div class="strow"><span class="fname"><small>기록된 이상징후가 없습니다.</small></span></div>') + '</div>';
     }
+    const frOrder = ['6F', '5F', '4F', '3F', '2F', '1F', 'B1', 'B2', 'POPUP'];
+    const frGroups = {};
+    radars.forEach(fr => {
+      const fl = String(fr.floor || '기타').trim().toUpperCase() || '기타';
+      (frGroups[fl] = frGroups[fl] || []).push(fr);
+    });
+    const frFloors = Object.keys(frGroups).sort((a, b) => {
+      const ia = frOrder.indexOf(a), ib = frOrder.indexOf(b);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return a.localeCompare(b, 'ko');
+    });
     const radarCard = radars.length
-      ? '<div class="card fr-card"><div class="card-hd"><span>소화기 1~5일 미완료 · 화재 위험 체크 (' + radars.length + '곳)</span><span class="optag hot">우선 확인</span></div>' +
-        radars.map(fr => '<div class="strow"><span class="fname"><b><span class="fr-lv' + (fr.level === '상' ? ' hi' : '') + '">위험도 ' + h(fr.level) + '</span>' + h(fr.floor) + ' · ' + h(fr.store) + '</b>' +
-          '<small>' + h((fr.reasons || []).join(' · ')) + '</small></span>' +
-          '<button type="button" class="btn sm" onclick="opsOpenMapRisk(\'' + h(fr.floor) + '\',\'' + h(fr.store) + '\',\'' + h((fr.reasons || []).join('|')) + '\')">지도 보기 ›</button>' +
-          '<button type="button" class="btn sm pri" onclick="opsAckAnomaly(\'' + h(fr.key) + '\')">확인함</button></div>').join('') + '</div>'
+      ? '<div class="card fr-card"><div class="card-hd"><span>화재 위험 통합 (' + radars.length + '건)</span><span class="optag hot">우선 확인</span></div>' +
+        frFloors.map(fl => {
+          const items = frGroups[fl];
+          const isOpen = !!opsFrOpen[fl];
+          const hiCnt = items.filter(x => x.level === '상').length;
+          return '<div class="fr-acc' + (isOpen ? ' open' : '') + '">' +
+            '<button type="button" class="fr-acc-hd" onclick="opsFrToggle(\'' + h(fl) + '\')">' +
+              '<span class="fr-acc-l"><span class="fr-acc-arr">' + (isOpen ? '▾' : '▸') + '</span>' +
+              '<span class="fr-acc-fl">' + h(fl) + '</span>' +
+              '<span class="fr-acc-sub">' + (hiCnt ? '위험도 상 ' + hiCnt + '곳 포함' : '소화기 미점검') + '</span></span>' +
+              '<span class="optag' + (hiCnt ? ' err' : '') + '">' + items.length + '건</span></button>' +
+            (isOpen ? '<div class="fr-acc-body">' + items.map(fr =>
+              '<div class="strow"><span class="fname"><b><span class="fr-lv' + (fr.level === '상' ? ' hi' : '') + '">위험도 ' + h(fr.level) + '</span>' + h(fr.store) + '</b>' +
+              '<small>' + h((fr.reasons || []).join(' · ')) + '</small></span>' +
+              '<button type="button" class="btn sm" onclick="opsOpenMapRisk(\'' + h(fr.floor) + '\',\'' + h(fr.store) + '\',\'' + h((fr.reasons || []).join('|')) + '\')">지도 보기 ›</button>' +
+              '<button type="button" class="btn sm pri" onclick="opsAckAnomaly(\'' + h(fr.key) + '\')">확인함</button></div>').join('') + '</div>' : '') +
+            '</div>';
+        }).join('') + '</div>'
       : '';
     return radarCard + '<div class="card"><div class="card-hd"><span>오늘 확인이 필요한 이상 징후 (' + list.length + '건)</span>' +
       '<button type="button" class="btn sm" onclick="opsAnoHistToggle()">이상징후 리스트 보기</button></div>' +
@@ -2756,11 +2803,12 @@ function renderOpsPanel() {
       '<div class="strow"><span class="fname"><b>월간 안전·예방 성과 보고서 (PDF)</b><small>' + rangeSub + ' · 점검률 · 위험시정 · 종이절감</small></span><button type="button" class="btn sm pri" onclick="openMonthlyReport()">열기 ›</button></div>' +
       '<div class="strow"><span class="fname"><b>수도계량기 검침표 (PDF)</b><small>' + rangeSub + ' · 저장 매장 ' + (mc.water || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'water\')">열기 ›</button></div>' +
       '<div class="strow"><span class="fname"><b>전기계량기 검침 (엑셀)</b><small>' + rangeSub + ' · 저장 매장 ' + (mc.elec || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'elec\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>' + rangeSub + ' · AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div></div>';
+      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>' + rangeSub + ' · AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>수광비 자동입력 데이터 연동</b><small>계량기 검침 내보내기 · 정산 결과 저장</small></span><button type="button" class="btn sm pri" onclick="openSugwang()">연동 ›</button></div></div>';
   }
   if (opsActive === 'repeat') {
     const top = o.repeatTop5 || [];
-    return '<div class="card"><div class="card-hd"><span>최근 90일 반복 고장·작업 TOP 5</span></div>' +
+    return '<div class="card"><div class="card-hd"><span>최근 90일 반복 고장·작업 TOP 5</span><button type="button" class="btn sm pri" onclick="openRca()">근본원인(RCA) 관리 ›</button></div>' +
       (top.length ? top.map((x, i) => '<div class="strow" style="align-items:flex-start"><span class="fname"><b>' + (i + 1) + '. ' + h(x.name) + ' (' + x.cnt + '건)</b><small>' + (x.logs || []).map(h).join('<br>') + '</small></span></div>').join('')
       : '<div class="strow"><span class="fname"><small>최근 90일 기록이 없습니다.</small></span></div>') + '</div>';
   }
@@ -4167,6 +4215,8 @@ function renderInspect() {
     R('cs', 'openCs()', 'var(--green-bg)', 'var(--green)', ICON.hat, '공사장 점검', '공사 현장 안전 순찰 · 사진 · 날짜별 현장별 PDF') +
     R('defect', 'openDf()', 'var(--green-bg)', 'var(--green)', ICON.file, '매장 하자 점검', '현장·하자내용 · 사진 · 서명 · 인쇄 A4 · PDF') +
     (window.WS_API ? R('cs', 'openStFolder()', 'var(--green-bg)', 'var(--green)', ICON.folder || ICON.file, '매장별 통합 디지털 폴더', '도면협의서 · 공사장 · 하자 · 도면파일 한 곳에 모아보기') : '') +
+    (window.WS_API ? R('cs', 'openNearMiss()', 'var(--orange-bg)', 'var(--orange)', ICON.warn || ICON.file, '아차사고 제보 · 사례집', '현장 위험 10초 제보 · Before/After 개선 사례') : '') +
+    (window.WS_API ? R('eh', 'openEqCard()', 'var(--blue-bg)', 'var(--blue)', ICON.qr || ICON.file, '핵심 설비 QR 이력카드', '공조기 · 펌프 · 변압기 제원·수리·열화상 조회') : '') +
     R('storecmp', 'openScmp()', 'var(--blue-bg)', 'var(--blue)', ICON.search, '매장명 비교·수정', '지도 엑셀 · 전열필증 · 열화상 매장명 대조 및 수정 · PC 전용') +
     '</div>';
 }
@@ -9400,6 +9450,185 @@ function renderStFolder() {
       '</div></div></div>' : '') +
     '</div>';
 }
+/* ── 3단계 개선(25·27·29번) + 수광비 자동입력 데이터 연동 ── */
+let eqCardSel = '';
+let swYm = '';
+
+async function openNearMiss() {
+  S.nearmiss = null; go('nearmiss');
+  try { const r = await run('nearmissList', S.token); S.nearmiss = (r && r.ok) ? (r.rows || []) : []; }
+  catch (e) { S.nearmiss = []; }
+  if (S.view === 'nearmiss') render();
+}
+function nearMissDlg() {
+  dialog('<h2 class="ehdh">아차사고 10초 제보</h2>' +
+    '<label class="ehf">위치<input id="nmLoc" class="inp" placeholder="예: B1F 후방복도 분전반"></label>' +
+    '<label class="ehf">위험 내용<input id="nmTitle" class="inp" placeholder="예: 분전반 앞 종이박스 적치"></label>' +
+    '<label class="ehf">조치 전 상세<input id="nmBef" class="inp" placeholder="화재 시 차단 지연 우려"></label>' +
+    '<div id="nmM" class="ehmsg" role="alert"></div>' +
+    '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button class="btn big pri" style="flex:2" onclick="nearMissSaveGo()">제보 등록</button></div>');
+}
+async function nearMissSaveGo() {
+  try {
+    const r = await run('nearmissSave', S.token, { loc: $('nmLoc').value, title: $('nmTitle').value, before: $('nmBef').value });
+    if (!r.ok) { $('nmM').textContent = r.error; return; }
+    closeDialog(); toast('아차사고 제보가 등록되었습니다'); openNearMiss();
+  } catch (e) { $('nmM').textContent = e.message || '저장 실패'; }
+}
+function nearMissResolveDlg(id) {
+  dialog('<h2 class="ehdh">아차사고 조치 완료 기록</h2>' +
+    '<label class="ehf">조치 후 결과 (After)<input id="nmAft" class="inp" placeholder="예: 가연물 전량 이동 및 적치금지 표지 부착"></label>' +
+    '<div id="nmM2" class="ehmsg" role="alert"></div>' +
+    '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button class="btn big pri" style="flex:2" onclick="nearMissResolveGo(' + id + ')">조치 완료</button></div>');
+}
+async function nearMissResolveGo(id) {
+  try {
+    const r = await run('nearmissSave', S.token, { id, after: $('nmAft').value });
+    if (!r.ok) { $('nmM2').textContent = r.error; return; }
+    closeDialog(); toast('조치 완료로 기록되었습니다'); openNearMiss();
+  } catch (e) { $('nmM2').textContent = e.message || '저장 실패'; }
+}
+function renderNearMiss() {
+  if (!S.nearmiss) return topbar('점검 ›', '아차사고 제보 · 사례집') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
+  const rows = S.nearmiss || [];
+  return topbar('점검 ›', '아차사고 제보 · 사례집') + '<div class="wrap list">' +
+    '<div class="card"><div class="card-hd"><span>아차사고 Before / After 사례집 (' + rows.length + '건)</span><button type="button" class="btn sm pri" onclick="nearMissDlg()">+ 10초 제보</button></div>' +
+    (rows.length ? rows.map(x => '<div class="p3-ba-wrap"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>' + h(x.loc ? x.loc + ' · ' + x.title : x.title) + '</b>' +
+      (x.status === '조치완료' ? '<span class="optag">조치완료</span>' : '<button type="button" class="btn sm pri" onclick="nearMissResolveDlg(' + x.id + ')">조치 입력</button>') + '</div>' +
+      '<div class="p3-ba"><div class="p3-box bad"><small>조치 전 (' + h(x.reporter) + ' · ' + h(x.day) + ')</small><b>' + h(x.before || x.title) + '</b></div>' +
+      '<div class="p3-box"><small>조치 후 (' + h(x.resolver || '대기중') + ')</small><b>' + h(x.after || '현장 조치 대기 중') + '</b></div></div></div>').join('')
+      : '<div class="strow"><span class="fname"><small>등록된 아차사고 제보가 없습니다. [+ 10초 제보]를 눌러 등록하세요.</small></span></div>') +
+    '</div></div>';
+}
+
+async function openRca() {
+  S.rca = null; go('rca');
+  try { const r = await run('rcaList', S.token); S.rca = (r && r.ok) ? (r.rows || []) : []; }
+  catch (e) { S.rca = []; }
+  if (S.view === 'rca') render();
+}
+function rcaDlg() {
+  dialog('<h2 class="ehdh">반복고장 근본원인(RCA) 등록</h2>' +
+    '<label class="ehf">대상 매장/설비<input id="rcTgt" class="inp" placeholder="예: 6F 식당가 OO매장"></label>' +
+    '<label class="ehf">90일 반복 횟수<input id="rcCnt" class="inp" inputmode="numeric" value="3"></label>' +
+    '<label class="ehf">근본원인<input id="rcCause" class="inp" placeholder="예: 그리스 트랩 청소 주기 장기화"></label>' +
+    '<label class="ehf">영구 재발방지 대책<input id="rcPlan" class="inp" placeholder="예: 청소 주기 월 2회로 단축 및 매장 교육"></label>' +
+    '<div id="rcM" class="ehmsg" role="alert"></div>' +
+    '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button class="btn big pri" style="flex:2" onclick="rcaSaveGo()">저장</button></div>');
+}
+async function rcaSaveGo() {
+  try {
+    const r = await run('rcaSave', S.token, { target: $('rcTgt').value, cnt: $('rcCnt').value, cause: $('rcCause').value, plan: $('rcPlan').value });
+    if (!r.ok) { $('rcM').textContent = r.error; return; }
+    closeDialog(); toast('근본대책을 등록했습니다'); openRca();
+  } catch (e) { $('rcM').textContent = e.message || '저장 실패'; }
+}
+async function rcaDone(id) {
+  try { await run('rcaSave', S.token, { id, status: '개선완료' }); toast('개선 완료로 처리했습니다'); openRca(); }
+  catch (e) { toast('처리 실패'); }
+}
+function renderRca() {
+  if (!S.rca) return topbar('업무지원 ›', '반복고장 근본원인(RCA)') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
+  const rows = S.rca || [];
+  return topbar('업무지원 ›', '반복고장 근본원인(RCA)') + '<div class="wrap list">' +
+    '<div class="card"><div class="card-hd"><span>반복고장 근본원인 · 영구대책 보드 (' + rows.length + '건)</span><button type="button" class="btn sm pri" onclick="rcaDlg()">+ 대책 등록</button></div>' +
+    (rows.length ? rows.map(x => '<div class="strow"><span class="fname"><b><span class="optag' + (x.status === '추적중' ? ' hot' : '') + '">90일 ' + x.cnt + '회</span> ' + h(x.target) + '</b>' +
+      '<small>원인: ' + h(x.cause || '-') + ' → 대책: ' + h(x.plan) + '</small></span>' +
+      (x.status === '개선완료' ? '<span class="optag">개선완료</span>' : '<button type="button" class="btn sm pri" onclick="rcaDone(' + x.id + ')">완료 처리</button>') + '</div>').join('')
+      : '<div class="strow"><span class="fname"><small>등록된 근본원인(RCA) 대책이 없습니다.</small></span></div>') +
+    '</div></div>';
+}
+
+async function openEqCard() {
+  S.eqcard = null; go('eqcard');
+  try { const r = await run('equipCardList', S.token); S.eqcard = (r && r.ok) ? (r.rows || []) : []; }
+  catch (e) { S.eqcard = []; }
+  if (S.view === 'eqcard') render();
+}
+function eqCardDlg() {
+  dialog('<h2 class="ehdh">핵심 설비 QR 카드 등록</h2>' +
+    '<label class="ehf">설비 코드<input id="eqCode" class="inp" placeholder="예: AHU-08"></label>' +
+    '<label class="ehf">설비명<input id="eqName" class="inp" placeholder="예: B2F 북측 공조기 8호"></label>' +
+    '<label class="ehf">위치(층)<input id="eqFl" class="inp" placeholder="예: B2F"></label>' +
+    '<label class="ehf">기본 제원<input id="eqSpec" class="inp" placeholder="예: 22kW · V벨트 B-78 3본"></label>' +
+    '<label class="ehf">최근 수리·교체<input id="eqRep" class="inp" placeholder="예: 11/15 프리필터 교체"></label>' +
+    '<label class="ehf">최근 열화상<input id="eqTh" class="inp" placeholder="예: 베어링 41.2°C (정상)"></label>' +
+    '<div id="eqM" class="ehmsg" role="alert"></div>' +
+    '<div class="ehda"><button class="btn big" style="flex:1" onclick="closeDialog()">취소</button><button class="btn big pri" style="flex:2" onclick="eqCardSaveGo()">저장</button></div>');
+}
+async function eqCardSaveGo() {
+  try {
+    const r = await run('equipCardSave', S.token, { code: $('eqCode').value, name: $('eqName').value, floor: $('eqFl').value, spec: $('eqSpec').value, repair: $('eqRep').value, thermal: $('eqTh').value });
+    if (!r.ok) { $('eqM').textContent = r.error; return; }
+    closeDialog(); toast('설비 이력 카드를 저장했습니다'); openEqCard();
+  } catch (e) { $('eqM').textContent = e.message || '저장 실패'; }
+}
+function renderEqCard() {
+  if (!S.eqcard) return topbar('점검 ›', '핵심 설비 QR 이력카드') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
+  const rows = S.eqcard || [];
+  if (!eqCardSel && rows.length) eqCardSel = rows[0].code;
+  const cur = rows.find(x => x.code === eqCardSel) || rows[0];
+  return topbar('점검 ›', '핵심 설비 QR 이력카드') + '<div class="wrap list">' +
+    '<div class="card"><div class="card-hd"><span>핵심 설비 QR 이력 (' + rows.length + '대)</span><div style="display:flex;gap:6px">' +
+      '<button type="button" class="btn sm" onclick="openSpec()">시방서 ›</button>' +
+      '<button type="button" class="btn sm pri" onclick="eqCardDlg()">+ 설비 등록</button></div></div>' +
+    (rows.length ? '<div style="padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line2)"><select class="inp" onchange="eqCardSel=this.value;render()">' +
+      rows.map(x => '<option value="' + h(x.code) + '"' + (cur && x.code === cur.code ? ' selected' : '') + '>' + h(x.floor + ' · ' + x.name + ' (' + x.code + ')') + '</option>').join('') + '</select></div>' +
+      '<div class="strow"><span class="fname"><b>기본 제원</b><small>' + h(cur.spec || '-') + '</small></span><span class="optag">' + h(cur.code) + '</span></div>' +
+      '<div class="strow"><span class="fname"><b>최근 열화상 · 점검</b><small>' + h(cur.thermal || '-') + '</small></span></div>' +
+      '<div class="strow"><span class="fname"><b>최근 수리 · 교체 이력</b><small>' + h(cur.repair || '-') + '</small></span></div>'
+      : '<div class="strow"><span class="fname"><small>등록된 설비 QR 카드가 없습니다. [+ 설비 등록]을 눌러 추가하세요.</small></span></div>') +
+    '</div></div>';
+}
+
+async function openSugwang(ym) {
+  swYm = ym || swYm || rwToday().slice(0, 7);
+  S.sugwang = null; go('sugwang');
+  try {
+    const r = await run('sugwangExport', S.token, swYm);
+    S.sugwang = (r && r.ok) ? r : { ym: swYm, waterStores: [], elecStores: [], synced: null };
+  } catch (e) { S.sugwang = { ym: swYm, waterStores: [], elecStores: [], synced: null }; }
+  if (S.view === 'sugwang') render();
+}
+function sugwangDownloadJson() {
+  const d = S.sugwang; if (!d) return;
+  const blob = new Blob([JSON.stringify({ source: 'avenuel-ws', ym: d.ym, exportedAt: new Date().toISOString(), waterStores: d.waterStores || [], elecStores: d.elecStores || [] }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ws_sugwang_' + d.ym + '.json'; a.click();
+  URL.revokeObjectURL(a.href); toast('수광비 연동 JSON 파일을 내려받았습니다');
+}
+async function sugwangSendLocal() {
+  const d = S.sugwang; if (!d) return;
+  try {
+    const res = await fetch('http://127.0.0.1:8089/api/ws_sync', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ym: d.ym, waterStores: d.waterStores || [], elecStores: d.elecStores || [] })
+    });
+    if (res.ok) toast('로컬 수광비 프로그램(8089)으로 전송했습니다');
+    else toast('수광비 프로그램 응답 오류 (JSON 파일 내려받기를 이용해 주세요)');
+  } catch (e) { toast('로컬 수광비 프로그램이 꺼져 있습니다. [JSON 내보내기]를 이용해 주세요.'); }
+}
+async function sugwangImportResult(inp) {
+  const f = inp && inp.files && inp.files[0]; if (!f) return;
+  try {
+    const payload = JSON.parse(await f.text());
+    const r = await run('sugwangSave', S.token, swYm, payload);
+    if (!r.ok) return toast(r.error);
+    toast(swYm + ' 수광비 정산 결과를 저장했습니다'); openSugwang(swYm);
+  } catch (e) { toast('수광비 JSON 읽기 실패'); }
+  inp.value = '';
+}
+function renderSugwang() {
+  if (!S.sugwang) return topbar('업무지원 ›', '수광비 자동입력 데이터 연동') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
+  const d = S.sugwang, wn = (d.waterStores || []).length, en = (d.elecStores || []).length;
+  return topbar('업무지원 ›', '수광비 자동입력 데이터 연동') + '<div class="wrap list">' +
+    '<div class="card"><div class="card-hd"><span>수광비 프로그램 연동 (' + h(d.ym) + ')</span><input type="month" class="inp" style="width:150px;height:30px" value="' + h(d.ym) + '" onchange="openSugwang(this.value)"></div>' +
+      '<div class="strow"><span class="fname"><b>업무지원 검침 데이터 현황</b><small>수도 계량기 ' + wn + '곳 · 전기 계량기 ' + en + '곳</small></span><span class="optag">연동 준비됨</span></div>' +
+      '<div class="strow"><span class="fname"><b>① 수광비 프로그램으로 보내기</b><small>계량기 검침 데이터를 수광비 표준 JSON으로 내보내거나 로컬(8089) 전송</small></span>' +
+        '<div style="display:flex;gap:6px"><button type="button" class="btn sm" onclick="sugwangDownloadJson()">JSON 내보내기</button><button type="button" class="btn sm pri" onclick="sugwangSendLocal()">로컬 전송</button></div></div>' +
+      '<div class="strow"><span class="fname"><b>② 수광비 정산 결과 가져오기</b><small>' + (d.synced ? '저장된 정산 데이터 있음' : '아직 가져온 정산 결과 없음') + '</small></span>' +
+        '<label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">결과 불러오기<input type="file" accept=".json" hidden onchange="sugwangImportResult(this)"></label></div>' +
+    '</div></div>';
+}
 /* ── 그리기 ── */
 function render() {
   let html;
@@ -9432,6 +9661,10 @@ function render() {
   else if (S.view === 'eh') html = renderEh();
   else if (S.view === 'thtrend') html = renderThTrend();
   else if (S.view === 'stfolder') html = renderStFolder();
+  else if (S.view === 'nearmiss') html = renderNearMiss();
+  else if (S.view === 'rca') html = renderRca();
+  else if (S.view === 'eqcard') html = renderEqCard();
+  else if (S.view === 'sugwang') html = renderSugwang();
   else if (S.view === 'cs') html = renderCs();
   else if (S.view === 'csck') html = renderCsCk();
   else if (S.view === 'rw') html = renderRw();
