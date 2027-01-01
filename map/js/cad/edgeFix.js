@@ -155,7 +155,8 @@ function edgeFixPlan(tol, mode) {
             const el = s.polygonElement, dense = wallDensePts(el), orig = dense ? edgeRound(dense) : shapePts(el);
             return { name: StoreBook.show(s.name), el, orig, curve: !!dense, movable: edgeMovable(s), pts: orig, touched: false };
         }).filter(o => o.orig.length >= 3);
-    if (!locked('corridor')) getCustomStores(wallFloorCode()).filter(c => c.kind === CORRIDOR_KIND && c.base).forEach(c => {
+    // 도형 맞춤 정리(mode !== 'wall')에서는 후방복도 도형 제외
+    if (mode === 'wall' && !locked('corridor')) getCustomStores(wallFloorCode()).filter(c => c.kind === CORRIDOR_KIND && c.base).forEach(c => {
         const orig = parseSvgPathPoints(c.base);
         if (orig.length >= 3) shapes.push({ name: c.name, cor: c.id, base: c.base, orig, movable: true, pts: orig, touched: false });
     });
@@ -213,7 +214,7 @@ function openEdgeFix(mode) {
     if (isDrawingMode) exitAddStoreMode();
     closeAllPopovers();
     edgeFixState = { mode, list: [], at: -1, undo: null };
-    hvacSync();   // 정리 중에는 공조존도 보임
+    hvacSync();   // 정리 중에는 공조존 비활성화
     edgeFixRefresh();
 }
 function closeEdgeFix() {

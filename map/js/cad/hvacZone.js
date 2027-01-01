@@ -135,11 +135,13 @@ function mapDrag(e, el, onMove, onEnd) {
 // 보이는 때: 레이어 체크 · 공조존 그리는 중 · 그 번호의 공조실을 누른 동안
 function hvacSync() {
     const inZoneEdit = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode;
+    const inEdgeFix = typeof edgeFixState !== 'undefined' && !!edgeFixState;
     const drawing = inZoneEdit && currentZoneCategory === 'hvac';
     document.body.classList.toggle('zone-cat-hvac', drawing);
     const isOn = ahu => {
+        if (inEdgeFix) return false;   // 도형·외벽 맞춤 정리 중에는 공조존 비활성화
         if (inZoneEdit) return drawing;   // 구역 추가/편집 중에는 공조존 선택 시에만 표시
-        return zoneFilterState.hvac || (typeof edgeFixState !== 'undefined' && !!edgeFixState) || (hvacRoomShown && hvacRoomShown.includes(ahu));
+        return zoneFilterState.hvac || (hvacRoomShown && hvacRoomShown.includes(ahu));
     };
     mapContainer.querySelectorAll('#hvac-zones-layer .hvac-zone').forEach(g => {
         g.style.display = isOn(g.getAttribute('data-ahu')) ? 'inline' : 'none';
@@ -270,7 +272,7 @@ function hvacLegend() {
     btn?.classList.toggle('active-panel-btn', !!zoneFilterState.hvac);
     btn?.setAttribute('aria-pressed', zoneFilterState.hvac ? 'true' : 'false');
     let box = document.getElementById('hvac-legend');
-    if (!zoneFilterState.hvac || (typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode) || (typeof isDesktopMapView === 'function' && !isDesktopMapView())) return box?.remove();
+    if (!zoneFilterState.hvac || (typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode) || (typeof edgeFixState !== 'undefined' && !!edgeFixState) || (typeof isDesktopMapView === 'function' && !isDesktopMapView())) return box?.remove();
     if (!box) {
         box = document.createElement('div');
         box.id = 'hvac-legend';
