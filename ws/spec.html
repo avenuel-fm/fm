@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.2"></script>
+<script src="config.js?v=0.4.3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -1159,6 +1159,23 @@ select.lgin{text-align:center;padding:0}
 .lb-kpi small{display:block;font-size:12px;color:var(--sub)}
 .lb-kpi b{display:block;font-size:24px;color:var(--navy);margin-top:4px}
 .lb-kpi b.err{color:var(--error)}
+.lb-sum{border:1px solid var(--navy);border-radius:var(--radius);background:var(--tint);padding:12px 14px}
+.lb-sum-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lb-sum-hd b{font-size:13px;color:var(--navy)}
+.lb-sum-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:768px){.lb-sum-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lb-sum-item{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);padding:10px 12px}
+.lb-sum-item small{display:block;font-size:11px;color:var(--sub);font-weight:700}
+.lb-sum-item b{display:block;font-size:13px;color:var(--ink);margin-top:3px}
+.lb-sum-item span{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.lb-sum-item span.err{color:var(--error);font-weight:700}
+.lb-acc{border-bottom:1px solid var(--line2)}
+.lb-acc:last-child{border-bottom:0}
+.lb-acc-hd{width:100%;padding:10px 14px;border:0;background:var(--white);color:var(--navy);font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left}
+.lb-acc-hd:hover{background:var(--tint)}
+.lb-acc-hd .l{display:flex;align-items:center;gap:8px}
+.lb-acc-bd{border-top:1px solid var(--line2);background:var(--white)}
+.lb-acc-bd .strow{padding-left:22px}
 /* 2단계 개선(6·8번): 열화상 R·S·T·N · 매장 통합 폴더 */
 .p2-leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;font-weight:600}
 .p2-leg span{display:inline-flex;align-items:center;gap:5px}
