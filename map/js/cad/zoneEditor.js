@@ -18,6 +18,19 @@ var zoneFilterState = {
 };
 
 var zoneAutoOn = new Set();   // 그리려고 저절로 켠 레이어 — 구역 그리기를 끝내면 다시 끔
+var zoneSavedFilterBeforeEdit = null;   // 구역 추가/편집 진입 전 레이어 표시 상태 스냅샷
+
+function syncZoneEditCategoryVisibility(cat) {
+    if (!isZoneDrawingMode) return;
+    ['fire', 'smoke', 'wall', 'floor', 'hvac'].forEach(c => {
+        const show = (cat === c);
+        const chk = document.getElementById('chk-zone-filter-' + c);
+        if (chk) chk.checked = show;
+        onZoneCheckboxChange(c, show);
+    });
+    if (typeof alarmSyncAll === 'function') alarmSyncAll();
+    if (typeof hvacSync === 'function') hvacSync();
+}
 
 function onZoneCheckboxChange(category, isChecked) {
     zoneAutoOn.delete(category);
@@ -173,13 +186,11 @@ function bringZoneLayersToFront() {
                 drawingZonePoints = []; lastWallSnap = null;
                 showToast('그리던 선은 지웠습니다.', 1500);
             }
-            if (isZoneDrawingMode && (cat === 'fire' || cat === 'smoke') && !zoneFilterState[cat]) {   // 그리는 종류의 레이어는 켬
-                const chk = document.getElementById('chk-zone-filter-' + cat);
-                if (chk) chk.checked = true;
-                onZoneCheckboxChange(cat, true);
-                zoneAutoOn.add(cat);
+            currentZoneCategory = cat;   // 'fire' | 'smoke' | 'wall' | 'floor' | 'hvac' | 'erase'
+            if (isZoneDrawingMode) {
+                // 구역 추가/편집 중에는 선택한 항목 레이어만 강조 표시하고 나머지 구역 레이어는 숨김
+                syncZoneEditCategoryVisibility(cat);
             }
-            currentZoneCategory = cat;   // 'fire' | 'smoke' | 'wall' | 'floor' | 'erase'
             const isErase = cat === 'erase';
             ['fire', 'smoke', 'wall', 'floor', 'hvac'].forEach(c => {
                 const b = document.getElementById('btn-zone-cat-' + c);
@@ -254,6 +265,14 @@ function bringZoneLayersToFront() {
             isZoneDrawingMode = !isZoneDrawingMode;
 
             if (isZoneDrawingMode) {
+                zoneSavedFilterBeforeEdit = {
+                    fire: !!zoneFilterState.fire,
+                    smoke: !!zoneFilterState.smoke,
+                    wall: !!zoneFilterState.wall,
+                    floor: !!zoneFilterState.floor,
+                    hvac: !!zoneFilterState.hvac,
+                    alarmAllOn: typeof alarmAllOn !== 'undefined' ? !!alarmAllOn : false
+                };
                 document.body.classList.add('drawing-locked');
                 document.body.classList.add('zone-drawing-mode');
                 if (typeof alarmSyncAll === 'function') alarmSyncAll();
@@ -277,7 +296,20 @@ function bringZoneLayersToFront() {
 
         function exitAddZoneMode() {
             isZoneDrawingMode = false;
-            zoneAutoOn.forEach(c => { const chk = document.getElementById('chk-zone-filter-' + c); if (chk) chk.checked = false; onZoneCheckboxChange(c, false); });
+            if (zoneSavedFilterBeforeEdit) {
+                const snap = zoneSavedFilterBeforeEdit;
+                zoneSavedFilterBeforeEdit = null;
+                if (typeof alarmAllOn !== 'undefined') alarmAllOn = !!snap.alarmAllOn;
+                ['fire', 'smoke', 'wall', 'floor', 'hvac'].forEach(c => {
+                    const prev = !!snap[c];
+                    const chk = document.getElementById('chk-zone-filter-' + c);
+                    if (chk) chk.checked = prev;
+                    onZoneCheckboxChange(c, prev);
+                });
+            } else {
+                zoneAutoOn.forEach(c => { const chk = document.getElementById('chk-zone-filter-' + c); if (chk) chk.checked = false; onZoneCheckboxChange(c, false); });
+            }
+            zoneAutoOn.clear();
             if (currentZoneCategory === 'erase') currentZoneCategory = zoneCatBeforeEraser || 'fire';   // 지우개는 한 번 쓰면 꺼짐
             if (typeof ebSync === 'function') ebSync();
             deselectWallZone();

@@ -2,6 +2,20 @@
    app.js - 메인 엔트리: 상단 네비게이션/패널 제어, 뷰포트 입력 이벤트, 단축키 & 부트스트랩
    ========================================================================== */
 
+        // 모바일 화면 여부 (세로 휴대폰 ≤768px 또는 가로 휴대폰·터치 모바일 ≤1024px)
+        function isMobileFloorHiddenDefault() {
+            return (typeof isPhoneView === 'function' && isPhoneView()) ||
+                (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1024px) and (pointer: coarse)').matches);
+        }
+
+        // 모바일에서는 지도 실행 즉시 층선택 창을 기본 숨김 (깜빡임 방지)
+        (function hideFloorPanelOnMobileImmediately() {
+            if (isMobileFloorHiddenDefault() && typeof floorPanel !== 'undefined' && floorPanel) {
+                floorPanel.classList.add('hidden');
+                if (typeof btnMapFloor !== 'undefined' && btnMapFloor) btnMapFloor.classList.remove('active-panel-btn');
+            }
+        })();
+
         // 사이드바 토글 및 지도 상단 오버레이 버튼 연동
         function toggleFloorPanel() {
             floorPanel.classList.toggle('hidden');
@@ -732,7 +746,7 @@
 // 앱 초기 구동 — 도면 자료(Supabase)를 받은 뒤 (mapStore.js)
 mapStore.ready.then(() => {
     renderFloorList();
-    if (isPhoneView() && floorPanel && !floorPanel.classList.contains('hidden')) toggleFloorPanel();   // 휴대폰: 층 선택은 접어 두고 시작 (결정 376)
+    if (isMobileFloorHiddenDefault() && floorPanel && !floorPanel.classList.contains('hidden')) toggleFloorPanel();   // 모바일: 층 선택은 기본 숨김 (결정 376)
     let initIdx = typeof currentFloorIdx !== 'undefined' ? currentFloorIdx : 0;
     const rf = typeof getParentRiskFocus === 'function' ? getParentRiskFocus() : null;
     if (rf && rf.floor && Array.isArray(FLOORS)) {

@@ -134,9 +134,13 @@ function mapDrag(e, el, onMove, onEnd) {
 }
 // 보이는 때: 레이어 체크 · 공조존 그리는 중 · 그 번호의 공조실을 누른 동안
 function hvacSync() {
-    const drawing = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode && currentZoneCategory === 'hvac';
+    const inZoneEdit = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode;
+    const drawing = inZoneEdit && currentZoneCategory === 'hvac';
     document.body.classList.toggle('zone-cat-hvac', drawing);
-    const isOn = ahu => drawing || zoneFilterState.hvac || (typeof edgeFixState !== 'undefined' && !!edgeFixState) || (hvacRoomShown && hvacRoomShown.includes(ahu));
+    const isOn = ahu => {
+        if (inZoneEdit) return drawing;   // 구역 추가/편집 중에는 공조존 선택 시에만 표시
+        return zoneFilterState.hvac || (typeof edgeFixState !== 'undefined' && !!edgeFixState) || (hvacRoomShown && hvacRoomShown.includes(ahu));
+    };
     mapContainer.querySelectorAll('#hvac-zones-layer .hvac-zone').forEach(g => {
         g.style.display = isOn(g.getAttribute('data-ahu')) ? 'inline' : 'none';
     });
@@ -266,7 +270,7 @@ function hvacLegend() {
     btn?.classList.toggle('active-panel-btn', !!zoneFilterState.hvac);
     btn?.setAttribute('aria-pressed', zoneFilterState.hvac ? 'true' : 'false');
     let box = document.getElementById('hvac-legend');
-    if (!zoneFilterState.hvac || (typeof isDesktopMapView === 'function' && !isDesktopMapView())) return box?.remove();
+    if (!zoneFilterState.hvac || (typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode) || (typeof isDesktopMapView === 'function' && !isDesktopMapView())) return box?.remove();
     if (!box) {
         box = document.createElement('div');
         box.id = 'hvac-legend';
@@ -443,15 +447,15 @@ function alarmRoomZones(store) {
     return alarmZonesOf(code).filter(z => ids.includes(z.id));   // 지운 영역은 저절로 빠짐
 }
 function alarmSyncAll() {
-    const on = !!(alarmAllOn || zoneFilterState.fire);
+    const inZoneEdit = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode;
+    const on = inZoneEdit ? (currentZoneCategory === 'fire') : !!(alarmAllOn || zoneFilterState.fire);
     const btn = document.getElementById('btn-map-av');
     btn?.classList.toggle('active-panel-btn', !!alarmAllOn);
     btn?.setAttribute('aria-pressed', alarmAllOn ? 'true' : 'false');
-    const drawing = typeof isZoneDrawingMode !== 'undefined' && isZoneDrawingMode;
     mapContainer.querySelectorAll('#safety-zones-layer .safety-zone-item[data-zone-category="fire"]').forEach(g => {
-        const byAv = !!(alarmShown && alarmShown.includes(g.getAttribute('data-zone-id')));
+        const byAv = !inZoneEdit && !!(alarmShown && alarmShown.includes(g.getAttribute('data-zone-id')));
         g.style.display = on || byAv ? 'inline' : 'none';
-        const pass = !drawing && (byAv || alarmAllOn);
+        const pass = !inZoneEdit && (byAv || alarmAllOn);
         const shape = g.querySelector('polygon, polyline');
         // AV실 또는 AV존 버튼으로 켠 영역의 면은 구역 그리기 중이 아닐 때 클릭 통과 → 아래 매장·AV실 바로 클릭 가능 (이름표 끌기는 유지)
         if (shape) shape.style.pointerEvents = pass ? 'none' : '';
