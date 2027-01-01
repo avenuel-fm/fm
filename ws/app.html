@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.5"></script>
-<script>window.WS_VERSION = '0.4.5';</script>
-<script src="offline.js?v=0.4.5"></script>
-<script src="ws-api.js?v=0.4.5"></script>
+<script src="config.js?v=0.4.6"></script>
+<script>window.WS_VERSION = '0.4.6';</script>
+<script src="offline.js?v=0.4.6"></script>
+<script src="ws-api.js?v=0.4.6"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -244,7 +244,11 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:960px){.grid6{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:60px;cursor:pointer;text-align:left}
-.tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d)}
+.tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d);font-size:20px;line-height:1}
+.row .ico{font-size:22px;line-height:1}
+.cs-ico{font-size:18px;margin-right:6px;line-height:1}
+.opbtn-l{display:flex;align-items:center;gap:8px;min-width:0}
+.opbtn-ico{font-size:18px;flex-shrink:0;line-height:1}
 .tile .ttx{flex:1;min-width:0}
 .tile b{display:block;font-size:var(--size-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1258,7 +1262,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.5' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.6' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1387,9 +1391,15 @@ window.addEventListener('popstate', () => {
   if (histGuard) { histGuard = false; closeDialog(); return; }   // 메인 팝업용으로 쌓아 둔 한 칸: 팝업만 닫음
   if (!S.token || !S.user) return;
   const open = document.querySelector('#layer > *') || (S.sp && S.sp.big);
-  if (S.view === 'main' || HS.length <= 1) { if (!open) return; }
+  const lbOpen = $('liveBoardOverlay');
+  if (S.view === 'main' || HS.length <= 1) {
+    if (open) { if (S.sp && S.sp.big) spBigClose(); else closeDialog(); return; }
+    if (lbOpen && typeof closeLiveBoard === 'function') { closeLiveBoard(true); return; }
+    return;
+  }
   try { history.pushState({ v: S.view }, ''); } catch (e) {}   // 이미 한 칸 물러났으므로 현재 화면 기록을 되돌려 놓고, 실제 이동은 아래 버튼과 같은 흐름
   if (open) { if (S.sp && S.sp.big) spBigClose(); else closeDialog(); return; }
+  if (lbOpen && typeof closeLiveBoard === 'function') { closeLiveBoard(true); return; }
   back();
 });
 // 메인에는 쌓인 기록이 없어 팝업에서 뒤로가기를 하면 앱이 꺼짐 → 팝업이 떠 있는 동안만 한 칸 쌓음 (결정 528)
@@ -1798,21 +1808,21 @@ function renderMain() {
         '<span class="cs-alert-go">' + a.go + '</span></button>').join('') + '</div>'
     : '';
   const csBtn = (menuOff('inspect') || menuOff('inspect.cs')) ? '' :
-    '<div class="cs-quick-row"><button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l">' + ICON.hat + '금일 공사장 점검</span>' +
+    '<div class="cs-quick-row"><button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l"><span class="cs-ico">⛑️</span>금일 공사장 점검</span>' +
     '<span class="cs-quick-r">' + (csBad > 0 ? '<span class="optag hot">미흡 ' + csBad + '</span>' : '') + '<span class="optag">' + (csN != null ? csN + '곳 ›' : '바로가기 ›') + '</span></span></button>' +
     csAlertBox + '</div>';
   const gearSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
-    '<div class="verbar"><span class="verbar-r"><button type="button" class="verbar-live" id="btnLiveBoard" onclick="openLiveBoard()">안전 현황판</button><button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></span></div>' +
+    '<div class="verbar"><span class="verbar-r">' + (menuOff('liveboard') ? '' : '<button type="button" class="verbar-live" id="btnLiveBoard" onclick="openLiveBoard()">안전 현황판</button>') + '<button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></span></div>' +
     bioCard +
     '<div class="grid6">' +
-    t('docs', '서류작업', 'TBM' + (S.docs ? ' · 오늘 서명 ' + S.docs.signs + '명' : ' · 명일 작업 예정'), ICON.docs) +
-    t('inspect', '점검', c ? '소화기 ' + (c.ok + c.bad) + ' / ' + c.total + '대' : '소화기 점검', ICON.inspect) +
-    t('spec', '시방서 검색', '도면협의 지침 찾기', ICON.search) +
-    t('map', '지도', '에비뉴엘 도면', ICON.map) +
-    t('cad', 'CAD', '도면 보기 · 올리기', ICON.cad) +   // CAD (WS_CAD.md): 전 직원 열람·업로드. 환경설정에서 끄기 가능 (결정 210)
-    (menuOff('mat') ? '' : soon('자재현황', '준비중', ICON.box)) +
-    (menuOff('sugwang') ? '' : '<button type="button" class="tile" onclick="toast(\'수광비 자동입력 기능은 추후 연결 예정입니다.\')"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>연동 예정</small></span></button>') +
+    t('docs', '서류작업', 'TBM' + (S.docs ? ' · 오늘 서명 ' + S.docs.signs + '명' : ' · 명일 작업 예정'), '📄') +
+    t('inspect', '점검', c ? '소화기 ' + (c.ok + c.bad) + ' / ' + c.total + '대' : '소화기 점검', '✅') +
+    t('spec', '시방서 검색', '도면협의 지침 찾기', '🔎') +
+    t('map', '지도', '에비뉴엘 도면', '🗺️') +
+    t('cad', 'CAD', '도면 보기 · 올리기', '📐') +   // CAD (WS_CAD.md): 전 직원 열람·업로드. 환경설정에서 끄기 가능 (결정 210)
+    (menuOff('mat') ? '' : soon('자재현황', '준비중', '📦')) +
+    (menuOff('sugwang') ? '' : '<button type="button" class="tile" onclick="openSugwang()"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>자동화 웹화면 연동</small></span></button>') +
     '</div>' + csBtn + mainTodo() + (typeof renderMainOps === 'function' ? renderMainOps() : '') +
     '</div>';
 }
@@ -2113,8 +2123,8 @@ if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matche
 /* ── 메인 메뉴 켜기·끄기 (노출현황, 결정 148 확장): 설정 표 「메인메뉴끄기」, 꺼짐이면 소장 포함 모든 인원에게서 숨김 ── */
 const MENU = [
   ['docs', '서류작업', [['tbm', 'TBM'], ['nw', '명일 작업 예정'], ['att', '출근현황'], ['ahu', '온습도/공조기/에어커튼 입력'], ['log', '종합업무일지'], ['risk', '위험작업신청서'], ['work', '주간/야간 작업내역']]],
-  ['inspect', '점검', [['fire', '소화기/소화전/공기호흡기 점검'], ['eh', '전열필증'], ['thermal', '열화상 리포트 자동 작성'], ['meter', '계량기 검침'], ['cs', '공사장 점검'], ['defect', '매장 하자 점검'], ['storecmp', '매장명 비교·수정']]],
-  ['spec', '시방서 검색', null], ['mat', '자재현황', null], ['map', '지도', null], ['cad', 'CAD', null]];
+  ['inspect', '점검', [['fire', '소화기/소화전/공기호흡기 점검'], ['eh', '전열필증'], ['thermal', '열화상 리포트 자동 작성'], ['thtrend', '열화상 R·S·T·N 온도 추이'], ['meter', '계량기 검침'], ['cs', '공사장 점검'], ['defect', '매장 하자 점검'], ['stfolder', '매장별 통합 디지털 폴더'], ['nearmiss', '아차사고 제보 · 사례집'], ['eqcard', '핵심 설비 QR 이력카드'], ['storecmp', '매장명 비교·수정']]],
+  ['spec', '시방서 검색', null], ['mat', '자재현황', null], ['sugwang', '수광비 자동입력', null], ['liveboard', '안전 현황판', null], ['map', '지도', null], ['cad', 'CAD', null]];
 const menuOff = k => (S.menuOff || []).indexOf(k) !== -1;
 const menuCanOpen = () => false;
 /** 하위 메뉴 한 줄: 꺼졌거나 윗 메뉴가 꺼졌으면 아예 숨김. dis = 이 줄만 따로 막을 때(PC 전용 등) */
@@ -2602,16 +2612,21 @@ function printMonthlyReport() {
   w.document.close();
 }
 
-function closeLiveBoard() {
+let lbHistGuard = false;
+function closeLiveBoard(fromPop, keepHist) {
   const el = $('liveBoardOverlay');
   if (el) el.remove();
+  if (!keepHist && lbHistGuard) {
+    lbHistGuard = false;
+    if (!fromPop) { try { histSkip(); history.back(); } catch (e) {} }
+  }
 }
 
 let lbFloorOpen = {};
 
 function lbToggleFloor(fl) {
   lbFloorOpen[fl] = lbFloorOpen[fl] === false ? true : false;
-  openLiveBoard();
+  openLiveBoard(true);
 }
 
 function lbToggleAllFloors() {
@@ -2619,11 +2634,14 @@ function lbToggleAllFloors() {
   const fls = Array.from(new Set(radars.map(r => r.floor || '기타')));
   const anyClosed = fls.some((fl, i) => (i === 0 ? lbFloorOpen[fl] === false : lbFloorOpen[fl] !== true));
   fls.forEach(fl => { lbFloorOpen[fl] = anyClosed; });
-  openLiveBoard();
+  openLiveBoard(true);
 }
 
-function openLiveBoard() {
-  closeLiveBoard();
+function openLiveBoard(isRerender) {
+  closeLiveBoard(false, true);
+  if (!isRerender && !lbHistGuard) {
+    try { lbHistGuard = true; history.pushState({ v: 'liveboard' }, ''); } catch (e) {}
+  }
   const o = S.ops || {}, lb = o.liveBoard || {}, radars = Array.isArray(o.fireRadar) ? o.fireRadar : [];
   const anos = Array.isArray(o.anomalies) ? o.anomalies : [];
   const fc = (S.fire && S.fire.counts) || {};
@@ -2701,7 +2719,8 @@ function openLiveBoard() {
         '<div class="strow"><span class="fname"><b>공사장 안전 순찰</b><small>당월 ' + (lb.csChecks || 0) + '회 실시 · 금일 미흡 ' + (lb.csBadToday || 0) + '건</small></span><span class="optag">정상 가동</span></div>' +
         '<div class="strow"><span class="fname"><b>TBM 안전서명 · 이상징후 확인</b><small>TBM ' + (lb.tbmDays || 0) + '일 작성 · 이상징후 확인 ' + (lb.ackedMonth || 0) + '건</small></span><span class="optag">디지털 보관</span></div>' +
       '</div>' +
-    '</div>';
+    '</div>' +
+    '<div class="backbar"><button type="button" class="btn big" onclick="closeLiveBoard()">' + ICON.back + '뒤로</button></div>';
   document.body.appendChild(div);
 }
 
@@ -2913,10 +2932,10 @@ function renderMainOps() {
   const mcBadge = '<span class="optag">' + (mc.cutoffDate ? h(mc.cutoffDate.slice(5)) + ' 기준' : '상시 열람') + '</span>';
 
   const opsBtns = '<div class="ops4">' +
-    '<button type="button" class="opbtn' + (opsActive === 'handover' ? ' on' : '') + '" onclick="opsToggle(\'handover\')"><span><b>교대 인수인계</b><small>주·야간 브리핑</small></span><span class="optag">오늘</span></button>' +
-    '<button type="button" class="opbtn' + (opsActive === 'anomaly' ? ' on' : '') + '" onclick="opsToggle(\'anomaly\')"><span><b>이상징후 유무</b><small>소화기 미완료·위험도</small></span><span class="optag' + (anoN ? ' err' : '') + '">' + anoN + '건</span></button>' +
-    '<button type="button" class="opbtn' + (opsActive === 'month' ? ' on' : '') + '" onclick="opsToggle(\'month\')"><span><b>월말 결산</b><small>상시 열람 · 말일 1일 전</small></span>' + mcBadge + '</button>' +
-    '<button type="button" class="opbtn' + (opsActive === 'repeat' ? ' on' : '') + '" onclick="opsToggle(\'repeat\')"><span><b>반복고장</b><small>90일 TOP 5</small></span><span class="optag">조회</span></button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'handover' ? ' on' : '') + '" onclick="opsToggle(\'handover\')"><span class="opbtn-l"><span class="opbtn-ico">📋</span><span><b>교대 인수인계</b><small>주·야간 브리핑</small></span></span><span class="optag">오늘</span></button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'anomaly' ? ' on' : '') + '" onclick="opsToggle(\'anomaly\')"><span class="opbtn-l"><span class="opbtn-ico">🚨</span><span><b>이상징후 유무</b><small>소화기 미완료·위험도</small></span></span><span class="optag' + (anoN ? ' err' : '') + '">' + anoN + '건</span></button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'month' ? ' on' : '') + '" onclick="opsToggle(\'month\')"><span class="opbtn-l"><span class="opbtn-ico">📊</span><span><b>월말 결산</b><small>상시 열람 · 말일 1일 전</small></span></span>' + mcBadge + '</button>' +
+    '<button type="button" class="opbtn' + (opsActive === 'repeat' ? ' on' : '') + '" onclick="opsToggle(\'repeat\')"><span class="opbtn-l"><span class="opbtn-ico">🔧</span><span><b>반복고장</b><small>90일 TOP 5</small></span></span><span class="optag">조회</span></button>' +
     '</div>';
 
   // 8번 외부업체 작업 현황 캘린더 & 금일 작업 예정 현황
@@ -3015,13 +3034,13 @@ function renderDocs() {
   const n = S.docs ? S.docs.signs : null;
   const R = (k, fn, bg, col, ico, name, sm) => subRow('docs.' + k, fn, bg, col, ico, name, sm);
   return topbar('업무지원 ›', '서류작업') + '<div class="wrap list">' +
-    R('tbm', 'openTbm()', 'var(--green-bg)', 'var(--green)', ICON.tbm, 'TBM', '오늘 서명 ' + (n == null ? '…' : n + '명') + ' · 작업 표 · 사진 · PDF') +
-    R('nw', 'openNw()', 'var(--blue-bg)', 'var(--blue)', ICON.nw, '명일 작업 예정', '내일 작업 입력 · 그림으로 저장') +
-    R('att', 'openAtt()', 'var(--tint)', 'var(--navy)', ICON.att, '출근현황', '근무 스케줄 엑셀 → 날짜별 조직도 · 그림으로 저장') +
-    R('ahu', 'openAhu()', 'var(--blue-bg)', 'var(--blue)', ICON.ahu, '온습도/공조기/에어커튼 입력', 'AHU 환기온도 11:00 · 16:00 · 매장 온습도 · 가동시간 · 리포트') +
-    R('log', 'openLog()', 'var(--tint)', 'var(--sub)', ICON.log, '종합업무일지', '에너지 사용량 · 날씨 · 금일작업 · B4 인쇄 (PC)') +
-    R('risk', 'openRw()', 'var(--orange-bg)', 'var(--orange)', ICON.risk, '위험작업신청서', '신청서 사진 · 날짜 · 업체 · 위치 · 검색 · 인쇄 A4') +
-    R('work', 'openWh()', 'var(--blue-bg)', 'var(--blue)', ICON.work, '주간/야간 작업내역', '작업 전·후 사진 · 사용자재 · 방염서류 · 각서 · 인쇄 A4 · PDF') +
+    R('tbm', 'openTbm()', 'var(--green-bg)', 'var(--green)', '👷', 'TBM', '오늘 서명 ' + (n == null ? '…' : n + '명') + ' · 작업 표 · 사진 · PDF') +
+    R('nw', 'openNw()', 'var(--blue-bg)', 'var(--blue)', '📅', '명일 작업 예정', '내일 작업 입력 · 그림으로 저장') +
+    R('att', 'openAtt()', 'var(--tint)', 'var(--navy)', '🧑‍🤝‍🧑', '출근현황', '근무 스케줄 엑셀 → 날짜별 조직도 · 그림으로 저장') +
+    R('ahu', 'openAhu()', 'var(--blue-bg)', 'var(--blue)', '🌡️', '온습도/공조기/에어커튼 입력', 'AHU 환기온도 11:00 · 16:00 · 매장 온습도 · 가동시간 · 리포트') +
+    R('log', 'openLog()', 'var(--tint)', 'var(--sub)', '📘', '종합업무일지', '에너지 사용량 · 날씨 · 금일작업 · B4 인쇄 (PC)') +
+    R('risk', 'openRw()', 'var(--orange-bg)', 'var(--orange)', '⚠️', '위험작업신청서', '신청서 사진 · 날짜 · 업체 · 위치 · 검색 · 인쇄 A4') +
+    R('work', 'openWh()', 'var(--blue-bg)', 'var(--blue)', '🌗', '주간/야간 작업내역', '작업 전·후 사진 · 사용자재 · 방염서류 · 각서 · 인쇄 A4 · PDF') +
     '</div>';
 }
 /* 미리 받기 (결정 78): 메인이 뜬 뒤 자주 여는 화면 내용을 뒤에서 받아 두고, 열 때 바로 보여 준 뒤 새로 받음 */
@@ -4295,19 +4314,19 @@ async function atUpSave() {
 
 /* ── 점검 ── */
 function renderInspect() {
-  const R = (k, fn, bg, col, ico, name, sm) => subRow('inspect.' + k, fn, bg, col, ico, name, sm);
+  const R = (k, fn, bg, col, ico, name, sm, dis) => subRow('inspect.' + k, fn, bg, col, ico, name, sm, dis);
   return topbar('업무지원 ›', '점검') + '<div class="wrap list">' +
-    R('fire', "go('fire')", 'var(--blue-bg)', 'var(--blue)', ICON.fire, '소화기/소화전/공기호흡기 점검', 'QR 관리 · 월별 점검 현황') +
-    R('eh', 'openEh()', 'var(--orange-bg)', 'var(--orange)', ICON.plug, '전열필증', '층·매장별 전열기기 관리 · 신고필증' + (CAN_PRINT ? ' 출력' : ' (출력은 PC에서)')) +
-    R('thermal', 'openThermal()', 'var(--blue-bg)', 'var(--blue)', ICON.therm, '열화상 리포트 자동 작성', 'FLIR 열화상 사진 → 점검 보고서(.atr) · PC 전용', !thCanOpen()) +
-    (window.WS_API ? R('thermal', 'openThTrend()', 'var(--blue-bg)', 'var(--blue)', ICON.therm, '열화상 R·S·T·N 온도 추이', '상간 온도 비교 그래프 · FLIR/PDF 비교표') : '') +
-    R('meter', 'openMeter()', 'var(--blue-bg)', 'var(--blue)', ICON.meter, '계량기 검침', '전기 · 수도 수검침 · 월말') +
-    R('cs', 'openCs()', 'var(--green-bg)', 'var(--green)', ICON.hat, '공사장 점검', '공사 현장 안전 순찰 · 사진 · 날짜별 현장별 PDF') +
-    R('defect', 'openDf()', 'var(--green-bg)', 'var(--green)', ICON.file, '매장 하자 점검', '현장·하자내용 · 사진 · 서명 · 인쇄 A4 · PDF') +
-    (window.WS_API ? R('cs', 'openStFolder()', 'var(--green-bg)', 'var(--green)', ICON.folder || ICON.file, '매장별 통합 디지털 폴더', '도면협의서 · 공사장 · 하자 · 도면파일 한 곳에 모아보기') : '') +
-    (window.WS_API ? R('cs', 'openNearMiss()', 'var(--orange-bg)', 'var(--orange)', ICON.warn || ICON.file, '아차사고 제보 · 사례집', '현장 위험 10초 제보 · Before/After 개선 사례') : '') +
-    (window.WS_API ? R('eh', 'openEqCard()', 'var(--blue-bg)', 'var(--blue)', ICON.qr || ICON.file, '핵심 설비 QR 이력카드', '공조기 · 펌프 · 변압기 제원·수리·열화상 조회') : '') +
-    R('storecmp', 'openScmp()', 'var(--blue-bg)', 'var(--blue)', ICON.search, '매장명 비교·수정', '지도 엑셀 · 전열필증 · 열화상 매장명 대조 및 수정 · PC 전용') +
+    R('fire', "go('fire')", 'var(--blue-bg)', 'var(--blue)', '🧯', '소화기/소화전/공기호흡기 점검', 'QR 관리 · 월별 점검 현황') +
+    R('eh', 'openEh()', 'var(--orange-bg)', 'var(--orange)', '🔌', '전열필증', '층·매장별 전열기기 관리 · 신고필증' + (CAN_PRINT ? ' 출력' : ' (출력은 PC에서)')) +
+    R('thermal', 'openThermal()', 'var(--blue-bg)', 'var(--blue)', '📷', '열화상 리포트 자동 작성', 'FLIR 열화상 사진 → 점검 보고서(.atr) · PC 전용', !thCanOpen()) +
+    (window.WS_API ? R('thtrend', 'openThTrend()', 'var(--blue-bg)', 'var(--blue)', '📈', '열화상 R·S·T·N 온도 추이', '상간 온도 비교 그래프 · FLIR/PDF 비교표') : '') +
+    R('meter', 'openMeter()', 'var(--blue-bg)', 'var(--blue)', '⏲️', '계량기 검침', '전기 · 수도 수검침 · 월말') +
+    R('cs', 'openCs()', 'var(--green-bg)', 'var(--green)', '⛑️', '공사장 점검', '공사 현장 안전 순찰 · 사진 · 날짜별 현장별 PDF') +
+    R('defect', 'openDf()', 'var(--green-bg)', 'var(--green)', '🛠️', '매장 하자 점검', '현장·하자내용 · 사진 · 서명 · 인쇄 A4 · PDF') +
+    (window.WS_API ? R('stfolder', 'openStFolder()', 'var(--green-bg)', 'var(--green)', '📁', '매장별 통합 디지털 폴더', '도면협의서 · 공사장 · 하자 · 도면파일 한 곳에 모아보기') : '') +
+    (window.WS_API ? R('nearmiss', 'openNearMiss()', 'var(--orange-bg)', 'var(--orange)', '🚨', '아차사고 제보 · 사례집', '현장 위험 10초 제보 · Before/After 개선 사례') : '') +
+    (window.WS_API ? R('eqcard', 'openEqCard()', 'var(--blue-bg)', 'var(--blue)', '🏷️', '핵심 설비 QR 이력카드', '공조기 · 펌프 · 변압기 제원·수리·열화상 조회') : '') +
+    R('storecmp', 'openScmp()', 'var(--blue-bg)', 'var(--blue)', '🔍', '매장명 비교·수정', '지도 엑셀 · 전열필증 · 열화상 매장명 대조 및 수정 · PC 전용') +
     '</div>';
 }
 
@@ -4502,9 +4521,9 @@ function renderFire() {
     '<div class="card" style="padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)"><div style="display:flex;justify-content:space-between;font-size:var(--size-m)"><span style="color:var(--muted)">이번 달 점검</span><span><b style="color:var(--green)">' + done + '</b> / ' + c.total + '대</span></div>' +
     '<div class="bar" style="height:8px"><span style="width:' + pct + '%;background:var(--green)"></span></div></div>' +
     periodBanner(st, c) + eqNotice() +
-    '<button class="row" onclick="openQr()"><span class="ico" style="background:var(--blue-bg);color:var(--blue);width:48px;height:48px">' + ICON.qr + '</span><span class="fname"><b style="font-size:var(--size-m)">소화기/소화전/공기호흡기 QR 관리</b></span>' + ICON.chev + '</button>' +
-    '<button class="row" onclick="openStatus()"><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">' + ICON.stat + '</span><span class="fname"><b style="font-size:var(--size-m)">매장별 소화기 점검 현황</b></span>' + ICON.chev + '</button>' +
-    '<button class="row" onclick="openHyd()"><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">' + ICON.hyd + '</span><span class="fname"><b style="font-size:var(--size-m)">공용부 소화기/소화전/공기호흡기 점검 현황</b></span>' + ICON.chev + '</button>' +
+    '<button class="row" onclick="openQr()"><span class="ico" style="background:var(--blue-bg);color:var(--blue);width:48px;height:48px">🏷️</span><span class="fname"><b style="font-size:var(--size-m)">소화기/소화전/공기호흡기 QR 관리</b></span>' + ICON.chev + '</button>' +
+    '<button class="row" onclick="openStatus()"><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">🏪</span><span class="fname"><b style="font-size:var(--size-m)">매장별 소화기 점검 현황</b></span>' + ICON.chev + '</button>' +
+    '<button class="row" onclick="openHyd()"><span class="ico" style="background:var(--green-bg);color:var(--green);width:48px;height:48px">🚒</span><span class="fname"><b style="font-size:var(--size-m)">공용부 소화기/소화전/공기호흡기 점검 현황</b></span>' + ICON.chev + '</button>' +
     '</div>';
 }
 /* ── ③ 공용부 소화기/소화전/공기호흡기 점검 현황 (결정 224 · 230, supabase/23_fire_equip.sql) ──
@@ -9671,13 +9690,24 @@ function renderEqCard() {
     '</div></div>';
 }
 
+async function sugwangCheckServer() {
+  try {
+    const c = new AbortController();
+    const tid = setTimeout(() => c.abort(), 1500);
+    const res = await fetch('http://127.0.0.1:8089/api/status', { cache: 'no-store', signal: c.signal });
+    clearTimeout(tid);
+    return res.ok;
+  } catch (e) { return false; }
+}
 async function openSugwang(ym) {
   swYm = ym || swYm || rwToday().slice(0, 7);
   S.sugwang = null; go('sugwang');
-  try {
-    const r = await run('sugwangExport', S.token, swYm);
-    S.sugwang = (r && r.ok) ? r : { ym: swYm, waterStores: [], elecStores: [], synced: null };
-  } catch (e) { S.sugwang = { ym: swYm, waterStores: [], elecStores: [], synced: null }; }
+  const [r, online] = await Promise.all([
+    run('sugwangExport', S.token, swYm).catch(() => null),
+    sugwangCheckServer()
+  ]);
+  S.sugwang = (r && r.ok) ? r : { ym: swYm, waterStores: [], elecStores: [], synced: null };
+  S.sugwang.online = online;
   if (S.view === 'sugwang') render();
 }
 function sugwangDownloadJson() {
@@ -9689,9 +9719,9 @@ function sugwangDownloadJson() {
 async function sugwangSendLocal() {
   const d = S.sugwang; if (!d) return;
   try {
-    const res = await fetch('http://127.0.0.1:8089/api/ws_sync', {
+    const res = await fetch('http://127.0.0.1:8089/api/import_ws_baek_json', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ym: d.ym, waterStores: d.waterStores || [], elecStores: d.elecStores || [] })
+      body: JSON.stringify({ source: 'avenuel-ws', ym: d.ym, waterStores: d.waterStores || [], elecStores: d.elecStores || [] })
     });
     if (res.ok) toast('로컬 수광비 프로그램(8089)으로 전송했습니다');
     else toast('수광비 프로그램 응답 오류 (JSON 파일 내려받기를 이용해 주세요)');
@@ -9708,16 +9738,29 @@ async function sugwangImportResult(inp) {
   inp.value = '';
 }
 function renderSugwang() {
-  if (!S.sugwang) return topbar('업무지원 ›', '수광비 자동입력 데이터 연동') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
+  if (!S.sugwang) return topbar('업무지원 ›', '수광비 자동입력') + '<div class="wrap" style="text-align:center;padding:var(--sp-8)"><span class="spin" style="color:var(--blue)"></span></div>';
   const d = S.sugwang, wn = (d.waterStores || []).length, en = (d.elecStores || []).length;
-  return topbar('업무지원 ›', '수광비 자동입력 데이터 연동') + '<div class="wrap list">' +
-    '<div class="card"><div class="card-hd"><span>수광비 프로그램 연동 (' + h(d.ym) + ')</span><input type="month" class="inp" style="width:150px;height:30px" value="' + h(d.ym) + '" onchange="openSugwang(this.value)"></div>' +
-      '<div class="strow"><span class="fname"><b>업무지원 검침 데이터 현황</b><small>수도 계량기 ' + wn + '곳 · 전기 계량기 ' + en + '곳</small></span><span class="optag">연동 준비됨</span></div>' +
-      '<div class="strow"><span class="fname"><b>① 수광비 프로그램으로 보내기</b><small>계량기 검침 데이터를 수광비 표준 JSON으로 내보내거나 로컬(8089) 전송</small></span>' +
-        '<div style="display:flex;gap:6px"><button type="button" class="btn sm" onclick="sugwangDownloadJson()">JSON 내보내기</button><button type="button" class="btn sm pri" onclick="sugwangSendLocal()">로컬 전송</button></div></div>' +
-      '<div class="strow"><span class="fname"><b>② 수광비 정산 결과 가져오기</b><small>' + (d.synced ? '저장된 정산 데이터 있음' : '아직 가져온 정산 결과 없음') + '</small></span>' +
-        '<label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">결과 불러오기<input type="file" accept=".json" hidden onchange="sugwangImportResult(this)"></label></div>' +
-    '</div></div>';
+  const bar = '<div class="card" style="margin-bottom:var(--sp-2)"><div class="card-hd" style="flex-wrap:wrap;gap:8px">' +
+    '<span>수광비 자동화 연동 (' + h(d.ym) + ' · 수도 ' + wn + ' · 전기 ' + en + ')</span>' +
+    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+      '<input type="month" class="inp" style="width:140px;height:32px" value="' + h(d.ym) + '" onchange="openSugwang(this.value)">' +
+      '<button type="button" class="btn sm" onclick="sugwangDownloadJson()">JSON 내보내기</button>' +
+      '<button type="button" class="btn sm pri" onclick="sugwangSendLocal()">로컬 전송</button>' +
+      '<label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">결과 불러오기<input type="file" accept=".json" hidden onchange="sugwangImportResult(this)"></label>' +
+      '<a class="btn sm" href="http://127.0.0.1:8089/" target="_blank" rel="noopener">새 창 열기</a>' +
+      '<button type="button" class="btn sm" onclick="openSugwang(swYm)">다시 연결</button>' +
+    '</div></div></div>';
+  if (d.online) {
+    return '<div class="mapview keep-color">' + topbar('업무지원 ›', '수광비 자동입력') +
+      '<div style="padding:var(--sp-2) var(--sp-3);background:var(--white);border-bottom:1px solid var(--line)">' + bar + '</div>' +
+      '<iframe class="mapframe keep-color" src="http://127.0.0.1:8089/" title="수광비 자동화 웹화면" onload="idleWatchFrame(this)"></iframe>' +
+    '</div>';
+  }
+  return topbar('업무지원 ›', '수광비 자동입력') + '<div class="wrap list">' + bar +
+    '<div class="card"><div class="strow"><span class="fname"><b>로컬 수광비 자동화 서버(127.0.0.1:8089)에 연결할 수 없습니다</b>' +
+    '<small>PC에서 <code>수광비_자동화.exe</code>(또는 <code>run_app.bat</code>)를 실행한 뒤 [다시 연결]을 누르면 이 화면에 자동화 웹화면이 바로 열립니다.</small></span>' +
+    '<span class="optag' + (d.synced ? '' : ' lock') + '">' + (d.synced ? '정산 저장됨' : '미실행') + '</span></div></div>' +
+    '</div>';
 }
 /* ── 그리기 ── */
 function render() {

@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.5"></script>
+<script src="config.js?v=0.4.6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -236,7 +236,11 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:960px){.grid6{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:row;align-items:center;gap:var(--sp-2);min-height:60px;cursor:pointer;text-align:left}
-.tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d)}
+.tile .ico{flex:none;background:var(--blue-bg);color:var(--blue-d);font-size:20px;line-height:1}
+.row .ico{font-size:22px;line-height:1}
+.cs-ico{font-size:18px;margin-right:6px;line-height:1}
+.opbtn-l{display:flex;align-items:center;gap:8px;min-width:0}
+.opbtn-ico{font-size:18px;flex-shrink:0;line-height:1}
 .tile .ttx{flex:1;min-width:0}
 .tile b{display:block;font-size:var(--size-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
