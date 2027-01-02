@@ -1015,32 +1015,42 @@ body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
     opacity: 0.45;
     cursor: not-allowed;
 }
+#btn-delete-all-shapes {
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+    border-color: #DC2626 !important;
+}
+#btn-delete-all-shapes:hover {
+    background: #B91C1C !important;
+    border-color: #B91C1C !important;
+}
 .mt-bg-erase-hover {
     outline: none;
     stroke: #1E3A5F !important;
     stroke-width: 3px !important;
     cursor: crosshair !important;
 }
-/* 1번: 층 선택 사이드 메뉴를 오른쪽에서 열리도록 배치 (position: fixed right: 0) */
+/* 1번: 층 선택 사이드 메뉴를 우측 flex 패널(.store-panel과 동일)로 배치 → 열릴 때 상단바·우측 버튼(.mt-top-right-dock)이 가려지지 않고 함께 왼쪽으로 이동 */
 #floor-panel,
 .panel-sidebar.floor-panel {
     order: 99 !important;
-    position: fixed !important;
-    top: 0 !important;
-    right: 0 !important;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
     left: auto !important;
-    bottom: 0 !important;
+    bottom: auto !important;
     width: 300px !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
-    z-index: 450 !important;
+    z-index: 20 !important;
+    transition: none !important;
     border-right: none !important;
     border-left: 1px solid var(--line, #D8DEE9) !important;
 }
 #floor-panel.hidden,
 .panel-sidebar.floor-panel.hidden {
-    display: none !important;
     margin-left: 0 !important;
+    margin-right: -300px !important;
 }
 /* 3번: 매장 추가·편집·삭제 시 화면 그리드 숨김 */
 #cad-floor-grid-rect {

@@ -1234,6 +1234,41 @@
         return removed;
     }
 
+    // ── 신규: 매장·기능실 도형 모두 삭제 (확인 팝업 + 되돌리기 지원) ──
+    function mtDeleteAllStoresAndUtils() {
+        if (typeof currentStores === 'undefined' || !Array.isArray(currentStores)) return 0;
+        const targets = currentStores.filter(s => s && !(typeof isImmutableStore === 'function' && isImmutableStore(s.name)));
+        if (!targets.length) {
+            if (typeof showToast === 'function') showToast('삭제할 매장·기능실 도형이 없습니다.', 1500);
+            return 0;
+        }
+        if (!window.confirm(`현재 층의 매장·기능실 도형 ${targets.length}개를 정말 모두 삭제할까요?\n(되돌리기 버튼으로 복구할 수 있습니다.)`)) {
+            return 0;
+        }
+        if (typeof pushUndoState === 'function') pushUndoState('매장·기능실 전체 삭제');
+        if (typeof closeAllPopovers === 'function') closeAllPopovers();
+        targets.slice().forEach(s => {
+            if (typeof removeOneStore === 'function') {
+                removeOneStore(s);
+            } else {
+                s.groupElement?.remove();
+                s.polygonElement?.remove();
+                s.textElement?.remove();
+                const idx = currentStores.indexOf(s);
+                if (idx >= 0) currentStores.splice(idx, 1);
+            }
+        });
+        const fc = mtCurrentFloorCode();
+        if (fc && typeof saveCustomStores === 'function') saveCustomStores(fc, []);
+        if (typeof syncSvgCache === 'function') syncSvgCache();
+        if (typeof renderStoreList === 'function') renderStoreList(currentStores);
+        if (typeof updateUndoButtonState === 'function') updateUndoButtonState();
+        mtSyncAll();
+        mtShowDeleteUndoBar();
+        if (typeof showToast === 'function') showToast(`매장·기능실 ${targets.length}개를 모두 삭제했습니다. (되돌리기 가능)`, 2200);
+        return targets.length;
+    }
+
     // ── 추가 개선안 3: 도형 삭제 직후 5초 원클릭 「되돌리기」 안내바 ──
     let mtDeleteUndoTimer = null;
     function mtShowDeleteUndoBar() {
@@ -1245,8 +1280,8 @@
         bar.innerHTML = '<span>도형이 삭제되었습니다.</span><button type="button" id="btn-mt-delete-undo">되돌리기</button>';
         document.body.appendChild(bar);
         bar.querySelector('#btn-mt-delete-undo').onclick = () => {
-            if (typeof performUndo === 'function') performUndo();
-            mtSyncAll();
+            if (typeof handleUndo === 'function') handleUndo();
+            setTimeout(mtSyncAll, 60);
             bar.remove();
         };
         mtDeleteUndoTimer = setTimeout(() => { bar.remove(); }, 5000);
@@ -1457,7 +1492,7 @@
         // 1번(신규) + 추가 개선안 3: 실제 삭제 함수(deleteCurrentStore / removeOneStore / performUndo) 훅 연결
         wrap('deleteCurrentStore', () => { mtSyncAll(); mtShowDeleteUndoBar(); });
         wrap('removeOneStore', mtSyncAll);
-        wrap('performUndo', mtSyncAll);
+        wrap('handleUndo', mtSyncAll);
         wrap('renderFloorUtilityLines', mtRenderBadgesAndMissing);
 
         // 매장 도형 편집 진입 시 매장명 드래그 이동 보장 + 기능실 이동 전 원본 좌표 기록
@@ -1524,6 +1559,7 @@
         mtHideWorldTower,
         mtHealStoresAfterUtilMove,
         mtShowDeleteUndoBar,
+        mtDeleteAllStoresAndUtils,
         mtApplyOuterWallMask,
         mtRenderSharedBorders,
         mtRenderBadgesAndMissing,
