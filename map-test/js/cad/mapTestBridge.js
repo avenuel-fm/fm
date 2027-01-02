@@ -1062,21 +1062,14 @@
         mtBindCorridorEraserEvents();
         const btn = document.getElementById('btn-corridor-eraser');
         if (btn) btn.classList.toggle('active', mtCorridorEraserOn);
-        const bulkBtn = document.getElementById('btn-eraser-bulk');
-        if (bulkBtn) bulkBtn.style.display = mtCorridorEraserOn ? '' : 'none';
         mtUpdateEraserUndoBtn();
         if (mtCorridorEraserOn) {
             mtClearFirstPtGuide();
             mtClearShiftGuide();
             mtTagBgElements(document.querySelector('#map-container svg'));
-            // 추가 개선안 1: 지우개 켜면 도형 자동 숨기기 연동
-            mtPrevHideBeforeEraser = mtHideAllShapes;
-            if (!mtHideAllShapes) mtSetHideAllShapes(true);
             if (typeof showToast === 'function') showToast('바닥 색상 지우개: 외벽 안쪽 흰색이 아닌 영역을 클릭하면 흰색으로 바뀝니다.', 2200);
         } else {
             mtClearEraserHover();
-            // 추가 개선안 1: 지우개 끄면 원래 도형 표시 상태로 복원
-            if (mtHideAllShapes !== mtPrevHideBeforeEraser) mtSetHideAllShapes(mtPrevHideBeforeEraser);
         }
     }
 
