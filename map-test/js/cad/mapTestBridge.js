@@ -836,10 +836,18 @@
     function mtIsProtectedBgEl(el) {
         if (!el || el.nodeType !== 1) return true;
         const tag = el.tagName.toLowerCase();
-        if (!['path', 'polygon', 'rect', 'circle', 'ellipse'].includes(tag)) return true;
+        if (!['path', 'polygon', 'rect', 'circle', 'ellipse', 'line', 'polyline'].includes(tag)) return true;
         if (el.closest(MT_PROTECTED_SEL)) return true;
         if (el.classList.contains('building-exterior-wall')) return true;
         return false;
+    }
+
+    function mtHasVisiblePaint(el) {
+        if (!el || el.style.display === 'none') return false;
+        const cs = getComputedStyle(el);
+        const fill = el.getAttribute('fill') || cs.fill;
+        const stroke = el.getAttribute('stroke') || cs.stroke;
+        return mtIsNonWhiteColor(fill) || mtIsNonWhiteColor(stroke);
     }
 
     function mtIsNonWhiteColor(val) {
@@ -878,7 +886,7 @@
         if (!svgEl) return [];
         const list = [];
         let idx = 0;
-        svgEl.querySelectorAll('path, polygon, rect, circle, ellipse').forEach(el => {
+        svgEl.querySelectorAll('path, polygon, rect, circle, ellipse, line, polyline').forEach(el => {
             if (mtIsProtectedBgEl(el)) return;
             idx++;
             if (!el.dataset.mtBgId) el.dataset.mtBgId = 'bg_' + idx;
@@ -898,12 +906,8 @@
             if (!ids.has(el.dataset.mtBgId)) return;
             if (el.dataset.mtOrigFill === undefined) el.dataset.mtOrigFill = el.getAttribute('fill') || '';
             if (el.dataset.mtOrigStroke === undefined) el.dataset.mtOrigStroke = el.getAttribute('stroke') || '';
-            if (el.closest('#corridor-layer, #vendor-stores-layer, #custom-stores-top-layer')) {
-                el.style.display = 'none';
-            } else {
-                el.setAttribute('fill', '#ffffff');
-                el.setAttribute('stroke', 'none');
-            }
+            el.style.display = 'none';
+            el.setAttribute('stroke', 'none');
         });
     }
 
@@ -945,30 +949,49 @@
             }
         }
 
-        // 2) #corridor-layer / 미등록 잔여 도형 / 비-흰색 바닥 조각이면 흰색으로 덮어 삭제 (층별 저장 + 되돌리기 지원)
-        const fill = el.getAttribute('fill') || getComputedStyle(el).fill;
-        if (!mtIsNonWhiteColor(fill)) return false;
-        if (!el.dataset.mtBgId) mtTagBgElements(document.querySelector('#map-container svg'));
-        const id = el.dataset.mtBgId;
-        if (!id) return false;
-        const rec = {
-            id,
-            el,
-            origFill: el.getAttribute('fill'),
-            origStroke: el.getAttribute('stroke'),
-            origDisplay: el.style.display
-        };
-        if (el.closest('#corridor-layer, #vendor-stores-layer, #custom-stores-top-layer')) {
-            el.style.display = 'none';
-        } else {
-            el.setAttribute('fill', '#ffffff');
-            el.setAttribute('stroke', 'none');
-        }
-        el.classList.remove('mt-bg-erase-hover');
+        // 2) #corridor-layer / 미등록 잔여 도형 / 단독 선 / 비-흰색 바닥 조각 → 도형과 겹친 테두리 선까지 함께 완전 삭제 (층별 저장 + 되돌리기 지원)
+        if (!mtHasVisiblePaint(el)) return false;
+        const svgEl = document.querySelector('#map-container svg');
+        if (!el.dataset.mtBgId) mtTagBgElements(svgEl);
+        const targets = [el];
+        // 도형과 같은 위치에 겹쳐 그려진 별도 테두리 선(fill:none + stroke)까지 같이 찾아서 함께 삭제
+        try {
+            const bb = el.getBBox();
+            if (bb && (bb.width > 2 || bb.height > 2) && svgEl) {
+                mtTagBgElements(svgEl).forEach(cand => {
+                    if (cand === el || cand.style.display === 'none' || !mtHasVisiblePaint(cand)) return;
+                    try {
+                        const cb = cand.getBBox();
+                        if (!cb) return;
+                        const sameBox = Math.abs(cb.x - bb.x) <= 8 && Math.abs(cb.y - bb.y) <= 8 &&
+                            Math.abs((cb.x + cb.width) - (bb.x + bb.width)) <= 8 &&
+                            Math.abs((cb.y + cb.height) - (bb.y + bb.height)) <= 8;
+                        if (sameBox) targets.push(cand);
+                    } catch (e) {}
+                });
+            }
+        } catch (e) {}
+
         const ids = mtLoadErasedBgIds(fc);
-        if (!ids.includes(id)) ids.push(id);
+        const batch = [];
+        targets.forEach(t => {
+            const id = t.dataset.mtBgId;
+            if (!id) return;
+            batch.push({
+                id,
+                el: t,
+                origFill: t.getAttribute('fill'),
+                origStroke: t.getAttribute('stroke'),
+                origDisplay: t.style.display
+            });
+            t.style.display = 'none';
+            t.setAttribute('stroke', 'none');
+            t.classList.remove('mt-bg-erase-hover');
+            if (!ids.includes(id)) ids.push(id);
+        });
+        if (!batch.length) return false;
         if (!mtEraserUndoByFloor[fc]) mtEraserUndoByFloor[fc] = [];
-        mtEraserUndoByFloor[fc].push([rec]);
+        mtEraserUndoByFloor[fc].push(batch);
         mtSaveCorridorEraser(fc);
         mtUpdateEraserUndoBtn();
         mtSyncAll();
@@ -1042,10 +1065,38 @@
         const pt = typeof getSvgPoint === 'function' ? getSvgPoint(e) : null;
         if (pt && area && area.length && !mtPointInWallArea(pt, area)) return null;
         const el = e.target;
-        if (!el || !svgEl.contains(el) || mtIsProtectedBgEl(el)) return null;
-        const fill = el.getAttribute('fill') || getComputedStyle(el).fill;
-        if (!mtIsNonWhiteColor(fill)) return null;
-        return el;
+        if (el && svgEl.contains(el) && !mtIsProtectedBgEl(el) && mtHasVisiblePaint(el)) return el;
+        // 얇은 선(stroke-only path/line/polyline)은 마우스 반경 8px 이내 근접 탐색
+        if (pt) {
+            const sc = (typeof scale !== 'undefined' && scale > 0) ? scale : 1;
+            const tol = 8 / sc;
+            let best = null, bestD = tol;
+            svgEl.querySelectorAll('line, polyline, path').forEach(cand => {
+                if (mtIsProtectedBgEl(cand) || !mtHasVisiblePaint(cand)) return;
+                try {
+                    const bb = cand.getBBox();
+                    if (!bb || pt.x < bb.x - tol || pt.x > bb.x + bb.width + tol || pt.y < bb.y - tol || pt.y > bb.y + bb.height + tol) return;
+                    if (cand.tagName.toLowerCase() === 'line') {
+                        const a = { x: +cand.getAttribute('x1') || 0, y: +cand.getAttribute('y1') || 0 };
+                        const b = { x: +cand.getAttribute('x2') || 0, y: +cand.getAttribute('y2') || 0 };
+                        const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(pt, a, b) : a;
+                        const d = Math.hypot(pt.x - q.x, pt.y - q.y);
+                        if (d < bestD) { bestD = d; best = cand; }
+                    } else {
+                        const pts = mtGetWorldPoints(cand);
+                        if (pts && pts.length >= 2) {
+                            for (let i = 0; i < pts.length - 1; i++) {
+                                const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(pt, pts[i], pts[i + 1]) : pts[i];
+                                const d = Math.hypot(pt.x - q.x, pt.y - q.y);
+                                if (d < bestD) { bestD = d; best = cand; }
+                            }
+                        }
+                    }
+                } catch (err) {}
+            });
+            if (best) return best;
+        }
+        return null;
     }
 
     function mtClearEraserHover() {
