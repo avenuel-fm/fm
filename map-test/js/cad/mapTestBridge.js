@@ -124,7 +124,8 @@
         svgEl.querySelector('#mt-shared-borders-layer')?.remove();
 
         const polys = Array.from(svgEl.querySelectorAll('#vendor-stores-layer .store-polygon, #custom-stores-top-layer .store-polygon'))
-            .filter(p => !(typeof isCorridorEl === 'function' && isCorridorEl(p)));
+            .filter(p => !(typeof isCorridorEl === 'function' && isCorridorEl(p)))
+            .filter(p => p.style.display !== 'none' && getComputedStyle(p).display !== 'none');
         if (!polys.length) return;
 
         // 공유 경계선 중복 제거 (같은 선분 + 일직선상 겹치는 부분 선분까지 1줄로 통합 + 상위 도형 내부에 가려진 기존 선 제외)
@@ -1058,35 +1059,59 @@
         return batch.length;
     }
 
+    function mtClientToSvgPt(e) {
+        if (typeof getSvgPoint === 'function') return getSvgPoint(e);
+        const mc = document.getElementById('map-container');
+        const fl = (typeof FLOORS !== 'undefined' && typeof currentFloorIdx !== 'undefined') ? FLOORS[currentFloorIdx] : null;
+        const sc = (typeof scale !== 'undefined' && scale > 0) ? scale : 1;
+        if (!mc || !fl || !fl.crop) return null;
+        const r = mc.getBoundingClientRect();
+        return { x: fl.crop.minX + (e.clientX - r.left) / sc, y: fl.crop.minY + (e.clientY - r.top) / sc };
+    }
+
     function mtFindErasableAt(e) {
         const svgEl = document.querySelector('#map-container svg');
         if (!svgEl) return null;
         const area = typeof wallArea === 'function' ? wallArea(0) : null;
-        const pt = typeof getSvgPoint === 'function' ? getSvgPoint(e) : null;
+        const pt = mtClientToSvgPt(e);
         if (pt && area && area.length && !mtPointInWallArea(pt, area)) return null;
         const el = e.target;
         if (el && svgEl.contains(el) && !mtIsProtectedBgEl(el) && mtHasVisiblePaint(el)) return el;
-        // 얇은 선(stroke-only path/line/polyline)은 마우스 반경 8px 이내 근접 탐색
+        // 얇은 테두리 선·단독 선(stroke-only path/line/polyline/polygon/rect)은 화면 14px 반경으로 정밀 탐색
         if (pt) {
             const sc = (typeof scale !== 'undefined' && scale > 0) ? scale : 1;
-            const tol = 8 / sc;
+            const tol = 14 / sc;
             let best = null, bestD = tol;
-            svgEl.querySelectorAll('line, polyline, path').forEach(cand => {
+            svgEl.querySelectorAll('line, polyline, path, polygon, rect').forEach(cand => {
                 if (mtIsProtectedBgEl(cand) || !mtHasVisiblePaint(cand)) return;
+                if (cand.style.display === 'none' || getComputedStyle(cand).display === 'none') return;
                 try {
                     const bb = cand.getBBox();
                     if (!bb || pt.x < bb.x - tol || pt.x > bb.x + bb.width + tol || pt.y < bb.y - tol || pt.y > bb.y + bb.height + tol) return;
-                    if (cand.tagName.toLowerCase() === 'line') {
+                    const tag = cand.tagName.toLowerCase();
+                    if (tag === 'line') {
                         const a = { x: +cand.getAttribute('x1') || 0, y: +cand.getAttribute('y1') || 0 };
                         const b = { x: +cand.getAttribute('x2') || 0, y: +cand.getAttribute('y2') || 0 };
                         const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(pt, a, b) : a;
                         const d = Math.hypot(pt.x - q.x, pt.y - q.y);
                         if (d < bestD) { bestD = d; best = cand; }
+                    } else if (tag === 'rect') {
+                        const rx = +cand.getAttribute('x') || 0, ry = +cand.getAttribute('y') || 0;
+                        const rw = +cand.getAttribute('width') || 0, rh = +cand.getAttribute('height') || 0;
+                        const rPts = [{ x: rx, y: ry }, { x: rx + rw, y: ry }, { x: rx + rw, y: ry + rh }, { x: rx, y: ry + rh }];
+                        for (let i = 0; i < 4; i++) {
+                            const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(pt, rPts[i], rPts[(i + 1) % 4]) : rPts[i];
+                            const d = Math.hypot(pt.x - q.x, pt.y - q.y);
+                            if (d < bestD) { bestD = d; best = cand; }
+                        }
                     } else {
                         const pts = mtGetWorldPoints(cand);
                         if (pts && pts.length >= 2) {
-                            for (let i = 0; i < pts.length - 1; i++) {
-                                const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(pt, pts[i], pts[i + 1]) : pts[i];
+                            const isClosed = tag === 'polygon' || /[Zz]\s*$/.test(cand.getAttribute('d') || '');
+                            const edgeCnt = isClosed ? pts.length : pts.length - 1;
+                            for (let i = 0; i < edgeCnt; i++) {
+                                const a = pts[i], b = pts[(i + 1) % pts.length];
+                                const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(pt, a, b) : a;
                                 const d = Math.hypot(pt.x - q.x, pt.y - q.y);
                                 if (d < bestD) { bestD = d; best = cand; }
                             }
@@ -1662,6 +1687,7 @@
         mtUndoCorridorEraser,
         mtBulkEraseCorridor,
         mtEraseBgElement,
+        mtFindErasableAt,
         mtPurgeFloorZones,
         mtCopyWallAndUtils,
         mtSyncAll
