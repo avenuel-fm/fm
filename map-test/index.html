@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에비뉴엘 지도-테스트 (신규 도형·연결선 엔진)</title>
+    <link rel="stylesheet" href="css/style.css?v=0.26.147">
+</head>
+<body>
+    <!-- 상단 남색 머리줄 -->
+    <header class="mt-header">
+        <div class="mt-hdr-l">
+            <span class="mt-title">지도-테스트</span>
+            <span class="mt-badge-test">테스트 전용 · 실제 지도 보호됨</span>
+            <div class="mt-floor-tabs" id="mt-floor-tabs"></div>
+        </div>
+        <div class="mt-hdr-r">
+            <button type="button" class="btn-hdr" id="btn-copy-up" onclick="mtCopyFloor(-1)" title="현재 층 외벽과 기능실을 위층으로 복사">▲ 위층 복사</button>
+            <button type="button" class="btn-hdr" id="btn-copy-down" onclick="mtCopyFloor(1)" title="현재 층 외벽과 기능실을 아래층으로 복사">▼ 아래층 복사</button>
+            <button type="button" class="btn-hdr" id="btn-print" onclick="window.print()">인쇄</button>
+            <button type="button" class="btn-hdr" id="btn-reset-demo" onclick="mtResetDemo()">초기화</button>
+        </div>
+    </header>
+
+    <!-- 모드 전환 툴바 (작업 모드 명확히 분리) -->
+    <div class="mt-toolbar">
+        <div class="mt-tb-grp">
+            <button type="button" class="btn active" id="mode-view" onclick="mtSetMode('view')">보기 · 선택/수정</button>
+            <button type="button" class="btn" id="mode-wall" onclick="mtSetMode('wall')">외벽 그리기</button>
+            <button type="button" class="btn" id="mode-shape" onclick="mtSetMode('shape')">도형 그리기</button>
+            <button type="button" class="btn" id="mode-connect" onclick="mtSetMode('connect')">연결선 모드</button>
+        </div>
+
+        <div class="mt-sep"></div>
+
+        <!-- 도형 그리기 전용 옵션 -->
+        <div class="mt-tb-grp" id="tb-shape-opts" style="display:none;">
+            <select class="mt-sel" id="sel-shape-kind" style="width:110px;" onchange="mtSyncShapeKindUI()">
+                <option value="store">매장</option>
+                <option value="utility">기능실</option>
+            </select>
+            <select class="mt-sel" id="sel-shape-util" style="width:125px; display:none;"></select>
+            <input type="text" class="mt-inp" id="inp-shape-name" style="width:130px;" placeholder="도형 이름 (예: 디올)">
+            <button type="button" class="btn btn-pri" id="btn-finish-poly" onclick="mtFinishPolygon()">도형 완성</button>
+            <button type="button" class="btn" onclick="mtCancelDrawing()">취소 (ESC)</button>
+        </div>
+
+        <!-- 외벽 그리기 전용 옵션 -->
+        <div class="mt-tb-grp" id="tb-wall-opts" style="display:none;">
+            <button type="button" class="btn btn-pri" id="btn-finish-wall" onclick="mtFinishWall()">외벽 확정(닫기)</button>
+            <button type="button" class="btn btn-err" onclick="mtClearWall()">외벽 지우기</button>
+            <button type="button" class="btn" onclick="mtCancelDrawing()">취소 (ESC)</button>
+        </div>
+
+        <!-- 연결선 모드 전용 옵션 -->
+        <div class="mt-tb-grp" id="tb-conn-opts" style="display:none;">
+            <select class="mt-sel" id="sel-conn-type" style="width:120px;" onchange="mtSyncConnSpecUI()"></select>
+            <select class="mt-sel" id="sel-conn-kind" style="width:74px;">
+                <option value="일반">일반</option>
+                <option value="비상">비상</option>
+            </select>
+            <input type="text" class="mt-inp" id="inp-conn-val" style="width:76px;" value="50" placeholder="규격">
+            <select class="mt-sel" id="sel-conn-target-fl" style="width:105px;" title="도착 층 선택 (다른 층 선택 시 층간 연결)"></select>
+            <button type="button" class="btn" onclick="mtCancelConnPick()">선택 초기화</button>
+        </div>
+
+        <div class="mt-sep"></div>
+
+        <!-- PNG 밑그림 & 투명도 -->
+        <div class="mt-tb-grp">
+            <button type="button" class="btn" onclick="document.getElementById('mt-png-file').click()">PNG 밑그림</button>
+            <input type="file" id="mt-png-file" accept="image/png,.png" hidden onchange="mtLoadPng(this)">
+            <span style="font-size:11.5px; color:var(--text-sub);">투명도</span>
+            <input type="range" id="mt-png-op" min="0" max="100" value="40" style="width:70px; accent-color:var(--primary);" oninput="mtSetPngOpacity(this.value)">
+        </div>
+    </div>
+
+    <!-- 메인 작업 영역 -->
+    <div class="mt-body">
+        <div class="mt-viewport" id="mt-viewport">
+            <!-- 상단 안내/경고 배너 -->
+            <div class="mt-banners" id="mt-banners"></div>
+
+            <!-- 선 클릭 인라인 규격 편집 팝오버 (추가 개선 B) -->
+            <div class="mt-line-pop" id="mt-line-pop">
+                <div class="mt-sec-hd" style="border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:8px;">
+                    <span id="mt-lp-title">연결선 편집</span>
+                    <button type="button" class="btn" style="height:24px; padding:0 6px;" onclick="mtCloseLinePop()">닫기</button>
+                </div>
+                <div class="mt-field-row" id="mt-lp-kind-row">
+                    <select class="mt-sel" id="mt-lp-kind">
+                        <option value="일반">일반</option>
+                        <option value="비상">비상</option>
+                    </select>
+                </div>
+                <div class="mt-field-row">
+                    <input type="text" class="mt-inp" id="mt-lp-val" placeholder="규격 입력">
+                    <button type="button" class="btn btn-pri" onclick="mtSaveLinePop()">저장</button>
+                </div>
+                <button type="button" class="btn btn-err" style="width:100%; justify-content:center;" onclick="mtDeleteSelectedLine()">연결선 삭제</button>
+            </div>
+
+            <!-- 도면 캔버스 -->
+            <div class="mt-canvas" id="mt-canvas">
+                <svg class="mt-svg" id="mt-svg" width="1200" height="760" viewBox="0 0 1200 760"></svg>
+            </div>
+
+            <!-- 좌측 하단 줌 & 휠 이동 힌트 -->
+            <div class="mt-zoom-bar">
+                <button type="button" class="btn" onclick="mtZoom(1.18)">+</button>
+                <button type="button" class="btn" onclick="mtZoom(0.85)">-</button>
+                <button type="button" class="btn" onclick="mtFitView()">맞춤</button>
+                <span class="mt-hint">이동: 휠 클릭 드래그 또는 스페이스바 + 드래그</span>
+            </div>
+        </div>
+
+        <!-- 우측 패널: 레이어 필터 · 미연결 매장 강조 · 선택 도형/요약 카드 -->
+        <aside class="mt-side">
+            <!-- 1. 연결선 레이어 체크박스 (설정 배열 기반 자동 생성) -->
+            <div class="mt-sec">
+                <div class="mt-sec-hd">
+                    <span>연결선 레이어</span>
+                    <button type="button" class="btn" style="height:24px; padding:0 7px;" onclick="mtToggleAllLayers()">전체</button>
+                </div>
+                <div class="mt-chk-list" id="mt-layer-list"></div>
+                <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--line);">
+                    <button type="button" class="btn" id="btn-miss-highlight" style="width:100%; justify-content:center;" onclick="mtToggleMissingHighlight()">미연결 매장 강조: 꺼짐</button>
+                </div>
+            </div>
+
+            <!-- 2. 선택 도형 정보 · 이름 수정/삭제 -->
+            <div class="mt-sec" id="mt-selected-sec" style="display:none;">
+                <div class="mt-sec-hd">
+                    <span id="mt-sel-title">선택 도형</span>
+                    <span class="mt-tag" id="mt-sel-badge">매장</span>
+                </div>
+                <div class="mt-field-row">
+                    <input type="text" class="mt-inp" id="mt-sel-name" placeholder="도형 이름">
+                    <button type="button" class="btn btn-pri" onclick="mtRenameSelected()">수정</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-err" style="flex:1; justify-content:center;" onclick="mtDeleteSelectedShape()">도형 삭제</button>
+                </div>
+                <p style="font-size:11px; color:var(--text-sub); margin-top:6px;">보기 모드에서 꼭짓점을 끌어 크기를 수정할 수 있습니다. (자석 적용)</p>
+            </div>
+
+            <!-- 3. 연결 경로 요약 카드 (접기/펼치기 + 미니 칩 + 숨김 레이어 자동 켜기) -->
+            <div class="mt-sec" id="mt-summary-sec">
+                <div class="mt-sec-hd">
+                    <span id="mt-sum-title">연결 경로 요약</span>
+                    <span style="display:flex; gap:5px; align-items:center;">
+                        <span class="mt-tag" id="mt-sum-cnt">0/6개</span>
+                        <button type="button" class="btn" style="height:24px; padding:0 7px;" id="btn-sum-fold" onclick="mtToggleSummaryFold()">접기</button>
+                    </span>
+                </div>
+                <div id="mt-sum-body">
+                    <p style="font-size:12px; color:var(--text-sub);">매장 또는 기능실을 클릭하면 연결 목록과 설비별 개수를 보여줍니다.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 인쇄 범례 -->
+    <div class="mt-print-legend" id="mt-print-legend"></div>
+
+    <!-- 층 복사 덮어쓰기 확인 모달 -->
+    <div class="mt-modal-bg" id="mt-confirm-modal">
+        <div class="mt-modal">
+            <h3 id="mt-cm-title">층 복사 확인</h3>
+            <p id="mt-cm-desc"></p>
+            <div class="mt-modal-acts">
+                <button type="button" class="btn" onclick="mtCloseConfirmModal()">취소</button>
+                <button type="button" class="btn btn-pri" id="mt-cm-ok">덮어쓰기</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-toast" id="mt-toast"></div>
+
+    <script src="js/lib/polygon-clipping.umd.min.js?v=0.26.147"></script>
+    <script src="js/config.js?v=0.26.147"></script>
+    <script src="js/shapeEngine.js?v=0.26.147"></script>
+    <script src="js/routeEngine.js?v=0.26.147"></script>
+    <script src="js/app.js?v=0.26.147"></script>
+</body>
+</html>
