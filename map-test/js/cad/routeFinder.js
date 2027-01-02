@@ -277,7 +277,14 @@ function routeBetweenStores(a, b) {
         const rings = poly.map(r => r.map(q => ({ x: q[0], y: q[1] })));
         return rings.length === 1 ? rings[0] : rings;
     });
-    const isCor = p => (typeof isCorridorEl === 'function' && isCorridorEl(p)) || !!p.closest('#corridor-layer');
+    const isCor = p => {
+        if ((typeof isCorridorEl === 'function' && isCorridorEl(p)) || !!p.closest('#corridor-layer')) return true;
+        if (p.closest && p.closest('.mt-util-corridor')) return true;
+        const g = p.closest && p.closest('g.store-group');
+        if (g && g.getAttribute('data-util-kind') === '후방복도') return true;
+        const txt = g ? (g.textContent || '') : '';
+        return /후방복도/.test(txt);
+    };
     const others = [...svgEl.querySelectorAll('.store-polygon')].filter(p => p !== a.polygonElement && p !== b.polygonElement && !isCor(p)).map(rtPathPoints).filter(pts => pts.length >= 3);
     const res = routeCompute(rtPathPoints(a.polygonElement), rtPathPoints(b.polygonElement), others, corridors);
     if (!res.ok) return { ok: false, error: '복도 경로를 찾을 수 없습니다' };

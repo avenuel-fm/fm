@@ -917,65 +917,43 @@ label:has(> #chk-corridor-layer), label:has(> #chk-zone-filter-floor), label:has
     font-weight: 700;
     display: none;
 }
-#mt-summary-card {
+/* 우측 상단 2열 도킹: 좌측(빨간 층 표시 + ▲▼) / 우측(매장·기능실·공조존·AV존·전체화면) */
+.mt-top-right-dock {
     position: absolute;
-    right: 14px;
-    bottom: 14px;
-    width: 280px;
-    max-width: calc(100vw - 28px);
-    background: var(--white);
-    border: 1px solid var(--primary);
-    border-radius: var(--radius);
-    z-index: 44;
-    display: none;
-    flex-direction: column;
-}
-.mt-sum-hd {
+    top: 16px;
+    right: 16px;
+    z-index: 35;
     display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+.mt-top-right-dock .map-top-left-group,
+.mt-top-right-dock .map-top-right-group {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+}
+.mt-floor-col {
+    width: 78px;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 7px 10px;
-    background: var(--tint);
-    border-bottom: 1px solid var(--line);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--primary);
+    gap: 8px;
 }
-.mt-sum-body {
-    padding: 8px 10px;
-    max-height: 220px;
-    overflow-y: auto;
-    font-size: 12px;
-}
-.mt-sum-chips {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    margin-bottom: 6px;
-}
-.mt-sum-chip {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    text-align: center;
-    padding: 2px 0;
-    font-size: 11px;
-    font-weight: 700;
-    background: var(--tint);
-}
-.mt-sum-chip.zero { background: var(--white); color: var(--text-sub); font-weight: 500; }
-.mt-sum-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 6px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    margin-bottom: 4px;
+.mt-floor-big-btn {
+    border: 0;
+    background: transparent;
+    color: #dc2626;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
     cursor: pointer;
+    padding: 2px 4px;
+    white-space: nowrap;
 }
-.mt-sum-row.is-hidden { border-style: dashed; color: var(--text-sub); }
+.mt-floor-big-btn:hover {
+    text-decoration: underline;
+}
 .mt-miss-btn {
     width: 100%;
     margin-top: 6px;
@@ -991,6 +969,20 @@ label:has(> #chk-corridor-layer), label:has(> #chk-zone-filter-floor), label:has
 }
 .mt-miss-btn.on { background: var(--primary); color: var(--white); }
 .mt-copy-btn-grp { display: inline-flex; gap: 4px; margin-left: 6px; }
+/* 3번: 편집 - 도형 전부 숨기기 (외벽과 복도만 남기고 모든 매장·기능실 도형 숨김) */
+body.mt-hide-all-shapes #vendor-stores-layer,
+body.mt-hide-all-shapes #custom-stores-top-layer,
+body.mt-hide-all-shapes #mt-shared-borders-layer,
+body.mt-hide-all-shapes #mt-badges-layer {
+    display: none !important;
+}
+/* 5번: 기능실 「후방복도」는 평소 클릭 불가, 편집 모드에서만 클릭·수정 가능 */
+body:not(.mt-shape-edit-mode) .mt-util-corridor,
+body:not(.mt-shape-edit-mode) .mt-util-corridor * {
+    pointer-events: none !important;
+    cursor: default !important;
+}
+body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
 @media print {
-    #mt-summary-card, .mt-wall-warn-banner { display: none !important; }
+    .mt-wall-warn-banner, .mt-top-right-dock { display: none !important; }
 }

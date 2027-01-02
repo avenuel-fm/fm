@@ -6,7 +6,7 @@
     <title>롯데 잠실점 쇼핑맵 통합 메인보드</title>
         <!-- 모듈형 스타일시트 -->
     <link rel="stylesheet" href="css/common.css?v=0.26.132">
-    <link rel="stylesheet" href="css/layout.css?v=0.26.142">
+    <link rel="stylesheet" href="css/layout.css?v=0.26.149">
     <link rel="stylesheet" href="css/modals.css?v=0.26.142">
     <link rel="stylesheet" href="css/cad-tools.css?v=0.26.142">
 </head>
@@ -156,6 +156,10 @@
                         <span>PNG 불러오기</span>
                     </button>
                     <input type="file" id="png-layer-file" accept="image/png,.png" hidden onchange="onPngFilePicked(this)">
+                    <button type="button" class="dropdown-item" id="menu-item-hide-shapes" onclick="mtToggleHideAllShapes()" title="외벽과 복도만 남기고 모든 매장·기능실 도형을 숨김/보임 전환">
+                        <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/></svg>
+                        <span>도형 전부 숨기기</span>
+                    </button>
                     <div class="dropdown-divider" id="menu-div-scale"></div>
                     <button type="button" class="dropdown-item" id="menu-item-scale" onclick="openScaleModal()">
                         <svg viewBox="0 0 24 24"><path d="M21.3 15.3l-6.6-6.6a2 2 0 0 0-2.8 0L2.7 18a2 2 0 0 0 0 2.8l1.4 1.4a2 2 0 0 0 2.8 0l9.2-9.2 1.4 1.4-1.4 1.4 2.8 2.8 1.4-1.4 1.4 1.4 1.4-1.4-2.8-2.8 1.4-1.4zM7 17l-1.4-1.4 1.4-1.4 1.4 1.4L7 17z"/></svg>
@@ -215,34 +219,22 @@
         <!-- 지도 뷰포트 -->
         <main id="viewport">
             <div class="mt-wall-warn-banner" id="mt-wall-warn-banner">외벽이 확정되지 않아 가림 처리가 꺼져 있고 연결선 추가가 차단되어 있습니다.</div>
-            <div id="mt-summary-card">
-                <div class="mt-sum-hd">
-                    <span id="mt-sum-title">연결 요약</span>
-                    <span style="display:flex;align-items:center;gap:6px;">
-                        <span id="mt-sum-cnt">0/6개</span>
-                        <button type="button" class="btn" style="height:22px;padding:0 6px;font-size:11px;" id="mt-sum-fold-btn" onclick="mtToggleSummaryFold()">접기</button>
-                    </span>
-                </div>
-                <div class="mt-sum-body" id="mt-sum-body"></div>
-            </div>
-            <!-- 지도 좌측 상단: 층 선택 및 층간 이동 컨트롤 -->
-            <div class="map-top-left-group">
-                <button class="map-overlay-btn map-btn-floor active-panel-btn" id="btn-map-floor" onclick="toggleFloorPanel()" title="층 선택 패널 열기/닫기">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-                    <span>층 선택</span>
-                </button>
-                <div class="floor-nav-triangles">
-                    <button class="map-overlay-btn btn-floor-nav" id="btn-floor-up" onclick="navigateFloor(-1)" title="위층으로 이동 (▲)">
-                        <svg viewBox="0 0 24 24"><polygon points="12,5 4,19 20,19" fill="currentColor"/></svg>
+            <!-- 지도 우측 상단 2열: 좌측(빨간 층 표시 + ▲▼) / 우측(매장·기능실·공조존·AV존·전체화면) -->
+            <div class="mt-top-right-dock">
+                <div class="map-top-left-group mt-floor-col">
+                    <button type="button" class="mt-floor-big-btn" id="btn-map-floor" onclick="toggleFloorPanel()" title="층 선택 패널 열기/닫기">
+                        <span id="mt-floor-big-label">1층</span>
                     </button>
-                    <button class="map-overlay-btn btn-floor-nav" id="btn-floor-down" onclick="navigateFloor(1)" title="아래층으로 이동 (▼)">
-                        <svg viewBox="0 0 24 24"><polygon points="12,19 4,5 20,5" fill="currentColor"/></svg>
-                    </button>
+                    <div class="floor-nav-triangles">
+                        <button class="map-overlay-btn btn-floor-nav" id="btn-floor-up" onclick="navigateFloor(-1)" title="위층으로 이동 (▲)">
+                            <svg viewBox="0 0 24 24"><polygon points="12,5 4,19 20,19" fill="currentColor"/></svg>
+                        </button>
+                        <button class="map-overlay-btn btn-floor-nav" id="btn-floor-down" onclick="navigateFloor(1)" title="아래층으로 이동 (▼)">
+                            <svg viewBox="0 0 24 24"><polygon points="12,19 4,5 20,5" fill="currentColor"/></svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <!-- 지도 우측 상단: 매장 및 기능실 버튼 그룹 -->
-            <div class="map-top-right-group">
+                <div class="map-top-right-group mt-action-col">
                 <button class="map-overlay-btn map-btn-store" id="btn-map-store" onclick="openStoreSidebar('store')" title="매장 목록 열기/닫기">
                     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
                     <span>매장</span>
@@ -263,6 +255,7 @@
                     <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                     <span>전체화면</span>
                 </button>
+                </div>
             </div>
 
             <div id="loading">
@@ -277,8 +270,8 @@
                     <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     <span><strong>다각형 드로잉 모드:</strong> 도면 클릭 꼭짓점 연결 (Enter: 완성, ESC: 취소)</span>
                 </div>
-                <button type="button" class="btn-guide-close" id="btn-edge-fix" onclick="openEdgeFix()">도형 맞춤 정리</button>
-                <button type="button" class="btn-guide-close" id="btn-wall-fix" onclick="openEdgeFix('wall')">외벽 맞춤 정리</button>
+                <button type="button" class="btn-guide-close" id="btn-edge-fix" onclick="mtRunShapeNormalize()">도형 맞춤 정리</button>
+                
                 <button class="btn-guide-close" onclick="exitAddStoreMode()">드로잉 완료</button>
             </div>
 
@@ -612,7 +605,7 @@
                             <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="공조실" onchange="onSelectUtilityRadio(this.value)"><span>공조실</span></label>
                             <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="PS" onchange="onSelectUtilityRadio(this.value)"><span>PS</span></label>
                             <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="PD" onchange="onSelectUtilityRadio(this.value)"><span>PD</span></label>
-                            <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="영업창고" onchange="onSelectUtilityRadio(this.value)"><span>영업창고</span></label>
+                            <label class="util-radio-chip"><input type="radio" name="util-type-opt" value="후방복도" onchange="onSelectUtilityRadio(this.value)"><span>후방복도</span></label>
                         </div>
                     </div>
                 </div>
@@ -740,7 +733,7 @@
     <script src="js/cad/symbolEditor.js?v=0.26.134"></script>
     <script src="js/cad/edgeFix.js?v=0.26.146"></script>
     <script src="js/cad/utilityLineEditor.js?v=0.26.132"></script>
-    <script src="js/cad/routeFinder.js?v=0.26.76"></script>
+    <script src="js/cad/routeFinder.js?v=0.26.149"></script>
     <script src="js/cad/corridor.js?v=0.26.108"></script>
     <script src="js/cad/pngLayer.js?v=0.26.140"></script>
     <script src="js/freehand/freehandLayer.js?v=0.26.132"></script>
@@ -748,6 +741,6 @@
     <!-- 6. 메인 애플리케이션 엔트리 및 부트스트랩 -->
     <script src="js/storage/mapHistory.js?v=0.26.142"></script>
     <script src="js/app.js?v=0.26.148"></script>
-    <script src="js/cad/mapTestBridge.js?v=0.26.148"></script>
+    <script src="js/cad/mapTestBridge.js?v=0.26.149"></script>
 </body>
 </html>

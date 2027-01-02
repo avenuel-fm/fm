@@ -64,7 +64,7 @@ var lastCreatedStoreId = null;
 
         // 기능실의 주요 기능실(EPS·PS…)은 도형에 따로 남김 — 지도 저장본에 같이 저장 (결정 362)
         // shortcut: 대장(StoreBook)이 아니라 도형 data-util-kind 에 둠, 다른 화면(대장 목록)에서도 쓰게 되면 대장 칸으로
-        const UTIL_KINDS = ['EPS', 'AV', '공조실', 'PS', 'PD', '영업창고'];
+        const UTIL_KINDS = ['EPS', 'AV', '공조실', 'PS', 'PD', '후방복도'];
         function utilKindOf(store) {
             const el = store && (store.groupElement || store.polygonElement);
             const nm = store ? stripFloorName(store.name) : '';
@@ -94,7 +94,7 @@ var lastCreatedStoreId = null;
             // 이름이 비었거나 주요 기능실 이름 그대로(층 빼고)일 때만 「1F EPS」로 채움 (직접 쓴 이름은 그대로)
             const cur = editNameInput ? editNameInput.value.trim() : '';
             if (editNameInput && (!cur || UTIL_KINDS.includes(stripFloorName(cur)))) editNameInput.value = withFloorName(val, FLOORS[currentFloorIdx].code);
-            if (val === '영업창고') {
+            if (val === '후방복도') {
                 selectEditColor('#cbdbe9');
             }
             syncEpsPipeForm();
@@ -495,7 +495,7 @@ var lastCreatedStoreId = null;
             wrap.className = 'util-warn-shade';
             wrap.innerHTML = `<div class="util-warn-box" role="alertdialog" aria-modal="true" aria-label="주요 기능실 미선택 경고">
                 <div class="util-warn-title">저장할 수 없습니다</div>
-                <p class="util-warn-msg"><strong>주요 기능실이 선택되지 않았습니다.</strong><br>주요 기능실(EPS · AV · 공조실 · PS · PD · 영업창고) 중 하나를 선택한 뒤 다시 저장해 주세요.</p>
+                <p class="util-warn-msg"><strong>주요 기능실이 선택되지 않았습니다.</strong><br>주요 기능실(EPS · AV · 공조실 · PS · PD · 후방복도) 중 하나를 선택한 뒤 다시 저장해 주세요.</p>
                 <div class="util-warn-foot"><button type="button" class="btn-sm btn-sm-primary" id="btn-util-warn-ok">확인</button></div>
             </div>`;
             const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey, true); };
