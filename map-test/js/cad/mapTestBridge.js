@@ -800,7 +800,8 @@
     let mtEraserUndoByFloor = {};
     let mtEraserEventsBound = false;
 
-    const MT_PROTECTED_SEL = '#vendor-stores-layer, #custom-stores-top-layer, #corridor-layer, #safety-zones-layer, #info-layer, #map-symbols-layer, #utility-lines-layer, #hvac-zones-layer, #temp-drawing-layer, #temp-zone-drawing-layer, #mt-shared-borders-layer, #mt-badges-layer, #mt-first-pt-guide, #mt-shift-guide, #eraser-defs, defs';
+    // 지우개 보호 대상: 외벽·안전구역·인포·심벌·배관선·공조존·임시그리기선 (매장·기능실·후방복도 도형 및 비-흰색 바닥 조각은 지우개로 클릭 삭제 가능!)
+    const MT_PROTECTED_SEL = '#safety-zones-layer, #info-layer, #map-symbols-layer, #utility-lines-layer, #hvac-zones-layer, #temp-drawing-layer, #temp-zone-drawing-layer, #mt-shared-borders-layer, #mt-badges-layer, #mt-exterior-cover-layer, #mt-first-pt-guide, #mt-shift-guide, #shape-edit-handles, #eraser-defs, defs';
 
     function mtEraserKey(code) {
         const bId = (typeof currentBuildingId !== 'undefined' && currentBuildingId && currentBuildingId !== 'avenuel') ? '_' + currentBuildingId : '';
@@ -837,7 +838,7 @@
         const tag = el.tagName.toLowerCase();
         if (!['path', 'polygon', 'rect', 'circle', 'ellipse'].includes(tag)) return true;
         if (el.closest(MT_PROTECTED_SEL)) return true;
-        if (el.classList.contains('store-polygon') || el.classList.contains('building-exterior-wall')) return true;
+        if (el.classList.contains('building-exterior-wall')) return true;
         return false;
     }
 
@@ -897,8 +898,12 @@
             if (!ids.has(el.dataset.mtBgId)) return;
             if (el.dataset.mtOrigFill === undefined) el.dataset.mtOrigFill = el.getAttribute('fill') || '';
             if (el.dataset.mtOrigStroke === undefined) el.dataset.mtOrigStroke = el.getAttribute('stroke') || '';
-            el.setAttribute('fill', '#ffffff');
-            el.setAttribute('stroke', 'none');
+            if (el.closest('#corridor-layer, #vendor-stores-layer, #custom-stores-top-layer')) {
+                el.style.display = 'none';
+            } else {
+                el.setAttribute('fill', '#ffffff');
+                el.setAttribute('stroke', 'none');
+            }
         });
     }
 
@@ -915,18 +920,50 @@
     function mtEraseBgElement(el) {
         const fc = mtCurrentFloorCode();
         if (!el || !fc || mtIsProtectedBgEl(el)) return false;
+
+        // 1) 등록된 매장·기능실·후방복도 도형(.store-polygon / currentStores)이면 도형 자체를 삭제 (되돌리기 지원)
+        if (typeof currentStores !== 'undefined' && Array.isArray(currentStores)) {
+            const grp = el.closest('g.store-group');
+            const st = currentStores.find(s => s && (s.polygonElement === el || (grp && s.groupElement === grp)));
+            if (st && !(typeof isImmutableStore === 'function' && isImmutableStore(st.name))) {
+                if (typeof pushUndoState === 'function') pushUndoState('지우개 도형 삭제');
+                if (typeof removeOneStore === 'function') {
+                    removeOneStore(st);
+                } else {
+                    st.groupElement?.remove();
+                    st.polygonElement?.remove();
+                    st.textElement?.remove();
+                    const idx = currentStores.indexOf(st);
+                    if (idx >= 0) currentStores.splice(idx, 1);
+                }
+                if (typeof syncSvgCache === 'function') syncSvgCache();
+                if (typeof renderStoreList === 'function') renderStoreList(currentStores);
+                if (typeof updateUndoButtonState === 'function') updateUndoButtonState();
+                mtSyncAll();
+                mtShowDeleteUndoBar();
+                return true;
+            }
+        }
+
+        // 2) #corridor-layer / 미등록 잔여 도형 / 비-흰색 바닥 조각이면 흰색으로 덮어 삭제 (층별 저장 + 되돌리기 지원)
         const fill = el.getAttribute('fill') || getComputedStyle(el).fill;
         if (!mtIsNonWhiteColor(fill)) return false;
+        if (!el.dataset.mtBgId) mtTagBgElements(document.querySelector('#map-container svg'));
         const id = el.dataset.mtBgId;
         if (!id) return false;
         const rec = {
             id,
             el,
             origFill: el.getAttribute('fill'),
-            origStroke: el.getAttribute('stroke')
+            origStroke: el.getAttribute('stroke'),
+            origDisplay: el.style.display
         };
-        el.setAttribute('fill', '#ffffff');
-        el.setAttribute('stroke', 'none');
+        if (el.closest('#corridor-layer, #vendor-stores-layer, #custom-stores-top-layer')) {
+            el.style.display = 'none';
+        } else {
+            el.setAttribute('fill', '#ffffff');
+            el.setAttribute('stroke', 'none');
+        }
         el.classList.remove('mt-bg-erase-hover');
         const ids = mtLoadErasedBgIds(fc);
         if (!ids.includes(id)) ids.push(id);
@@ -934,6 +971,7 @@
         mtEraserUndoByFloor[fc].push([rec]);
         mtSaveCorridorEraser(fc);
         mtUpdateEraserUndoBtn();
+        mtSyncAll();
         return true;
     }
 
@@ -948,6 +986,7 @@
                 else rec.el.setAttribute('fill', rec.origFill);
                 if (rec.origStroke === null || rec.origStroke === undefined) rec.el.removeAttribute('stroke');
                 else rec.el.setAttribute('stroke', rec.origStroke);
+                if (rec.origDisplay !== undefined) rec.el.style.display = rec.origDisplay;
             }
             const idx = ids.indexOf(rec.id);
             if (idx >= 0) ids.splice(idx, 1);

@@ -1043,7 +1043,7 @@ body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
     margin-left: 0 !important;
     margin-right: 0 !important;
     z-index: 20 !important;
-    transition: none !important;
+    transition: margin 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
     border-right: none !important;
     border-left: 1px solid var(--line, #D8DEE9) !important;
 }
