@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.16"></script>
-<script>window.WS_VERSION = '0.4.16';</script>
-<script src="offline.js?v=0.4.16"></script>
-<script src="ws-api.js?v=0.4.16"></script>
+<script src="config.js?v=0.4.17"></script>
+<script>window.WS_VERSION = '0.4.17';</script>
+<script src="offline.js?v=0.4.17"></script>
+<script src="ws-api.js?v=0.4.17"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1296,7 +1296,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.16' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.17' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1847,9 +1847,6 @@ function renderMain() {
     '<span class="cs-quick-r">' + (csBad > 0 ? '<span class="optag hot">미흡 ' + csBad + '</span>' : '') + '<span class="optag">' + (csN != null ? csN + '곳 ›' : '바로가기 ›') + '</span></span></button>' +
     csAlertBox + '</div>';
   const gearSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
-  const mapTestBtn = menuOff('maptest') ? '' :
-    '<div class="cs-quick-row"><button type="button" class="cs-quick' + (isOff('maptest') ? ' menu-off' : '') + '" id="btnMapTest" onclick="tile(\'maptest\')"><span class="cs-quick-l"><span class="cs-ico">🗺️</span>지도-테스트</span>' +
-    '<span class="cs-quick-r"><span class="optag">신규 도형·연결선 ›</span></span></button></div>';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
     '<div class="verbar"><span class="verbar-r">' + (menuOff('liveboard') ? '' : '<button type="button" class="verbar-live' + (isOff('liveboard') ? ' menu-off' : '') + '" id="btnLiveBoard" onclick="openLiveBoard()">안전 현황판</button>') + '<button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></span></div>' +
     bioCard +
@@ -1863,7 +1860,8 @@ function renderMain() {
     (menuOff('sugwang') ? '' : ((typeof isPcIdleTarget === 'function' ? isPcIdleTarget() : window.innerWidth >= 769)
       ? '<button type="button" class="tile' + (isOff('sugwang') ? ' menu-off' : '') + '" onclick="openSugwang()"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>자동화 웹화면 연동</small></span></button>'
       : '<button type="button" class="tile soon' + (isOff('sugwang') ? ' menu-off' : '') + '" style="opacity:.6;cursor:pointer" onclick="toast(\'수광비 자동입력은 PC에서 실행해 주세요.\')"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>PC 전용</small></span></button>')) +
-    '</div>' + csBtn + mapTestBtn + mainTodo() + (typeof renderMainOps === 'function' ? renderMainOps() : '') +
+    t('maptest', '지도-테스트', '신규 도형·연결선', '🗺️') +
+    '</div>' + csBtn + mainTodo() + (typeof renderMainOps === 'function' ? renderMainOps() : '') +
     '</div>';
 }
 /* ── 지도 (결정 130): 도면 앱(fm/map)을 이 화면 안에 띄움 → 주소창은 업무지원 그대로. 자료는 PIN 로그인 표로만 (supabase/13_map.sql) ── */
@@ -1880,7 +1878,7 @@ function renderMap() {
 function renderMapTest() {
   if (typeof themeDark === 'function' && themeDark()) toggleTheme();
   return '<div class="mapview keep-color">' + topbar('업무지원 ›', '지도-테스트') +
-    '<iframe class="mapframe keep-color" src="../map-test/index.html?v=0.26.147" title="에비뉴엘 지도 테스트" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
+    '<iframe class="mapframe keep-color" src="../map-test/index.html?v=0.26.148" title="에비뉴엘 지도 테스트" allow="fullscreen" onload="idleWatchFrame(this)"></iframe>' +
     '<button class="btn mapback" onclick="back()">' + ICON.back + '뒤로</button></div>';
 }
 /** 지도 전체화면: 지도 칸을 화면 가득 + 되면 기기 전체화면 (아이폰은 기기 전체화면이 없어 화면 가득만) */

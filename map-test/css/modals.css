@@ -1,0 +1,558 @@
+/* ==========================================================================
+   modals.css - 매장/기능실 시설 정보, 편집 폼, 팔레트, 구역 모달
+   ========================================================================== */
+        /* 모달 배경 오버레이 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: var(--sp-4);
+            animation: overlayFade 0.18s ease-out;
+        }
+        /* 매장 현황 팝업용 투명 & 우측 하단 오버레이 (지도 오버레이 방지) */
+        .modal-overlay.as-toast-overlay {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            pointer-events: none !important;
+            align-items: flex-end !important;
+            justify-content: flex-end !important;
+            padding: var(--sp-6) !important;
+            animation: none !important;
+        }
+        .modal-overlay.as-toast-overlay #status-modal {
+            pointer-events: auto !important;
+            max-width: 350px !important;
+            box-shadow: none!important;
+            animation: statusPopBottomRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            margin: 0 !important;
+        }
+        @keyframes statusPopBottomRight {
+            from { opacity: 0; transform: translateY(16px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes overlayFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 중앙 모달 카드 */
+        .facility-modal {
+            background: var(--white);
+            border: 1px solid var(--border-medium);
+            box-shadow: none;
+            border-radius: var(--radius);
+            padding: var(--sp-6) var(--sp-6);
+            width: 100%;
+            max-width: 440px;
+            display: none;
+            flex-direction: column;
+            gap: var(--sp-3);
+            animation: modalPop 0.18s ease-out;
+        }
+        #zone-modal {
+            max-width: 580px;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .modal-header-title {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-1);
+        }
+        .badge-facility {
+            font-size: var(--size-s);
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            padding: var(--sp-1) var(--sp-2);
+            border-radius: var(--radius);
+            width: fit-content;
+        }
+        .modal-title {
+            font-size: var(--size-l);
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* 매장명 / 기능실 세그먼트 탭 */
+        .type-segment-tabs {
+            display: flex;
+            background: var(--tint);
+            border-radius: var(--radius);
+            padding: var(--sp-1);
+            gap: var(--sp-1);
+        }
+        .type-tab-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--sp-1);
+            padding: var(--sp-2) var(--sp-3);
+            border: none;
+            background: transparent;
+            border-radius: var(--radius);
+            font-size: var(--size-s);
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .type-tab-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+        @media (hover:hover) { .type-tab-btn:hover {
+            color: var(--text-main);
+        } }
+        .type-tab-btn:disabled, .type-tab-btn:disabled:hover { opacity: .35; cursor: default; color: var(--text-secondary); }
+        .type-tab-btn.active {
+            background: var(--white);
+            color: var(--primary);
+            box-shadow: none;
+        }
+
+        /* 매장 시설 현황 테이블 */
+        .facility-info-table {
+            background: var(--tint);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            padding: var(--sp-3) var(--sp-4);
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-2);
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .facility-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--size-s);
+        }
+        .facility-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: var(--sp-1);
+        }
+        .facility-value {
+            color: var(--text-main);
+            font-weight: 600;
+            text-align: right;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* 편집 폼 입력 필드 */
+        .edit-fields-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-3);
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-1);
+        }
+        .form-group label {
+            font-size: var(--size-s);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: var(--sp-2) var(--sp-3);
+            background: var(--tint);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius);
+            color: var(--text-main);
+            font-size: var(--size-s);
+            outline: none;
+            transition: all 0.15s;
+        }
+        .form-group input[type="text"]:focus {
+            background: var(--white);
+            border-color: var(--border-focus);
+            box-shadow: none;
+        }
+
+        /* 색상 팔레트 */
+        .color-palette-bar {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-2);
+            flex-wrap: wrap;
+            padding: var(--sp-2) var(--sp-2);
+            background: var(--tint);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+        }
+        .color-swatch {
+            width: 26px;
+            height: 26px;
+            border-radius: var(--radius);
+            border: 2px solid var(--white);
+            box-shadow: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            padding: 0;
+        }
+        @media (hover:hover) { .color-swatch:hover {
+            transform: scale(1.15);
+        } }
+        .color-swatch.active {
+            transform: scale(1.15);
+            box-shadow: none;
+        }
+        .color-swatch.active::after {
+            content: '✓';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--size-s);
+            font-weight: 800;
+            color: var(--navy);
+        }
+        /* 동적 항목 추가/삭제 UI */
+        .fields-section {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-1);
+        }
+        .fields-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: var(--sp-1);
+        }
+        .fields-section-title {
+            font-size: var(--size-s);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .btn-add-field {
+            font-size: var(--size-s);
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            padding: var(--sp-1) var(--sp-2);
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--sp-1);
+            transition: all 0.15s;
+        }
+        @media (hover:hover) { .btn-add-field:hover {
+            background: var(--tint);
+        } }
+        .dynamic-fields-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-1);
+            max-height: 160px;
+            overflow-y: auto;
+            padding-right: var(--sp-1);
+        }
+        .dynamic-field-row {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-1);
+        }
+        .dynamic-field-row .field-label-input {
+            width: 120px;
+            flex-shrink: 0;
+            padding: var(--sp-2) var(--sp-2);
+            background: var(--tint);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius);
+            font-size: var(--size-s);
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+        }
+        .dynamic-field-row .field-value-input {
+            flex: 1;
+            padding: var(--sp-2) var(--sp-2);
+            background: var(--tint);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius);
+            font-size: var(--size-s);
+            color: var(--text-main);
+            outline: none;
+        }
+        .dynamic-field-row .field-label-input:focus,
+        .dynamic-field-row .field-value-input:focus {
+            background: var(--white);
+            border-color: var(--border-focus);
+        }
+        .btn-del-field {
+            width: 28px;
+            height: var(--control-h);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-medium);
+            background: var(--white);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s;
+        }
+        @media (hover:hover) { .btn-del-field:hover {
+            background: var(--danger-light);
+            color: var(--navy);
+            border-color: var(--line);
+        } }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--sp-2);
+            border-top: 1px solid var(--border-subtle);
+            padding-top: var(--sp-3);
+        }
+        .btn-sm {
+            padding: var(--sp-2) var(--sp-3);
+            font-size: var(--size-s);
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-medium);
+            background: var(--white);
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+        @media (hover:hover) { .btn-sm:hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        } }
+        .btn-sm-danger {
+            background: var(--danger-light);
+            color: var(--navy);
+            border-color: var(--line);
+            margin-right: auto;
+        }
+        @media (hover:hover) { .btn-sm-danger:hover {
+            background: var(--tint);
+        } }
+        .btn-sm-primary {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+        @media (hover:hover) { .btn-sm-primary:hover {
+            background: var(--primary-hover);
+        } }
+
+
+        /* 기능실 간편 선택 라디오 칩 */
+        .util-radio-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sp-1);
+            padding: var(--sp-1) var(--sp-2);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius);
+            font-size: var(--size-s);
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        @media (hover:hover) { .util-radio-chip:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-border);
+            color: var(--primary);
+        } }
+        .util-radio-chip input[type="radio"] {
+            cursor: pointer;
+            accent-color: var(--primary);
+            margin: 0;
+        }
+
+        /* 시설 사양 항목 드롭박스 */
+        .field-label-select {
+            width: 110px;
+            flex-shrink: 0;
+            padding: var(--sp-2) var(--sp-2);
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius);
+            font-size: var(--size-s);
+            font-weight: 600;
+            background: var(--white);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .field-label-select:focus {
+            outline: none;
+            border-color: var(--border-focus);
+        }
+
+/* 매장 대장 (결정 154) */
+#edit-modal { max-width: 600px; max-height: calc(100dvh - var(--sp-8)); }
+#edit-modal .edit-fields-wrap { overflow-y: auto; }
+.store-id-chip { width: fit-content; font-size: var(--size-s); font-weight: 500; background: var(--tint); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 var(--sp-2); line-height: 24px; font-variant-numeric: tabular-nums; }
+.store-id-chip[hidden], .store-form-note[hidden], #btn-clear-name[hidden] { display: none; }
+/* 기능실 이름 옆 주요 기능실 (결정 362) */
+.util-kind-chip { width: fit-content; font-size: var(--size-s); font-weight: 700; color: var(--navy); background: var(--white, #fff); border: 1.5px solid var(--navy); border-radius: var(--radius); padding: 0 var(--sp-2); line-height: 22px; }
+.modal-header-title .mh-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }   /* 윗줄 현황·고유번호 / 아랫줄 이름·주요 기능실 (결정 370) */
+.store-form-sec[hidden], .facility-info-table[hidden] { display: none; }
+.util-kind-chip[hidden] { display: none; }
+/* 전열필증 리튬배터리 사용 매장 연동: 화재주의매장 안내 */
+.fire-warn-banner { margin-top: var(--sp-2); padding: var(--sp-1) var(--sp-2); background: var(--navy); color: var(--white, #fff); border-radius: var(--radius); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--size-s); font-weight: 700; }
+.fire-warn-banner small { font-size: var(--size-s); font-weight: 500; }
+.fire-warn-banner[hidden] { display: none; }
+.store-form-note { margin-top: var(--sp-2); font-size: var(--size-s); color: var(--text-sub); line-height: 1.5; }
+.store-form-title { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--size-s); font-weight: 700; color: var(--navy); }
+.store-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.store-form-grid.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 차단기 4칸: 일반 · 일반 from / 비상 · 비상 from */
+.facility-group { font-size: var(--size-s); font-weight: 700; color: var(--navy); padding-top: var(--sp-1); }
+.facility-info-table { max-height: min(420px, 60dvh); }
+@media (max-width: 560px) { .store-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.xl-shade { position: fixed; inset: 0; z-index: 5000; background: var(--overlay); display: flex; align-items: center; justify-content: center; padding: var(--sp-4); }
+.xl-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); width: 768px; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; color: var(--navy); }
+.xl-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4); border-bottom: 1px solid var(--line); }
+.xl-head h3 { font-size: var(--size-l); font-weight: 700; }
+.xl-tag { font-size: var(--size-s); font-weight: 500; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 var(--sp-2); line-height: 24px; white-space: nowrap; }
+.xl-body { padding: var(--sp-4); overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.xl-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.xl-sum div { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-3); }
+.xl-sum b { display: block; font-size: var(--size-xl); font-weight: 700; }
+.xl-sum span { font-size: var(--size-s); color: var(--text-sub); }
+.xl-scroll { overflow-x: auto; }
+.xl-body table { border-collapse: collapse; width: 100%; font-size: var(--size-s); }
+.xl-body th, .xl-body td { border-bottom: 1px solid var(--line); padding: var(--sp-2); text-align: left; font-weight: 400; }
+.xl-body th { background: var(--tint); font-weight: 500; white-space: nowrap; }
+.xl-old { color: var(--text-sub); text-decoration: line-through; margin-right: var(--sp-2); }
+.xl-mark { border: 1px solid var(--navy); border-radius: var(--radius); padding: 0 var(--sp-1); font-weight: 500; margin-right: var(--sp-1); white-space: nowrap; }
+.xl-none { font-size: var(--size-s); color: var(--text-sub); margin-top: var(--sp-2); }
+.xl-warn { background: var(--tint); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-3); font-size: var(--size-s); line-height: 1.5; margin-top: var(--sp-3); }
+.xl-err { color: var(--error); font-weight: 700; }
+.xl-foot { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); font-size: var(--size-s); color: var(--text-sub); }
+.xl-foot i { flex: 1; }
+.xl-foot button { min-height: var(--control-h); padding: 0 var(--sp-4); }
+.xl-foot button:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 560px) { .xl-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xl-foot span { display: none; } }
+.modal-overlay:not(.as-toast-overlay) { z-index: 1001; }   /* 길어진 수정 창이 윗줄에 가리지 않게 */
+/* 매장 수정 창: 지도를 가리지 않게 오른쪽 아래, 지도는 그대로 만질 수 있음 (도형 크기·자리 바꾸기, 결정 308) */
+.modal-overlay.as-side-overlay { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; align-items: flex-end; justify-content: flex-end; animation: none; }
+.modal-overlay.as-side-overlay #edit-modal { pointer-events: auto; max-height: calc(100vh - 2 * var(--sp-4)); overflow-y: auto; box-shadow: 0 8px 24px rgba(15, 23, 42, .18); }
+#shape-edit-handles .shape-handle { fill: #fff; stroke: #2563eb; }
+.store-polygon.shape-editing { cursor: move !important; }   /* 가운데는 십자(이동) 커서 */
+
+/* 외벽 경계 (결정 316) */
+body:not(.zone-cat-wall) .safety-zone-item[data-zone-category="wall"] .user-drawn-wall { pointer-events: none !important; }   /* 외벽은 외벽을 고를 때만 눌림 */
+#wall-check-bar { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); z-index: 3000; display: none; align-items: center; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 32px); padding: 8px 12px; background: #fff; border: 1px solid #fca5a5; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.15); font-size: 13px; color: #334155; }
+#wall-check-bar .wall-bar-btn { height: 30px; padding: 0 12px; border: none; border-radius: 6px; background: #dc2626; color: #fff; font-weight: 700; cursor: pointer; }
+#wall-check-bar .wall-bar-x { width: 28px; height: 28px; border: none; background: none; color: #64748b; cursor: pointer; font-size: 14px; }
+#wall-seg-pop, #floor-sel-pop, #floor-fill-pop { position: fixed; z-index: 3001; display: flex; flex-direction: column; gap: 6px; width: 170px; padding: 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.15); font-size: 13px; color: #334155; }
+#wall-seg-pop .wall-seg-title, #floor-sel-pop .wall-seg-title, #floor-fill-pop .wall-seg-title { font-weight: 700; padding-right: 24px; }
+#wall-seg-pop button, #floor-sel-pop button, #floor-fill-pop button { height: 30px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; cursor: pointer; font-size: 13px; }
+#floor-sel-pop .fe-merge { border-color: var(--navy, #1f3a5f); background: var(--navy, #1f3a5f); color: #fff; font-weight: 700; }   /* 바닥 합치기 (결정 372) */
+#wall-seg-pop .wall-seg-del, #floor-sel-pop .wall-seg-del { border-color: #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 700; }
+#wall-seg-pop .wall-bar-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: none; background: none; color: #64748b; }
+#wall-check-bar .wall-copy-opt { display: inline-flex; align-items: center; gap: 3px; }
+body.wall-flashing .wall-outside-flash, body.wall-flashing .wall-outside-flash > polygon, body.wall-flashing .wall-outside-flash > polyline { animation: wallOutFlash 0.8s ease-in-out 10; }
+@keyframes wallOutFlash { 50% { stroke: #f59e0b; stroke-width: 6px; stroke-opacity: 1; } }
+/* 외벽 그릴 때 마우스 올린 외벽: 빨간 띠가 은은히 깜빡임 · 레이어에서 외벽 켜면 3초 빨간 점선이 흐름 (결정 368) */
+.wall-snap-hl { animation: wallHlPulse 1.6s ease-in-out infinite; }
+@keyframes wallHlPulse { 50% { stroke-opacity: 0.5; } }
+body.wall-march .safety-zone-item[data-zone-category="wall"] > polyline,
+body.wall-march .safety-zone-item[data-zone-category="wall"] > polygon { stroke: var(--red, #C0261A) !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; stroke-dasharray: 10 6; animation: wallMarch 0.8s linear infinite; }
+@keyframes wallMarch { to { stroke-dashoffset: -16; } }
+#floor-fill-pop .ff-hint { font-size: 12px; color: #64748b; white-space: nowrap; }
+#floor-fill-pop .ff-ok { border-color: #1e3a5f; background: #1e3a5f; color: #fff; font-weight: 700; }   /* 바닥 채우기 (결정 334) */
+/* 동그라미 지우개 (결정 374) */
+.user-eraser-stroke { pointer-events: none; }
+body.eraser-brush #viewport, body.eraser-brush #viewport * { cursor: none !important; }
+#eraser-cursor { position: fixed; z-index: 2500; pointer-events: none; border-radius: 50%; border: 1.5px solid #475569; background: rgba(148,163,184,.18); box-shadow: 0 0 0 1px rgba(255,255,255,.8); }
+#eraser-cursor.down { background: rgba(148,163,184,.45); }
+.erase-hit { stroke: var(--red, #C0261A) !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; stroke-opacity: 1 !important; animation: eraseHit .5s ease-in-out infinite alternate; }
+@keyframes eraseHit { from { stroke-opacity: 1; } to { stroke-opacity: .25; } }
+#erase-confirm { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.35); }
+#erase-confirm .ec-card { background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.2); padding: 18px 20px 16px; width: min(360px, calc(100vw - 32px)); }
+#erase-confirm .ec-title { font-size: 16px; font-weight: 700; color: #1e3a5f; }
+#erase-confirm .ec-sub { font-size: 12px; color: #64748b; margin: 4px 0 10px; }
+#erase-confirm .ec-list { max-height: 240px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+#erase-confirm .ec-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 13px; cursor: pointer; }
+#erase-confirm .ec-row + .ec-row { border-top: 1px solid #f1f5f9; }
+#erase-confirm .ec-row input { width: 16px; height: 16px; accent-color: #1e3a5f; }
+#erase-confirm .ec-kind { flex: none; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; border: 1.5px solid currentColor; }
+#erase-confirm .ec-store { color: #1e3a5f; } #erase-confirm .ec-utility { color: #7c3aed; } #erase-confirm .ec-line { color: #C0261A; }
+#erase-confirm .ec-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#erase-confirm .ec-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+#erase-confirm button { min-width: 72px; height: 36px; border-radius: 8px; font-size: 14px; border: 1px solid #cbd5e1; background: #fff; color: #1e3a5f; cursor: pointer; }
+#erase-confirm .ec-ok { background: #1e3a5f; border-color: #1e3a5f; color: #fff; font-weight: 700; }
+svg text.lbl-movable, svg text.editable-store-name.lbl-movable { cursor: move !important; pointer-events: auto !important; }   /* 수정 중 매장명 끌기 (결정 374) */
+
+/* 공조존 (결정 426) */
+#hvac-zones-layer, #hvac-zones-layer * { pointer-events: none; }
+#hvac-zones-layer .hvac-label, #hvac-zones-layer .hvac-label * { pointer-events: auto; cursor: move; touch-action: none; }
+#hvac-dialog { position: fixed; inset: 0; z-index: 3000; }
+#hvac-ahu-group[hidden], #alarm-group[hidden] { display: none; }   /* .form-group 의 flex 가 숨김을 덮어 모든 도형에 보였음 (결정 440) */
+.hvac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.hvac-row select, .hvac-row input[type="text"] { height: 32px; width: 80px; margin: 0; padding: 0 8px; border: 1px solid var(--border-light); border-radius: var(--radius); font: inherit; }
+.hvac-row #alarm-pick { width: 140px; font-size: 13px; }
+#hvac-dialog .symbol-place-dialog { max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden; }
+#hvac-dialog .hvac-row input { width: 80px; }
+#hvac-dialog .hvac-chip-list { max-height: min(260px, 42vh); overflow-y: auto; align-content: flex-start; padding: 6px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #F8FAFC; }
+.hvac-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #fff; color: var(--text-main); font-size: 13px; cursor: pointer; }
+.btn-edit-rotate { height: 38px; padding: 0 10px; border: 1px solid var(--navy, #1E3A5F); border-radius: var(--radius, 2px); background: #fff; color: var(--navy, #1E3A5F); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+@media (hover:hover) { .btn-edit-rotate:hover { background: var(--tint, #F1F4F8); } }
+.hvac-chip i { width: 12px; height: 12px; }
+.hvac-chip button { border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--text-muted); }
+#hvac-dialog .hvac-color { width: 24px; height: 24px; padding: 0; border: 2px solid #fff; cursor: pointer; }
+#hvac-dialog .hvac-color.on { border-color: #18202B; }
+#status-hvac-line { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+#btn-status-connect-util[aria-pressed="false"] { opacity: .75; }
+#hvac-edit-handles * { touch-action: none; }
+#hvac-legend { position: absolute; left: 16px; bottom: 80px; z-index: 40; max-width: min(360px, calc(100% - 32px)); max-height: 45%; overflow: auto; background: #fff; border: 1px solid #D8DDE5; border-radius: 2px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(30,58,95,.18); color: #18202B; font-size: 13px; cursor: default; }
+#hvac-legend .hvl-title { font-weight: 700; color: #1E3A5F; margin-bottom: 6px; }
+#hvac-legend table { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
+#hvac-legend th, #hvac-legend td { border-bottom: 1px solid #EDF0F3; padding: 3px 6px; text-align: left; }
+#hvac-legend i { display: block; width: 14px; height: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#hvac-legend .hvl-none { color: #5F6B7A; margin-bottom: 8px; }
+@media (max-width: 1024px) { #hvac-legend { display: none !important; } }
+@media print { #hvac-legend button { display: none; } }
+
+/* 기능실 주요 기능실 미선택 경고 팝업 (공통 디자인) */
+.util-warn-shade { position: fixed; inset: 0; z-index: 5200; background: var(--overlay); display: flex; align-items: center; justify-content: center; padding: var(--sp-4); }
+.util-warn-box { width: min(360px, 100%); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-4); color: var(--text-main); }
+.util-warn-title { font-size: var(--size-l); font-weight: 700; color: var(--error); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--line); }
+.util-warn-msg { font-size: var(--size-m); line-height: 1.5; margin: var(--sp-3) 0 var(--sp-4); color: var(--text-main); }
+.util-warn-msg strong { color: var(--error); }
+.util-warn-foot { display: flex; justify-content: flex-end; }
+.util-warn-foot button { min-width: 84px; min-height: var(--control-h); }
+.map-btn-hvac { position: relative; top: auto; right: auto; min-width: 82px; justify-content: center; white-space: nowrap; }
+body.map-full .map-btn-hvac { display: none !important; }
