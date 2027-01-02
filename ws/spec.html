@@ -9,7 +9,7 @@
 <title>시방서 검색 · 에비뉴엘 시설팀</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.12"></script>
+<script src="config.js?v=0.4.13"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -251,6 +251,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile.on{border:2px solid var(--blue);padding:var(--sp-2) var(--sp-3)}
 /* WS-25: 메뉴 칸 선 아이콘, 자재현황 칸은 남색 점선 */
 .tile.soon{background:var(--tint);border:1px dashed var(--navy);cursor:default}
+.tile.menu-off,.row.menu-off,.verbar-live.menu-off,.cs-quick.menu-off{border-style:dashed !important;background:var(--tint)}
 .tile.soon .ico{background:var(--white);color:var(--navy)}
 .tile.soon b{color:var(--navy)}
 .cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line);align-items:start}
@@ -1151,11 +1152,12 @@ select.lgin{text-align:center;padding:0}
 .fr-card{border-color:var(--navy);margin-bottom:var(--sp-2)}
 .fr-lv{display:inline-block;padding:1px 6px;border:1px solid var(--navy);border-radius:var(--radius);font-size:11px;font-weight:700;color:var(--navy);background:var(--white);margin-right:6px;white-space:nowrap;flex-shrink:0}
 .fr-lv.hi{border-color:var(--error);color:var(--error)}
-.rep-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:var(--sp-3)}
-@media (min-width:640px){.rep-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.rep-kpi{border:1px solid var(--line);border-radius:var(--radius);padding:10px;background:var(--white)}
-.rep-kpi small{display:block;font-size:11px;color:var(--sub)}
-.rep-kpi b{display:block;font-size:18px;color:var(--navy);margin-top:2px}
+.dialog:has(.rep-kpis){width:auto;min-width:min(580px,96vw);max-width:96vw}
+.rep-kpis{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));gap:8px;margin-bottom:var(--sp-3)}
+@media (min-width:640px){.rep-kpis{grid-template-columns:repeat(3,minmax(max-content,1fr))}}
+.rep-kpi{border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;background:var(--white)}
+.rep-kpi small{display:block;font-size:11px;color:var(--sub);white-space:nowrap}
+.rep-kpi b{display:block;font-size:18px;color:var(--navy);margin-top:2px;white-space:nowrap}
 .rep-kpi b.err{color:var(--error)}
 .lb-wrap{position:fixed;inset:0;z-index:220;background:var(--white);overflow-y:auto;display:flex;flex-direction:column}
 .lb-hd{background:var(--navy);color:var(--white);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}

@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.12"></script>
-<script>window.WS_VERSION = '0.4.12';</script>
-<script src="offline.js?v=0.4.12"></script>
-<script src="ws-api.js?v=0.4.12"></script>
+<script src="config.js?v=0.4.13"></script>
+<script>window.WS_VERSION = '0.4.13';</script>
+<script src="offline.js?v=0.4.13"></script>
+<script src="ws-api.js?v=0.4.13"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -259,6 +259,7 @@ body:has(.csbar) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .tile.on{border:2px solid var(--blue);padding:var(--sp-2) var(--sp-3)}
 /* WS-25: 메뉴 칸 선 아이콘, 자재현황 칸은 남색 점선 */
 .tile.soon{background:var(--tint);border:1px dashed var(--navy);cursor:default}
+.tile.menu-off,.row.menu-off,.verbar-live.menu-off,.cs-quick.menu-off{border-style:dashed !important;background:var(--tint)}
 .tile.soon .ico{background:var(--white);color:var(--navy)}
 .tile.soon b{color:var(--navy)}
 .cs-quick-row{display:grid;grid-template-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3);padding-top:calc(var(--sp-3) * 2);border-top:1px solid var(--line);align-items:start}
@@ -1159,11 +1160,12 @@ select.lgin{text-align:center;padding:0}
 .fr-card{border-color:var(--navy);margin-bottom:var(--sp-2)}
 .fr-lv{display:inline-block;padding:1px 6px;border:1px solid var(--navy);border-radius:var(--radius);font-size:11px;font-weight:700;color:var(--navy);background:var(--white);margin-right:6px;white-space:nowrap;flex-shrink:0}
 .fr-lv.hi{border-color:var(--error);color:var(--error)}
-.rep-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:var(--sp-3)}
-@media (min-width:640px){.rep-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.rep-kpi{border:1px solid var(--line);border-radius:var(--radius);padding:10px;background:var(--white)}
-.rep-kpi small{display:block;font-size:11px;color:var(--sub)}
-.rep-kpi b{display:block;font-size:18px;color:var(--navy);margin-top:2px}
+.dialog:has(.rep-kpis){width:auto;min-width:min(580px,96vw);max-width:96vw}
+.rep-kpis{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));gap:8px;margin-bottom:var(--sp-3)}
+@media (min-width:640px){.rep-kpis{grid-template-columns:repeat(3,minmax(max-content,1fr))}}
+.rep-kpi{border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;background:var(--white)}
+.rep-kpi small{display:block;font-size:11px;color:var(--sub);white-space:nowrap}
+.rep-kpi b{display:block;font-size:18px;color:var(--navy);margin-top:2px;white-space:nowrap}
 .rep-kpi b.err{color:var(--error)}
 .lb-wrap{position:fixed;inset:0;z-index:220;background:var(--white);overflow-y:auto;display:flex;flex-direction:column}
 .lb-hd{background:var(--navy);color:var(--white);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1267,7 +1269,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.12' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.13' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1785,8 +1787,9 @@ function renderMain() {
   const today = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
   const c = S.fire ? S.fire.counts : null;
   const soon = (b = '작업중', sm = '준비 중', ico = ICON.soon) => '<button class="tile soon" disabled><span class="ico">' + ico + '</span><span class="ttx"><b>' + b + '</b><small>' + sm + '</small></span></button>';
-  // 노출현황에서 끈 칸: 소장 포함 모든 인원의 메인 화면에서 숨김
-  const t = (key, label, sub, ico) => menuOff(key) ? '' : '<button class="tile" onclick="tile(\'' + key + '\')"><span class="ico">' + ico + '</span><span class="ttx"><b>' + label + '</b><small>' + sub + '</small></span></button>';
+  const isOff = k => typeof menuRawOff === 'function' && menuRawOff(k);
+  // 노출현황에서 끈 칸: 소장 포함 모든 인원의 메인 화면에서 숨김 (소장은 점선으로 구분 표시)
+  const t = (key, label, sub, ico) => menuOff(key) ? '' : '<button class="tile' + (isOff(key) ? ' menu-off' : '') + '" onclick="tile(\'' + key + '\')"><span class="ico">' + ico + '</span><span class="ttx"><b>' + label + '</b><small>' + sub + '</small></span></button>';
   const bioCard = (typeof isMobileBioCapable === 'function' && isMobileBioCapable() && S.bioPrompt && u && !bioHasLocal(u.staff_id))
     ? '<div class="card strow" id="bioPromptCard" style="border:1px solid var(--blue)"><span class="fname"><b>이 휴대폰에 지문 로그인 등록</b><small>다음부터 PIN 대신 지문으로 바로 로그인할 수 있습니다.</small></span>' +
       '<button type="button" class="btn sm pri" id="btnBioPromptReg" onclick="bioRegisterNow()">지문 등록</button>' +
@@ -1813,12 +1816,12 @@ function renderMain() {
         '<span class="cs-alert-go">' + a.go + '</span></button>').join('') + '</div>'
     : '';
   const csBtn = (menuOff('inspect') || menuOff('inspect.cs')) ? '' :
-    '<div class="cs-quick-row"><button type="button" class="cs-quick" onclick="openCs()"><span class="cs-quick-l"><span class="cs-ico">⛑️</span>금일 공사장 점검</span>' +
+    '<div class="cs-quick-row"><button type="button" class="cs-quick' + ((isOff('inspect') || isOff('inspect.cs')) ? ' menu-off' : '') + '" onclick="openCs()"><span class="cs-quick-l"><span class="cs-ico">⛑️</span>금일 공사장 점검</span>' +
     '<span class="cs-quick-r">' + (csBad > 0 ? '<span class="optag hot">미흡 ' + csBad + '</span>' : '') + '<span class="optag">' + (csN != null ? csN + '곳 ›' : '바로가기 ›') + '</span></span></button>' +
     csAlertBox + '</div>';
   const gearSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   return topbar('잠실점 에비뉴엘 · ' + today, '업무지원') + '<div class="wrap" style="display:flex;flex-direction:column;gap:var(--sp-3)">' +
-    '<div class="verbar"><span class="verbar-r">' + (menuOff('liveboard') ? '' : '<button type="button" class="verbar-live" id="btnLiveBoard" onclick="openLiveBoard()">안전 현황판</button>') + '<button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></span></div>' +
+    '<div class="verbar"><span class="verbar-r">' + (menuOff('liveboard') ? '' : '<button type="button" class="verbar-live' + (isOff('liveboard') ? ' menu-off' : '') + '" id="btnLiveBoard" onclick="openLiveBoard()">안전 현황판</button>') + '<button type="button" class="verbar-gear" id="btnOpenSet" onclick="openSet()" title="환경설정" aria-label="환경설정">' + gearSvg + '</button></span></div>' +
     bioCard +
     '<div class="grid6">' +
     t('docs', '서류작업', 'TBM' + (S.docs ? ' · 오늘 서명 ' + S.docs.signs + '명' : ' · 명일 작업 예정'), '📄') +
@@ -1828,8 +1831,8 @@ function renderMain() {
     t('cad', 'CAD', '도면 보기 · 올리기', '📐') +   // CAD (WS_CAD.md): 전 직원 열람·업로드. 환경설정에서 끄기 가능 (결정 210)
     (menuOff('mat') ? '' : soon('자재현황', '준비중', '📦')) +
     (menuOff('sugwang') ? '' : ((typeof isPcIdleTarget === 'function' ? isPcIdleTarget() : window.innerWidth >= 769)
-      ? '<button type="button" class="tile" onclick="openSugwang()"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>자동화 웹화면 연동</small></span></button>'
-      : '<button type="button" class="tile soon" style="opacity:.6;cursor:pointer" onclick="toast(\'수광비 자동입력은 PC에서 실행해 주세요.\')"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>PC 전용</small></span></button>')) +
+      ? '<button type="button" class="tile' + (isOff('sugwang') ? ' menu-off' : '') + '" onclick="openSugwang()"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>자동화 웹화면 연동</small></span></button>'
+      : '<button type="button" class="tile soon' + (isOff('sugwang') ? ' menu-off' : '') + '" style="opacity:.6;cursor:pointer" onclick="toast(\'수광비 자동입력은 PC에서 실행해 주세요.\')"><span class="ico">⚡</span><span class="ttx"><b>수광비 자동입력</b><small>PC 전용</small></span></button>')) +
     '</div>' + csBtn + mainTodo() + (typeof renderMainOps === 'function' ? renderMainOps() : '') +
     '</div>';
 }
@@ -2139,9 +2142,10 @@ const menuCanOpen = () => isBoss();
 function subRow(key, fn, bg, col, ico, name, sm, dis) {
   if (menuOff(key) || menuOff(key.split('.')[0])) return '';
   const st = 'background:' + bg + ';color:' + col;
+  const offCls = (menuRawOff(key) || menuRawOff(key.split('.')[0])) ? ' menu-off' : '';
   const grip = '<span class="sub-grip" aria-label="순서 이동" title="드래그하여 순서 변경">⋮⋮</span>';
-  if (dis) return '<button class="row" data-sub-key="' + h(key) + '" disabled style="opacity:.5;cursor:default">' + grip + '<span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b></span></button>';
-  return '<button class="row" data-sub-key="' + h(key) + '" onclick="if(window.__subDragStop)return;' + fn + '">' + grip + '<span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b><small>' + sm + '</small></span>' + ICON.chev + '</button>';
+  if (dis) return '<button class="row' + offCls + '" data-sub-key="' + h(key) + '" disabled style="opacity:.5;cursor:default">' + grip + '<span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b></span></button>';
+  return '<button class="row' + offCls + '" data-sub-key="' + h(key) + '" onclick="if(window.__subDragStop)return;' + fn + '">' + grip + '<span class="ico" style="' + st + '">' + ico + '</span><span class="fname"><b style="font-size:var(--size-m)">' + name + '</b><small>' + sm + '</small></span>' + ICON.chev + '</button>';
 }
 function subOrderRows(group, items) {
   const valid = (items || []).filter(x => x && x[1]);
@@ -2804,6 +2808,7 @@ function opsGo(go) {
   else if (go === 'eh') openEh();
   else if (go === 'df') openDf();
   else if (go === 'ahu') openAhu();
+  else if (go === 'thtrend') openThTrend();
   else if (go === 'fire') window.go('fire');
 }
 
@@ -2982,12 +2987,15 @@ function renderOpsPanel() {
     const start = mc.startDate || mc.openDate || '';
     const mcRange = cutoff ? ('수집 기준일: ' + h(cutoff) + ' (말일 1일 전)') : '매월 말일 1일 전 기준 수집';
     const rangeSub = (start && cutoff) ? (h(start) + ' ~ ' + h(cutoff) + ' 기준') : '말일 1일 전 기준';
+    const td = rwToday();
+    const [ty, tm] = td.slice(0, 7).split('-').map(Number);
+    const pd = new Date(Date.UTC(ty, tm - 2, 1));
+    const prevYm = pd.getUTCFullYear() + '-' + String(pd.getUTCMonth() + 1).padStart(2, '0');
     return '<div class="card"><div class="card-hd"><span>' + h(mc.ym || '') + ' 월말 결산 보고서</span><span class="optag">' + mcRange + '</span></div>' +
       '<div class="strow"><span class="fname"><b>월간 안전·예방 성과 보고서 (PDF)</b><small>' + rangeSub + ' · 점검률 · 위험시정 · 종이절감</small></span><button type="button" class="btn sm pri" onclick="openMonthlyReport()">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>수도계량기 검침표 (PDF)</b><small>' + rangeSub + ' · 저장 매장 ' + (mc.water || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'water\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>전기계량기 검침 (엑셀)</b><small>' + rangeSub + ' · 저장 매장 ' + (mc.elec || 0) + '곳</small></span><button type="button" class="btn sm" onclick="openMt(\'elec\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>' + rangeSub + ' · AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div>' +
-      '<div class="strow"><span class="fname"><b>수광비 자동입력 데이터 연동</b><small>계량기 검침 내보내기 · 정산 결과 저장</small></span><button type="button" class="btn sm pri" onclick="openSugwang()">연동 ›</button></div></div>';
+      '<div class="strow"><span class="fname"><b>수도계량기 검침표 (PDF)</b><small>지난달(' + h(prevYm) + ') 월말 검침표 PDF 바로 열기</small></span><button type="button" class="btn sm" onclick="openMtLastMonthFile(\'water\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>전기계량기 검침 (엑셀)</b><small>지난달(' + h(prevYm) + ') 월말 검침표 엑셀 바로 받기</small></span><button type="button" class="btn sm" onclick="openMtLastMonthFile(\'elec\')">열기 ›</button></div>' +
+      '<div class="strow"><span class="fname"><b>AHU·온습도·공조기 리포트</b><small>' + rangeSub + ' · AHU 기록 ' + (mc.ahu || 0) + '일</small></span><button type="button" class="btn sm" onclick="openRep(\'hvac\')">열기 ›</button></div></div>';
   }
   if (opsActive === 'repeat') {
     const top = o.repeatTop5 || [];
@@ -8402,15 +8410,19 @@ function mtMul(m) {
 }
 function mtLow(m) { return !m.broken && m.v !== '' && m.prev !== '' && mtNum(m.v) < mtNum(m.prev); }   // 계량기 교체일 수 있어 알리기만 함
 function mtEq(m) { return !m.broken && m.v !== '' && m.prev !== '' && mtNum(m.v) === mtNum(m.prev); }
-function mtDrop(m) {
-  if (m.broken || m.v === '' || m.prev === '' || mtLow(m) || mtEq(m)) return false;
-  const vs = String(m.v).replace(/,/g, ''), ps = String(m.prev).replace(/,/g, '');
-  if (!MT_NUM.test(vs) || !MT_NUM.test(ps)) return false;
+function mtAnomaly(m) {
+  if (m.broken) return '';
+  const u = mtUsage(m);
+  if (u.val === null || u.val <= 0) return '';
   const avg = Number((S.mt && S.mt.avg3 && S.mt.avg3[m.k]) || 0);
-  const use = (Number(vs) - Number(ps)) * mtMul(m);
-  return avg > 0 && use <= avg * 0.7;
+  if (!(avg > 0)) return '';
+  const pct = Math.round(((u.val - avg) / avg) * 100);
+  const avgTxt = Number.isInteger(avg) ? avg.toLocaleString('ko-KR') : Number(avg.toFixed(1)).toLocaleString('ko-KR');
+  if (pct >= 20) return '3개월 평균(' + avgTxt + ') 대비 +' + pct + '% 급증 (누수·오입력 확인)';
+  if (pct <= -20) return '3개월 평균(' + avgTxt + ') 대비 ' + pct + '% 급감 (계량기 이상·오입력 확인)';
+  return '';
 }
-function mtWarn(m) { return mtLow(m) ? '전월보다 적은 값입니다' : mtEq(m) ? '전월과 같은 값입니다' : mtDrop(m) ? '사용량이 줄었으니 계량기 이상 확인바람' : ''; }
+function mtWarn(m) { return mtLow(m) ? '전월보다 적은 값입니다' : mtEq(m) ? '전월과 같은 값입니다' : mtAnomaly(m); }
 function mtUsage(m) {
   const us = String((m && m.use) || '').replace(/,/g, '').trim();
   if (us !== '' && MT_SNUM.test(us) && us !== '-') {
@@ -8448,11 +8460,13 @@ function mtUseIn(i, j, el) {
   const m = S.mt.stores[i].meters[j];
   m.use = el.value.trim();
   mtUnsign(i); mtTouch(i);
-  const u = mtUsage(m), ue = el.closest('.mtuse');
+  const u = mtUsage(m), ue = el.closest('.mtuse'), c = el.closest('.mtc'), w = mtWarn(m);
   if (ue) ue.className = 'mtuse' + (u.bad ? ' bad' : '');
+  if (c) { c.classList.toggle('low', !!w); const lo = c.querySelector('.mtlow'); if (lo) lo.textContent = w; }
 }
 function mtUseBlur(i, j, el) {
   const m = S.mt.stores[i].meters[j];
+  const w = mtWarn(m); if (w) toast(w);
   if (m.use) return;
   const u = mtUsage(m);
   el.value = u.val !== null ? u.txt : '';
@@ -8899,8 +8913,8 @@ function mtExcelModel() {
   });
   return { title: y + '년 수검침 매장 전력사용량', prevLbl: pm + '월지침', curLbl: m + '월지침', ym: g.ym, items };
 }
-async function mtExcel() {
-  if (!await mtSave(true)) return;
+async function mtExcel(skipSave) {
+  if (!skipSave && !await mtSave(true)) return;
   const md = mtExcelModel();
   if (!md.items.length) return toast('매장과 검침값을 먼저 넣어 주세요');
   try { await loadExcelJs(); } catch (e) { return toast(e.message); }
@@ -9048,6 +9062,31 @@ async function mtPdf() {
   if (g.pdfUrl) return show();
   if (!await mtSave(true)) return;
   if (await mtBuildPdf(false)) show();
+}
+async function openMtLastMonthFile(kind) {
+  if (!window.WS_API) return toast('계량기 검침은 바로가기 앱(Supabase)에서만 열립니다');
+  const td = rwToday();
+  const [yy, mm] = td.slice(0, 7).split('-').map(Number);
+  const d = new Date(Date.UTC(yy, mm - 2, 1));
+  const prevYm = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  let r;
+  try { r = await call('mtGet', kind, prevYm); } catch (e) { return; }
+  if (!r || !r.ok || !Array.isArray(r.stores) || !r.stores.length || !r.saved) {
+    return toast(prevYm + ' 저장된 ' + (kind === 'water' ? '수도' : '전기') + ' 검침 데이터가 없습니다');
+  }
+  mtClear();
+  S.mt = { kind, ym: prevYm, stores: null, ph: {}, avg3: {}, mgr: false, list: false, fromList: false, idx: 0, removed: [], reordered: false };
+  mtSet(r);
+  if (kind === 'water') {
+    if (await mtBuildPdf(false) && S.mt && S.mt.pdfUrl) {
+      const a = document.createElement('a');
+      a.href = S.mt.pdfUrl;
+      a.dataset.pv = JSON.stringify({ name: prevYm + '_수도계량기_검침표.pdf', sub: prevYm });
+      pdfOpen(a);
+    }
+  } else {
+    await mtExcel(true);
+  }
 }
 
 /* ── 매장명 비교·수정 (점검 메뉴 맨 아래, PC 전용): ① 지도앱 엑셀(기준) ② 전열필증 엑셀 ③ 앱 전열필증 DB ④ 열화상 리포트(선택) ── */
