@@ -720,12 +720,20 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
 
 
         // 인포 레이어: 업체 도면의 안내 그림을 한 묶음으로 (결정 160). 부모에 위치 변환이 없어 옮겨도 자리 그대로
-        var INFO_NAMES = /엘리베이터|elevator|에스컬레이터|escalator|화장실|restroom|계단|stairs|tax ?refund|택스|텍스|안내|information|심장충격|aed|환전|currency exchange/i;
+        // 2층 ATM · 6층 녹색 하트(AED/자동심장충격기) 포함
+        var INFO_NAMES = /엘리베이터|elevator|에스컬레이터|escalator|화장실|restroom|계단|stairs|tax ?refund|택스|텍스|안내|information|심장충격|심장|제세동|자동제세동|하트|heart|응급|구급|의무실|first ?aid|defibrillator|aed|환전|currency exchange|atm|현금인출|현금지급|cd기|은행|bank/i;
         var infoDupRemoved = 0;   // 겹친 인포 그림을 치운 수 (층을 열 때 0 이 아니면 저장)
         function collectInfoLayer(svgEl) {
             let layer = svgEl.querySelector('#info-layer');
-            const icons = Array.from(svgEl.querySelectorAll('g[group-type="POI_GROUP"]'))
-                .filter(g => g.querySelector('image') && INFO_NAMES.test(g.getAttribute('name') || '') && !g.closest('#info-layer, #eraser-defs'));   // 지우개 구멍용 그림은 빼고 (결정 378)
+            const isInfoPoi = (g) => {
+                if (g.closest('#info-layer, #eraser-defs')) return false;
+                const im = g.querySelector('image');
+                if (!im) return false;
+                const label = (g.getAttribute('name') || '') + ' ' + (g.getAttribute('id') || '') + ' ' + (g.textContent || '');
+                const href = (im.getAttribute('href') || im.getAttribute('xlink:href') || '');
+                return INFO_NAMES.test(label) || /atm|aed|heart|defib|first.?aid/i.test(href);
+            };
+            const icons = Array.from(svgEl.querySelectorAll('g[group-type="POI_GROUP"]')).filter(isInfoPoi);   // 지우개 구멍용 그림은 빼고 (결정 378)
             if (!layer && !icons.length) return null;
             if (!layer) {
                 layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -737,8 +745,10 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                 const im = g.querySelector('image'), n = a => parseFloat(im.getAttribute(a)) || 0;
                 return at(g, n('x') + n('width') / 2, n('y') + n('height') / 2);
             });
-            const plates = Array.from(svgEl.querySelectorAll('path[stroke="#ffffff"]')).filter(p => {
-                if (p.closest('#info-layer, #eraser-defs') || !/^#(334155|67615d)$/i.test(p.getAttribute('fill') || '')) return false;
+            const plates = Array.from(svgEl.querySelectorAll('path[stroke="#ffffff"], path[fill="#009944"], path[fill="#00893d"], path[fill="#16a34a"], path[fill="#008a3c"]')).filter(p => {
+                if (p.closest('#info-layer, #eraser-defs') || p.classList.contains('store-polygon')) return false;
+                const fill = (p.getAttribute('fill') || '').trim();
+                if (!fill || fill === 'none') return false;
                 const v = (p.getAttribute('d') || '').match(/-?\d+(\.\d+)?/g); if (!v) return false;
                 const xs = v.filter((_, i) => i % 2 === 0).map(Number), ys = v.filter((_, i) => i % 2).map(Number);
                 if (Math.max(...xs) - Math.min(...xs) > 80 || Math.max(...ys) - Math.min(...ys) > 80) return false;

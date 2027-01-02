@@ -385,6 +385,7 @@
 
             // 1. 매장 다각형 드로잉 모드
             if (isDrawingMode) {
+                if (window.mtCorridorEraserOn) return;
                 let ptX = svgX;
                 let ptY = svgY;
                 if (typeof snapToGrid === 'function') {
@@ -406,6 +407,10 @@
                         finishDrawingPolygon();
                         return;
                     }
+                }
+                if (drawingPoints.length > 0 && typeof mtSnapToFirstPoint === 'function') {
+                    const snapped0 = mtSnapToFirstPoint({ x: ptX, y: ptY }, false);
+                    ptX = snapped0.x; ptY = snapped0.y;
                 }
                 drawingPoints.push({ x: ptX, y: ptY });
                 updateDrawingPreview(ptX, ptY);
@@ -702,8 +707,17 @@
                     if (typeof finishUtilityLine === 'function') finishUtilityLine();
                     return;
                 }
-                if (isDrawingMode && drawingPoints.length >= 3) {
-                    finishDrawingPolygon();
+                if (isDrawingMode) {
+                    const activeTag = document.activeElement && document.activeElement.tagName;
+                    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+                    e.preventDefault();
+                    if (typeof mtCompleteDrawingAndExit === 'function') {
+                        mtCompleteDrawingAndExit();
+                    } else if (drawingPoints.length >= 3) {
+                        finishDrawingPolygon();
+                    } else {
+                        exitAddStoreMode();
+                    }
                 } else if (isZoneDrawingMode) {
                     finishDrawingZone();
                 } else if (isFreehandMode && freehandSubTool === 'distance' && activeMeasurePoints.length >= 2) {

@@ -917,7 +917,7 @@ label:has(> #chk-corridor-layer), label:has(> #chk-zone-filter-floor), label:has
     font-weight: 700;
     display: none;
 }
-/* 우측 상단 2열 도킹: 좌측(빨간 층 표시 + ▲▼) / 우측(매장·기능실·공조존·AV존·전체화면) */
+/* 우측 상단 2열 도킹: 좌측(디자인 가이드 남색 층 표시 + 40px ▲▼) / 우측(매장·기능실·공조존·AV존·전체화면) */
 .mt-top-right-dock {
     position: absolute;
     top: 16px;
@@ -925,7 +925,7 @@ label:has(> #chk-corridor-layer), label:has(> #chk-zone-filter-floor), label:has
     z-index: 35;
     display: flex;
     align-items: flex-start;
-    gap: 14px;
+    gap: var(--sp-2);
 }
 .mt-top-right-dock .map-top-left-group,
 .mt-top-right-dock .map-top-right-group {
@@ -935,24 +935,41 @@ label:has(> #chk-corridor-layer), label:has(> #chk-zone-filter-floor), label:has
     right: auto !important;
 }
 .mt-floor-col {
-    width: 78px;
-    align-items: center;
-    gap: 8px;
+    width: 82px;
+    align-items: stretch;
+    gap: var(--sp-1);
 }
 .mt-floor-big-btn {
-    border: 0;
-    background: transparent;
-    color: #dc2626;
-    font-size: 32px;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.5px;
+    width: 100%;
+    height: var(--control-h);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary);
+    color: var(--white);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: var(--size-l);
+    font-weight: 700;
+    line-height: 1;
     cursor: pointer;
-    padding: 2px 4px;
     white-space: nowrap;
 }
 .mt-floor-big-btn:hover {
-    text-decoration: underline;
+    background: var(--white);
+    color: var(--primary);
+}
+.mt-floor-col .floor-nav-triangles .btn-floor-nav {
+    height: var(--control-h) !important;
+    background: var(--white);
+    border: 1px solid var(--line);
+    color: var(--primary);
+    border-radius: var(--radius) !important;
+}
+.mt-floor-col .floor-nav-triangles .btn-floor-nav:hover {
+    border-color: var(--primary);
+    background: var(--tint);
 }
 .mt-miss-btn {
     width: 100%;
@@ -983,6 +1000,24 @@ body:not(.mt-shape-edit-mode) .mt-util-corridor * {
     cursor: default !important;
 }
 body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
+/* 복도 지우개 활성 버튼 & 30px 네모 커서 */
+#btn-corridor-eraser.active {
+    background: var(--primary, #1E3A5F);
+    color: var(--white, #ffffff);
+    border-color: var(--primary, #1E3A5F);
+}
+#mt-eraser-cursor {
+    position: fixed;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--primary, #1E3A5F);
+    background: #ffffff;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+    transform: translate(-50%, -50%);
+}
 @media print {
     .mt-wall-warn-banner, .mt-top-right-dock { display: none !important; }
 }

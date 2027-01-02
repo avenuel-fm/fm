@@ -6,7 +6,7 @@
     <title>롯데 잠실점 쇼핑맵 통합 메인보드</title>
         <!-- 모듈형 스타일시트 -->
     <link rel="stylesheet" href="css/common.css?v=0.26.132">
-    <link rel="stylesheet" href="css/layout.css?v=0.26.149">
+    <link rel="stylesheet" href="css/layout.css?v=0.26.151">
     <link rel="stylesheet" href="css/modals.css?v=0.26.142">
     <link rel="stylesheet" href="css/cad-tools.css?v=0.26.142">
 </head>
@@ -204,8 +204,8 @@
     <div class="main-container">
         <!-- 휴대폰: 윗줄 숨기기 탭 (결정 160) -->
         <button type="button" class="menu-tab" id="btn-menu-tab" onclick="toggleMenuBar()" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg><span>메뉴 숨기기</span></button>
-        <!-- 좌측 층 선택 사이드바 -->
-        <aside class="panel-sidebar floor-panel" id="floor-panel">
+        <!-- 좌측 층 선택 사이드바 (기본 숨김 — 층 표시 버튼 클릭 시 열림) -->
+        <aside class="panel-sidebar floor-panel hidden" id="floor-panel">
             <div class="panel-header">
                 <div class="panel-title-wrap">
                     <span class="panel-title">층 선택</span>
@@ -268,11 +268,11 @@
             <div id="drawing-guide-banner" class="drawing-guide-banner" style="display:none;">
                 <div class="guide-content">
                     <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                    <span><strong>다각형 드로잉 모드:</strong> 도면 클릭 꼭짓점 연결 (Enter: 완성, ESC: 취소)</span>
+                    <span><strong>매장/도형 그리기:</strong> 도면 클릭 꼭짓점 연결 (Enter: 저장 후 종료, ESC: 취소)</span>
                 </div>
+                <button type="button" class="btn-guide-close" id="btn-corridor-eraser" onclick="mtToggleCorridorEraser()">지우개</button>
                 <button type="button" class="btn-guide-close" id="btn-edge-fix" onclick="mtRunShapeNormalize()">도형 맞춤 정리</button>
-                
-                <button class="btn-guide-close" onclick="exitAddStoreMode()">드로잉 완료</button>
+                <button type="button" class="btn-guide-close" id="btn-drawing-done" onclick="mtCompleteDrawingAndExit()">드로잉 완료</button>
             </div>
 
             <!-- 구역(방화구역/제연구획) 드로잉 가이드 안내 바 -->
@@ -286,7 +286,7 @@
                     <div class="zone-toggle-group">
                         <button type="button" class="zone-toggle-btn active" id="btn-zone-cat-fire" onclick="setZoneCategory('fire')">알람밸브 영역</button>
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-wall" onclick="setZoneCategory('wall')">외벽</button>
-                        <button type="button" class="zone-toggle-btn" id="btn-zone-cat-floor" onclick="setZoneCategory('floor')" title="매장·기능실 아래에 깔리는 흰색 바닥 면 (면만)">바닥</button>
+                        <button type="button" class="zone-toggle-btn" id="btn-zone-cat-floor" onclick="setZoneCategory('floor')" style="display:none;" title="복도가 바닥 기능을 대신합니다">바닥</button>
                         <button type="button" class="zone-toggle-btn" id="btn-zone-cat-hvac" onclick="setZoneCategory('hvac')" title="공조기가 담당하는 면. 외벽에만 붙음">공조존</button>
                     </div>
                     <!-- 형태 구분: 선 / 면 -->
@@ -715,7 +715,7 @@
     <!-- 4. 코어 기하학 연산, 바닥 그리드, 줌/팬, 도면 뷰어 -->
     <script src="js/core/geometry.js?v=0.26.136"></script>
     <script src="js/core/grid.js?v=0.26.72"></script>
-    <script src="js/core/panZoom.js?v=0.26.140"></script>
+    <script src="js/core/panZoom.js?v=0.26.151"></script>
     <script src="js/core/mapViewer.js?v=0.26.144"></script>
 
     <!-- 5. 전문 CAD 및 측정 엔진 (축척 캘리브레이션, 매장/기능실 CAD, 구역 CAD, 심벌 CAD, 자유 필기/실측) -->
@@ -740,7 +740,7 @@
 
     <!-- 6. 메인 애플리케이션 엔트리 및 부트스트랩 -->
     <script src="js/storage/mapHistory.js?v=0.26.142"></script>
-    <script src="js/app.js?v=0.26.148"></script>
-    <script src="js/cad/mapTestBridge.js?v=0.26.149"></script>
+    <script src="js/app.js?v=0.26.151"></script>
+    <script src="js/cad/mapTestBridge.js?v=0.26.151"></script>
 </body>
 </html>
