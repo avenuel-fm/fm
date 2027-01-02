@@ -1021,13 +1021,37 @@ body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
     stroke-width: 3px !important;
     cursor: crosshair !important;
 }
-/* 1번: 층 선택 사이드 메뉴를 오른쪽에서 열리도록 배치 */
+/* 1번: 층 선택 사이드 메뉴를 오른쪽에서 열리도록 배치 (position: fixed right: 0) */
 #floor-panel,
 .panel-sidebar.floor-panel {
-    left: auto !important;
+    order: 99 !important;
+    position: fixed !important;
+    top: 0 !important;
     right: 0 !important;
+    left: auto !important;
+    bottom: 0 !important;
+    width: 300px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    z-index: 450 !important;
     border-right: none !important;
     border-left: 1px solid var(--line, #D8DEE9) !important;
+}
+#floor-panel.hidden,
+.panel-sidebar.floor-panel.hidden {
+    display: none !important;
+    margin-left: 0 !important;
+}
+/* 3번: 매장 추가·편집·삭제 시 화면 그리드 숨김 */
+#cad-floor-grid-rect {
+    display: none !important;
+}
+/* 5번: 모든 매장·기능실 도형 자체 stroke 제거 → #mt-shared-borders-layer 1줄 경계선만 표시 (기능실 파란 이중선 완전 제거) */
+#vendor-stores-layer .store-polygon,
+#custom-stores-top-layer .store-polygon,
+#corridor-layer .store-polygon {
+    stroke: none !important;
+    stroke-width: 0 !important;
 }
 /* 2번: 우측 하단 플로팅 컨트롤(+, -, 전체맞춤, 자유그리기) 삭제 */
 .floating-controls {

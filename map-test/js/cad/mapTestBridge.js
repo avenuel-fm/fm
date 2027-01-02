@@ -127,16 +127,39 @@
             .filter(p => !(typeof isCorridorEl === 'function' && isCorridorEl(p)));
         if (!polys.length) return;
 
-        // 공유 경계선 중복 제거 (같은 선분 + 일직선상 겹치는 부분 선분까지 1줄로 통합)
-        const rawSegs = [];
+        // 공유 경계선 중복 제거 (같은 선분 + 일직선상 겹치는 부분 선분까지 1줄로 통합 + 상위 도형 내부에 가려진 기존 선 제외)
+        const polyData = [];
         polys.forEach(p => {
             const pts = mtGetWorldPoints(p);
             if (!pts || pts.length < 3) return;
             p.setAttribute('stroke', 'none');
+            const ring = pts.map(q => [q.x, q.y]);
+            const isTop = !!p.closest('#custom-stores-top-layer');
+            polyData.push({ p, pts, ring, isTop });
+        });
+        const rawSegs = [];
+        polyData.forEach((pd, idx) => {
+            const pts = pd.pts;
             for (let i = 0; i < pts.length; i++) {
                 const a = pts[i], b = pts[(i + 1) % pts.length];
                 if (Math.hypot(a.x - b.x, a.y - b.y) < 0.8) continue;
-                rawSegs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+                const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+                // 더 위에 그려진 다른 도형(예: 공조실) 내부에 완전히 들어간 기존 선분은 그리지 않음
+                let coveredByUpper = false;
+                for (let j = idx + 1; j < polyData.length; j++) {
+                    const up = polyData[j];
+                    if (mtPointInRing(mid.x, mid.y, up.ring)) {
+                        // 경계선 위에 딱 붙어 있는 경우는 공유 경계이므로 유지, 내부로 2px 이상 들어간 선만 제외
+                        let onEdge = false;
+                        for (let k = 0; k < up.pts.length; k++) {
+                            const ua = up.pts[k], ub = up.pts[(k + 1) % up.pts.length];
+                            const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(mid, ua, ub) : ua;
+                            if (Math.hypot(mid.x - q.x, mid.y - q.y) <= 2.2) { onEdge = true; break; }
+                        }
+                        if (!onEdge) { coveredByUpper = true; break; }
+                    }
+                }
+                if (!coveredByUpper) rawSegs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
             }
         });
         const mergedSegs = mtMergeCollinearSegs(rawSegs);
@@ -472,12 +495,12 @@
         return cur;
     }
 
-    // 일직선상에서 겹치는 공유 경계선들을 1줄로 병합
+    // 일직선상에서 겹치는 공유 경계선들을 1줄로 병합 (기능실·매장 인접 이중선 완전 제거)
     function mtMergeCollinearSegs(segs) {
         const out = [];
         const groups = [];
-        const angTol = 0.035; // ~2도
-        const distTol = 2.0;
+        const angTol = 0.045; // ~2.5도
+        const distTol = 4.5;  // 4.5px 이내 평행 이중선 1줄 통합
         segs.forEach(s => {
             const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
             const len = Math.hypot(dx, dy);
@@ -529,7 +552,8 @@
             return;
         }
         const wallSegs = mtCollectWallSegs();
-        const rank = s => (s.type === 'utility' ? 2 : 0) + (s.isCustom ? 1 : 0);
+        // 기능실(0) 최우선 보존 → 직접 그린 매장(1) → 업체 원본 매장(2) 순으로 정렬해 공조실/EPS 안쪽에 겹친 매장 선이 깔끔히 잘리도록 함
+        const rank = s => (s.type === 'utility' ? 0 : (s.isCustom ? 1 : 2));
         const list = (currentStores || [])
             .filter(s => s && s.polygonElement && !(typeof isCorridorEl === 'function' && isCorridorEl(s.polygonElement)) && !(typeof isImmutableStore === 'function' && isImmutableStore(s.name)))
             .sort((a, b) => rank(a) - rank(b));
