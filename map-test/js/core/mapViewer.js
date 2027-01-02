@@ -734,16 +734,50 @@ var storeFilterMode = 'all'; // 'all' | 'store' | 'utility'
                 return INFO_NAMES.test(label) || /atm|aed|heart|defib|first.?aid/i.test(href);
             };
             const icons = Array.from(svgEl.querySelectorAll('g[group-type="POI_GROUP"]')).filter(isInfoPoi);   // 지우개 구멍용 그림은 빼고 (결정 378)
-            if (!layer && !icons.length) return null;
+            // 6번(신규): 6층 녹색 하트(AED) 등 POI_GROUP 이름이 비어 있거나 단독 image/녹색 아이콘으로 들어 있는 인포 그림까지 인포 레이어로 이동
+            const extraImgs = Array.from(svgEl.querySelectorAll('image')).filter(im => {
+                if (im.closest('#info-layer, #eraser-defs, #user-png-layer')) return false;
+                const w = parseFloat(im.getAttribute('width')) || 0;
+                const h = parseFloat(im.getAttribute('height')) || 0;
+                if (w > 120 || h > 120) return false;
+                const g = im.closest('g[group-type="POI_GROUP"]') || im.parentElement;
+                if (icons.includes(g)) return false;
+                return true;
+            });
+            extraImgs.forEach(im => {
+                const g = im.closest('g[group-type="POI_GROUP"]');
+                if (g && !icons.includes(g)) icons.push(g);
+                else if (!icons.includes(im)) icons.push(im);
+            });
+            const greenAedShapes = Array.from(svgEl.querySelectorAll('path, rect')).filter(el => {
+                if (el.closest('#info-layer, #eraser-defs, #vendor-stores-layer, #custom-stores-top-layer, #safety-zones-layer, #map-symbols-layer')) return false;
+                const f = (el.getAttribute('fill') || '').trim().toLowerCase();
+                if (!/^#(00[789a][0-9a-f]{3}|0[0-9a-f]9[0-9a-f]{3}|16a34a|15803d|22c55e|009944|00893d|008a3c|00a651)$/.test(f)) return false;
+                try {
+                    const bb = el.getBBox();
+                    return bb && bb.width > 5 && bb.width <= 90 && bb.height > 5 && bb.height <= 90;
+                } catch (e) { return false; }
+            });
+            if (!layer && !icons.length && !greenAedShapes.length) return null;
             if (!layer) {
                 layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                 layer.setAttribute('id', 'info-layer');
+                svgEl.appendChild(layer);
             }
             // 업체 도면은 그림 밑에 50×50 받침 사각형을 따로 그림 → 같이 옮겨야 끌 때 바닥이 보임
             const at = (el, x, y) => { const m = el.transform && el.transform.baseVal.consolidate(); return m ? [x + m.matrix.e, y + m.matrix.f] : [x, y]; };
             const spots = icons.map(g => {
-                const im = g.querySelector('image'), n = a => parseFloat(im.getAttribute(a)) || 0;
+                const im = g.tagName && g.tagName.toLowerCase() === 'image' ? g : g.querySelector('image');
+                const n = a => parseFloat(im.getAttribute(a)) || 0;
                 return at(g, n('x') + n('width') / 2, n('y') + n('height') / 2);
+            });
+            greenAedShapes.forEach(el => {
+                const parentG = el.closest('g[group-type="POI_GROUP"]') || el.parentElement;
+                if (parentG && parentG !== svgEl && parentG.tagName.toLowerCase() === 'g' && parentG.children.length <= 12 && !parentG.id) {
+                    layer.appendChild(parentG);
+                } else {
+                    layer.appendChild(el);
+                }
             });
             const plates = Array.from(svgEl.querySelectorAll('path[stroke="#ffffff"], path[fill="#009944"], path[fill="#00893d"], path[fill="#16a34a"], path[fill="#008a3c"]')).filter(p => {
                 if (p.closest('#info-layer, #eraser-defs') || p.classList.contains('store-polygon')) return false;

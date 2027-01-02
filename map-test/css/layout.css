@@ -1021,7 +1021,19 @@ body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
     stroke-width: 3px !important;
     cursor: crosshair !important;
 }
-/* 시안 B · 애플 인돈 미니멀 (Apple Maps Indoor) 기본 테마 */
+/* 1번: 층 선택 사이드 메뉴를 오른쪽에서 열리도록 배치 */
+#floor-panel,
+.panel-sidebar.floor-panel {
+    left: auto !important;
+    right: 0 !important;
+    border-right: none !important;
+    border-left: 1px solid var(--line, #D8DEE9) !important;
+}
+/* 2번: 우측 하단 플로팅 컨트롤(+, -, 전체맞춤, 자유그리기) 삭제 */
+.floating-controls {
+    display: none !important;
+}
+/* 시안 B · 애플 인돈 미니멀 (Apple Maps Indoor) 기본 테마 + 4번: 선택 시 테두리 밖 넘침 방지 */
 #viewport,
 #map-viewport {
     background-color: #F5F5F7 !important;
@@ -1029,6 +1041,8 @@ body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
 .store-group.active-store .store-polygon,
 .store-group.selected .store-polygon {
     fill: #1E3A5F !important;
+    stroke: none !important;
+    stroke-width: 0 !important;
 }
 .store-group.active-store text,
 .store-group.active-store tspan,

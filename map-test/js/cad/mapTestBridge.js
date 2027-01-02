@@ -179,9 +179,10 @@
         }
     }
 
-    // 3번(신규): 외벽 곡선을 따라 수많은 점으로 그려진 매장 도형을 외벽 바깥쪽 직선 사각형 모서리로 단순화 (바깥 부분은 외벽 클리핑으로 숨김)
-    function mtSquareOuterWallRun(pts, wallSegs) {
+    // 3번/5번(신규): 외벽 곡선을 따라 수많은 점으로 그려진 매장 도형을 외벽 바깥쪽 직선 사각형 모서리로 단순화 (바깥 부분은 외벽 클리핑으로 숨김)
+    function mtSquareOuterWallRun(pts, wallSegs, tolPx) {
         if (!pts || pts.length < 5 || !wallSegs || !wallSegs.length) return null;
+        const tol = tolPx || 16;
         const distToWall = p => {
             let best = Infinity;
             for (const [a, b] of wallSegs) {
@@ -191,7 +192,7 @@
             }
             return best;
         };
-        const onWall = pts.map(p => distToWall(p) <= 10);
+        const onWall = pts.map(p => distToWall(p) <= tol);
         const firstOff = onWall.indexOf(false);
         if (firstOff < 0) return null;
 
@@ -540,6 +541,7 @@
         };
 
         const fixedPolys = [];
+        const fixedRawPts = [];
         let changedCnt = 0;
 
         if (typeof pushUndoState === 'function') pushUndoState('도형 맞춤 정리');
@@ -550,7 +552,7 @@
             let modified = false;
 
             // (1) 외벽 곡선을 따라 수많은 점이 찍힌 도형 → 외벽 바깥쪽 직선 모서리로 단순화
-            const squared = mtSquareOuterWallRun(origPts, wallSegs);
+            const squared = mtSquareOuterWallRun(origPts, wallSegs, 18);
             if (squared) {
                 origPts = squared;
                 modified = true;
@@ -563,7 +565,7 @@
                 try {
                     const inter = polygonClipping.intersection(cur, prev);
                     const interArea = (inter || []).reduce((acc, poly) => acc + (poly && poly[0] ? ringArea(poly[0]) : 0), 0);
-                    if (interArea > 2) {
+                    if (interArea > 0.5) {
                         const diff = polygonClipping.difference(cur, prev);
                         if (diff && diff.length) {
                             cur = diff;
@@ -573,19 +575,38 @@
                 } catch (e) {}
             }
 
-            if (subtracted || modified) {
-                let nextPts = origPts;
-                if (subtracted) {
-                    let best = null, bestA = 0;
-                    cur.forEach(poly => {
-                        if (!poly || !poly[0] || poly[0].length < 4) return;
-                        const a = ringArea(poly[0]);
-                        if (a > bestA) { bestA = a; best = poly[0]; }
-                    });
-                    if (best && bestA > 20) {
-                        nextPts = best.slice(0, -1).map(q => ({ x: Math.round(q[0] * 10) / 10, y: Math.round(q[1] * 10) / 10 }));
-                    }
+            let nextPts = origPts;
+            if (subtracted) {
+                let best = null, bestA = 0;
+                cur.forEach(poly => {
+                    if (!poly || !poly[0] || poly[0].length < 4) return;
+                    const a = ringArea(poly[0]);
+                    if (a > bestA) { bestA = a; best = poly[0]; }
+                });
+                if (best && bestA > 20) {
+                    nextPts = best.slice(0, -1).map(q => ({ x: Math.round(q[0] * 10) / 10, y: Math.round(q[1] * 10) / 10 }));
                 }
+            }
+
+            // (2) 인접한 기정리 매장 변에 10px 이내로 살짝 어긋나 돌출된 꼭짓점을 벽면에 딱 붙여 정렬
+            let snappedEdge = false;
+            if (fixedRawPts.length && typeof projectPointToSegment === 'function') {
+                nextPts = nextPts.map(pt => {
+                    let bestQ = null, bestD = 10;
+                    for (const fPts of fixedRawPts) {
+                        for (let i = 0; i < fPts.length; i++) {
+                            const a = fPts[i], b = fPts[(i + 1) % fPts.length];
+                            const q = projectPointToSegment(pt, a, b);
+                            const d = Math.hypot(pt.x - q.x, pt.y - q.y);
+                            if (d > 0.3 && d < bestD) { bestD = d; bestQ = q; }
+                        }
+                    }
+                    if (bestQ) { snappedEdge = true; return { x: Math.round(bestQ.x * 10) / 10, y: Math.round(bestQ.y * 10) / 10 }; }
+                    return pt;
+                });
+            }
+
+            if (subtracted || modified || snappedEdge) {
                 // 맞닿은 경계의 미세 돌출 삼각형/꺾임 제거 → 깔끔한 직선 경계
                 nextPts = mtCleanSliverVertices(nextPts, 5.5);
                 if (nextPts.length >= 3) {
@@ -594,11 +615,13 @@
                     if (s.isCustom && typeof persistCustomShape === 'function') persistCustomShape(s.polygonElement);
                     if (typeof shapeRelabel === 'function') shapeRelabel(s, true);
                     fixedPolys.push(toRing(nextPts));
+                    fixedRawPts.push(nextPts);
                     changedCnt++;
                     return;
                 }
             }
             fixedPolys.push(toRing(origPts));
+            fixedRawPts.push(origPts);
         });
 
         if (changedCnt > 0 && typeof syncSvgCache === 'function') syncSvgCache();
@@ -1111,10 +1134,12 @@
             }
         });
 
-        // 2) 확정 외벽(wallArea) 바깥 전체를 애플 바탕색(#F5F5F7)으로 덮어 외벽 밖 월드타워·파란 배경을 전 층에서 깔끔하게 제거
+        // 2) 확정 외벽(wallArea) 바깥에 남아 있는 모든 업체 도면 항목(오른쪽 건물 외곽선·월드타워 등) DOM에서 완전 삭제 (외벽 그리기 시 선택 차단)
         svgEl.querySelector('#mt-exterior-cover-layer')?.remove();
         const area = typeof wallArea === 'function' ? wallArea(0) : null;
         if (!area || !area.length) return;
+        mtPurgeExteriorSvgElements(svgEl, area);
+
         const g = document.createElementNS(SVG_NS, 'g');
         g.setAttribute('id', 'mt-exterior-cover-layer');
         g.setAttribute('style', 'pointer-events:none;');
@@ -1131,6 +1156,58 @@
         const safetyLayer = svgEl.querySelector('#safety-zones-layer');
         if (safetyLayer && safetyLayer.parentNode === svgEl) svgEl.insertBefore(g, safetyLayer);
         else svgEl.appendChild(g);
+    }
+
+    // 7번(신규): 전 층 외벽선 바깥에 존재하는 업체 SVG 잔여 요소(건물 외곽선·쇼핑몰·월드타워 등) DOM에서 삭제
+    function mtPurgeExteriorSvgElements(svgEl, area) {
+        if (!svgEl || !area || !area.length) return 0;
+        let wMinX = Infinity, wMinY = Infinity, wMaxX = -Infinity, wMaxY = -Infinity;
+        area.forEach(poly => poly.forEach(ring => ring.forEach(q => {
+            if (q[0] < wMinX) wMinX = q[0]; if (q[0] > wMaxX) wMaxX = q[0];
+            if (q[1] < wMinY) wMinY = q[1]; if (q[1] > wMaxY) wMaxY = q[1];
+        })));
+        const pad = 35;
+        let removed = 0;
+        const protectedSel = '#safety-zones-layer, #vendor-stores-layer, #custom-stores-top-layer, #corridor-layer, #info-layer, #map-symbols-layer, #utility-lines-layer, #hvac-zones-layer, #temp-drawing-layer, #temp-zone-drawing-layer, #mt-shared-borders-layer, #mt-badges-layer, #mt-exterior-cover-layer, #mt-first-pt-guide, #mt-shift-guide, #shape-edit-handles, #eraser-defs, defs, clipPath, mask';
+        svgEl.querySelectorAll('path, polygon, polyline, rect, circle, ellipse, text, image').forEach(el => {
+            if (el.closest(protectedSel)) return;
+            try {
+                const bb = el.getBBox();
+                if (!bb || (bb.width === 0 && bb.height === 0)) return;
+                // 전체 외벽 영역을 완전히 감싸는 배경 캔버스는 제외
+                if (bb.x <= wMinX && bb.y <= wMinY && bb.x + bb.width >= wMaxX && bb.y + bb.height >= wMaxY) return;
+                // 외벽 바운딩 박스(+35px)와 아예 겹치지 않거나, 중심+4모서리가 모두 외벽 밖이면 삭제
+                const outsideBox = (bb.x + bb.width < wMinX - pad) || (bb.x > wMaxX + pad) || (bb.y + bb.height < wMinY - pad) || (bb.y > wMaxY + pad);
+                if (outsideBox) {
+                    el.remove();
+                    removed++;
+                    return;
+                }
+                const pts5 = [
+                    { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 },
+                    { x: bb.x, y: bb.y },
+                    { x: bb.x + bb.width, y: bb.y },
+                    { x: bb.x, y: bb.y + bb.height },
+                    { x: bb.x + bb.width, y: bb.y + bb.height }
+                ];
+                if (pts5.every(p => !mtPointInWallArea(p, area))) {
+                    // 외벽 경계선 자체에 바짝 붙어 있는 요소는 제외
+                    const wallSegs = mtCollectWallSegs();
+                    const nearWall = pts5.some(p => wallSegs.some(([a, b]) => {
+                        const q = typeof projectPointToSegment === 'function' ? projectPointToSegment(p, a, b) : a;
+                        return Math.hypot(p.x - q.x, p.y - q.y) <= pad;
+                    }));
+                    if (!nearWall) {
+                        el.remove();
+                        removed++;
+                    }
+                }
+            } catch (e) {}
+        });
+        if (removed > 0 && typeof wallVendorCache !== 'undefined' && wallVendorCache && typeof wallVendorCache.delete === 'function') {
+            wallVendorCache.delete(svgEl);
+        }
+        return removed;
     }
 
     // ── 추가 개선안 3: 도형 삭제 직후 5초 원클릭 「되돌리기」 안내바 ──
@@ -1374,6 +1451,17 @@
                 } else {
                     mtUtilEditStore = null;
                     mtUtilOrigWorldPts = null;
+                    // 5번(신규): 기존 매장 편집 진입 시 외벽 곡선을 따라 그려진 꼭짓점을 외벽 바깥쪽 직선 사각형 모서리로 자동 변환
+                    if (shapeEdit.store.polygonElement) {
+                        const wallSegs = mtCollectWallSegs();
+                        const curPts = mtGetWorldPoints(shapeEdit.store.polygonElement);
+                        const sq = mtSquareOuterWallRun(curPts, wallSegs, 18);
+                        if (sq && sq.length >= 3) {
+                            mtSetWorldPoints(shapeEdit.store.polygonElement, sq);
+                            if (typeof drawShapeHandles === 'function') drawShapeHandles();
+                            if (typeof showToast === 'function') showToast('외벽 곡선 꼭짓점을 사각형 모서리로 자동 정리했습니다.', 1600);
+                        }
+                    }
                 }
             }
         });
