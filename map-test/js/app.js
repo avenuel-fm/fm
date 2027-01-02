@@ -395,10 +395,15 @@
                         ptY = gSnap.y;
                     }
                 }
-                if (drawingPoints.length > 0 && typeof snapToOrtho === 'function') {
-                    const ortho = snapToOrtho({ x: ptX, y: ptY }, drawingPoints[drawingPoints.length - 1]);
-                    ptX = ortho.x;
-                    ptY = ortho.y;
+                if (e.shiftKey && drawingPoints.length > 0 && typeof mtSnapWithShift === 'function') {
+                    const sh = mtSnapWithShift({ x: ptX, y: ptY }, drawingPoints[drawingPoints.length - 1], false);
+                    ptX = sh.x; ptY = sh.y;
+                } else {
+                    if (drawingPoints.length > 0 && typeof snapToOrtho === 'function') {
+                        const ortho = snapToOrtho({ x: ptX, y: ptY }, drawingPoints[drawingPoints.length - 1]);
+                        ptX = ortho.x;
+                        ptY = ortho.y;
+                    }
                 }
                 if (drawingPoints.length >= 3) {
                     const firstPt = drawingPoints[0];
@@ -408,7 +413,7 @@
                         return;
                     }
                 }
-                if (drawingPoints.length > 0 && typeof mtSnapToFirstPoint === 'function') {
+                if (!e.shiftKey && drawingPoints.length > 0 && typeof mtSnapToFirstPoint === 'function') {
                     const snapped0 = mtSnapToFirstPoint({ x: ptX, y: ptY }, false);
                     ptX = snapped0.x; ptY = snapped0.y;
                 }
@@ -726,6 +731,19 @@
                     finishFreehandAreaMeasure();
                 }
             } else if (e.key === 'Backspace' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+                if (isDrawingMode && typeof drawingPoints !== 'undefined' && drawingPoints.length > 0) {
+                    e.preventDefault();
+                    drawingPoints.pop();
+                    if (typeof mtClearFirstPtGuide === 'function') mtClearFirstPtGuide();
+                    if (typeof mtClearShiftGuide === 'function') mtClearShiftGuide();
+                    const lastPt = drawingPoints[drawingPoints.length - 1];
+                    if (typeof updateDrawingPreview === 'function') {
+                        if (lastPt) updateDrawingPreview(lastPt.x, lastPt.y);
+                        else if (typeof createTempDrawingGroup === 'function') createTempDrawingGroup();
+                    }
+                    if (typeof showToast === 'function') showToast('직전 꼭짓점을 취소했습니다.', 1000);
+                    return;
+                }
                 if (typeof isUtilLineDrawingMode !== 'undefined' && isUtilLineDrawingMode && typeof utilLineDrawingPoints !== 'undefined' && utilLineDrawingPoints.length > 0) {
                     e.preventDefault();
                     utilLineDrawingPoints.pop();

@@ -285,7 +285,7 @@ var lastCreatedStoreId = null;
                 btnConnect.className = 'btn-sm btn-sm-primary';
                 btnConnect.onclick = () => {
                     const targetStore = activeSelectedStore;
-                    if (isAhuRoom(targetStore)) return hvacToggle(targetStore);   // 공조실은 「공조존」 켜기·끄기 (결정 426)
+                    // 지도-테스트: 공조실 클릭 시 공조존 자동 활성화하지 않음 (우측 공조존 버튼으로만 켜기)
                     if (isAvRoom(targetStore)) return alarmToggle(targetStore);   // AV실은 「알람밸브 영역」 (결정 542)
                     closeAllPopovers();
                     if (typeof startUtilityLineDrawingMode === 'function') {
@@ -813,6 +813,41 @@ var lastCreatedStoreId = null;
                     shapeEdit.guide = hit && hit.wall ? { x: null, y: null, hit } : { x: gx, y: gy, hit };
                     return pts0.map((q2, j) => j === i ? { x: nx, y: ny } : q2);
                 };
+                // 2번(신규) + 추가 개선안 1: 기능실 수정하기 상태에서 도형 몸통 전체 드래그 이동 + 인접 벽면 자석 붙기
+                if (shapeEdit.store && shapeEdit.store.type === 'utility') {
+                    const bodyPoly = mk('polygon', {
+                        points: pts.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' '),
+                        fill: 'rgba(30, 58, 95, 0.06)',
+                        stroke: 'none',
+                        class: 'mt-util-move-body'
+                    });
+                    bodyPoly.style.cursor = 'move';
+                    bodyPoly.onmousedown = e => {
+                        if (e.button !== 0 || !shapeEdit) return;
+                        shapeDrag(e, (pts0, dx, dy, ev) => {
+                            if (ev.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }
+                            let moved = pts0.map(q => ({ x: q.x + dx, y: q.y + dy }));
+                            // 인접 매장·외벽 꼭짓점/벽면 자석 (10px 이내)
+                            const thr = 10 * k;
+                            const tg = [];
+                            shapeSnapPolys().forEach(c => { if (c.el !== p0) c.pts.forEach(t => tg.push(t)); });
+                            let bestDx = null, bestDy = null, minDx = thr, minDy = thr;
+                            moved.forEach(mp => {
+                                tg.forEach(t => {
+                                    const ddx = t.x - mp.x, ddy = t.y - mp.y;
+                                    if (Math.abs(ddx) < minDx) { minDx = Math.abs(ddx); bestDx = ddx; }
+                                    if (Math.abs(ddy) < minDy) { minDy = Math.abs(ddy); bestDy = ddy; }
+                                });
+                            });
+                            if (bestDx !== null) moved = moved.map(q => ({ x: q.x + bestDx, y: q.y }));
+                            if (bestDy !== null) moved = moved.map(q => ({ x: q.x, y: q.y + bestDy }));
+                            shapeEdit.guide = (bestDx !== null || bestDy !== null)
+                                ? { x: bestDx !== null ? moved[0].x : null, y: bestDy !== null ? moved[0].y : null, hit: null }
+                                : null;
+                            return moved;
+                        });
+                    };
+                }
                 pts.forEach((q, i) => {   // 테두리 아무 곳이나 눌러 끌면 그 자리에 꼭짓점이 생기고 바로 끌려옴 (12-02)
                     const a = q, b = pts[(i + 1) % pts.length];
                     const ln = mk('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 8 * k, 'data-edge': i });

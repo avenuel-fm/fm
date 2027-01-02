@@ -82,8 +82,13 @@ var hasDraggedDuringInteraction = false;
                 const curY = (e.clientY - rect.top) / scale;
                 const floor = FLOORS[currentFloorIdx];
                 let pt = { x: floor.crop.minX + curX, y: floor.crop.minY + curY };
-                if (typeof snapToOrtho === 'function') pt = snapToOrtho(pt, drawingPoints[drawingPoints.length - 1]);
-                if (typeof mtSnapToFirstPoint === 'function') pt = mtSnapToFirstPoint(pt, true);
+                if (e.shiftKey && typeof mtSnapWithShift === 'function') {
+                    pt = mtSnapWithShift(pt, drawingPoints[drawingPoints.length - 1], true);
+                } else {
+                    if (typeof mtClearShiftGuide === 'function') mtClearShiftGuide();
+                    if (typeof snapToOrtho === 'function') pt = snapToOrtho(pt, drawingPoints[drawingPoints.length - 1]);
+                    if (typeof mtSnapToFirstPoint === 'function') pt = mtSnapToFirstPoint(pt, true);
+                }
                 updateDrawingPreview(pt.x, pt.y);
             } else if (isZoneDrawingMode) {
                 const rect = mapContainer.getBoundingClientRect();

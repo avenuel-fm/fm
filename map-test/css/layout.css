@@ -1000,23 +1000,74 @@ body:not(.mt-shape-edit-mode) .mt-util-corridor * {
     cursor: default !important;
 }
 body.map-full .mt-top-right-dock .mt-floor-col { display: none !important; }
-/* 복도 지우개 활성 버튼 & 30px 네모 커서 */
+/* 3번: 외벽 바깥 여백에서도 자유롭게 선을 그릴 수 있도록 SVG 영역 클립 해제 */
+#map-container,
+#map-container svg {
+    overflow: visible !important;
+}
+/* 7번: 클릭 바닥 색상 지우개 활성 버튼 & 대상 강조 */
 #btn-corridor-eraser.active {
     background: var(--primary, #1E3A5F);
     color: var(--white, #ffffff);
     border-color: var(--primary, #1E3A5F);
 }
-#mt-eraser-cursor {
+#btn-eraser-undo:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.mt-bg-erase-hover {
+    outline: none;
+    stroke: #1E3A5F !important;
+    stroke-width: 3px !important;
+    cursor: crosshair !important;
+}
+/* 시안 B · 애플 인돈 미니멀 (Apple Maps Indoor) 기본 테마 */
+#viewport,
+#map-viewport {
+    background-color: #F5F5F7 !important;
+}
+.store-group.active-store .store-polygon,
+.store-group.selected .store-polygon {
+    fill: #1E3A5F !important;
+}
+.store-group.active-store text,
+.store-group.active-store tspan,
+.store-group.selected text,
+.store-group.selected tspan {
+    fill: #FFFFFF !important;
+}
+/* 추가 개선안 3: 도형 삭제 직후 5초 원클릭 되돌리기 안내바 */
+#mt-delete-undo-bar {
     position: fixed;
-    width: 30px;
-    height: 30px;
-    border: 1.5px solid var(--primary, #1E3A5F);
-    background: #ffffff;
-    box-sizing: border-box;
-    pointer-events: none;
-    z-index: 9999;
-    display: none;
-    transform: translate(-50%, -50%);
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid #1E3A5F;
+    border-radius: 2px;
+    color: #111827;
+    font-size: 13px;
+    font-weight: 600;
+}
+#mt-delete-undo-bar button {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid #1E3A5F;
+    border-radius: 2px;
+    background: #1E3A5F;
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+#mt-delete-undo-bar button:hover {
+    background: #162B47;
 }
 @media print {
     .mt-wall-warn-banner, .mt-top-right-dock { display: none !important; }
