@@ -280,9 +280,9 @@
 
     /* ── 3-3 출근현황 (supabase/04_attendance.sql). 엑셀 원본은 버킷 roster_xlsx/ 에 ── */
     attGet: (token, date) => rpc('ws_att_get', { p_token: token, p_date: date || '' }),
-    async attPut(token, ym, rows, fileB64) {
+    async attPut(token, ym, rows, fileB64, closedDays) {
       const f = fileB64 ? await upload('roster_xlsx', dataUrlToBlob(fileB64)) : null;
-      return rpc('ws_att_put', { p_token: token, p_ym: ym, p_rows: rows || [], p_file: f });
+      return rpc('ws_att_put', { p_token: token, p_ym: ym, p_rows: rows || [], p_file: f, p_closed: closedDays || [] });
     },
     attFix: (token, date, name, value) => rpc('ws_att_fix', { p_token: token, p_date: date, p_name: name, p_value: value }),
     attHoliday: (token, name, days, date) => rpc('ws_att_holiday', { p_token: token, p_name: name, p_days: days || [], p_date: date || '' }),

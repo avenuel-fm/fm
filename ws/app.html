@@ -11,10 +11,10 @@
 <meta name="robots" content="noindex">
 <script>if (/[?&]eh=/.test(location.search)) location.replace('eh-sb.html' + location.search);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=0.4.13"></script>
-<script>window.WS_VERSION = '0.4.13';</script>
-<script src="offline.js?v=0.4.13"></script>
-<script src="ws-api.js?v=0.4.13"></script>
+<script src="config.js?v=0.4.14"></script>
+<script>window.WS_VERSION = '0.4.14';</script>
+<script src="offline.js?v=0.4.14"></script>
+<script src="ws-api.js?v=0.4.14"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -562,9 +562,38 @@ button.nwdate{border:0;font-family:inherit}
 .attag{display:inline-block;text-align:center;line-height:26px;vertical-align:middle;box-sizing:border-box;min-width:42px;height:28px;padding:0 var(--sp-2);border-radius:var(--radius);font-size:var(--size-s);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid transparent;background:var(--white);flex:none}
 button.attag{cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none}   /* 누르는 칸 = 아래 그림자 (▾ 대신) */
 .s-on{background:var(--green-bg);color:var(--green)}.s-97{color:var(--sub);border-color:var(--line)}
-.s-hu{background:var(--tint);color:var(--navy)}.s-yeon{background:var(--tint);color:var(--navy)}.s-beop{background:var(--tint);color:var(--navy)}
+.s-hu{background:var(--att-hu-bg,#FFF6CC);color:var(--att-hu-fg,#8A5A00);border-color:var(--att-hu-bd,#E0B84C)}.s-yeon{background:var(--red-bg,#FDECEC);color:var(--error,#B42318);border-color:var(--error,#B42318)}.s-beop{background:var(--tint);color:var(--navy)}
 .s-ya{background:var(--tint);color:var(--blue-d)}.s-bi{background:var(--tint);color:var(--text-sub)}.s-sick{background:var(--tint);color:var(--navy)}.s-edu{background:var(--tint);color:var(--blue-d)}
 .s-ban{color:var(--navy);border-color:var(--line)}.s-gj{background:var(--tint);color:var(--navy)}.s-etc{color:var(--muted);border:1px dashed var(--line)}
+.atcl-pill{display:inline-flex;align-items:center;height:28px;padding:0 var(--sp-2);border:2px solid var(--error,#B42318);border-radius:var(--radius);background:var(--red-bg,#FDECEC);color:var(--error,#B42318);font-size:var(--size-s);font-weight:700}
+.nwdate.is-closed{border:2px solid var(--error,#B42318)!important;background:var(--red-bg,#FDECEC)!important;color:var(--error,#B42318)!important}
+.atcl-ban{margin-top:var(--sp-2);border:2px solid var(--error,#B42318);border-radius:var(--radius);background:var(--red-bg,#FDECEC);color:var(--ink);padding:var(--sp-2) var(--sp-3);font-size:var(--size-s);line-height:1.5}.atcl-ban b{color:var(--error,#B42318)}
+.atcl-mini{display:inline-block;font-style:normal;padding:0 5px;border:2px solid var(--error,#B42318);background:var(--red-bg,#FDECEC);color:var(--error,#B42318);font-weight:700;border-radius:var(--radius);font-size:11px;line-height:1.4}
+.atcl-days{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-top:var(--sp-1)}.atcl-d{min-width:30px;height:28px;padding:0 4px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);color:var(--sub);font-size:var(--size-s);cursor:pointer}.atcl-d.on{border:2px solid var(--error,#B42318);background:var(--red-bg,#FDECEC);color:var(--error,#B42318);font-weight:700}
+.atmon{background:var(--white);border:1px solid var(--navy);border-radius:var(--radius);overflow:hidden;margin-top:var(--sp-2)}
+.atmon-h{padding:var(--sp-3) var(--sp-4);background:var(--tint);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}.atmon-h b{font-size:var(--size-m);color:var(--navy)}
+.atmon-b{font-size:var(--size-s);padding:1px var(--sp-2);border:1px solid var(--navy);border-radius:var(--radius);background:var(--white);color:var(--navy);font-weight:600}
+.atmon-sub{padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--size-s);color:var(--sub)}
+.atmon-lg{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}.atmon-lg i{font-style:normal}
+.atmon-tabs{display:flex;gap:var(--sp-1);flex-wrap:wrap}.atmon-tabs button{height:28px;padding:0 var(--sp-2);border-radius:var(--radius);border:1px solid var(--line);background:var(--white);color:var(--sub);font-size:var(--size-s);cursor:pointer}.atmon-tabs button.on{border-color:var(--navy);background:var(--navy);color:var(--white);font-weight:600}
+.atmon-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%}
+.atmon-tbl{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:var(--size-s);font-variant-numeric:tabular-nums}
+.atmon-tbl th,.atmon-tbl td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 3px;text-align:center;white-space:nowrap;background:var(--white)}
+.atmon-tbl thead th{background:var(--tint);color:var(--sub);font-weight:600;vertical-align:top}
+.atmon-tbl th.daycol{min-width:40px;cursor:pointer}.atmon-tbl th.daycol small{display:block;font-size:11px;font-weight:400}
+.atmon-tbl th.sun{color:var(--navy)}.atmon-tbl th.sat{color:var(--blue-d)}
+.atmon-tbl th.closed-col{border:2px solid var(--error,#B42318);background:var(--red-bg,#FDECEC);color:var(--error,#B42318)}.atmon-tbl th.closed-col small{color:var(--error,#B42318);font-weight:600}
+.atmon-tbl th.closed-col .jh-tag{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--white);background:var(--error,#B42318);border-radius:var(--radius);padding:0 2px;line-height:1.3}
+.atmon-tbl td.closed-col{border-left:2px solid var(--error,#B42318);border-right:2px solid var(--error,#B42318);background:var(--red-bg,#FDECEC)}
+.atmon-tbl th.selcol{background:var(--navy);color:var(--white)}.atmon-tbl th.selcol small{color:var(--white)}
+.atmon-tbl th.selcol.closed-col{background:var(--error,#B42318);color:var(--white);border-color:var(--error,#B42318)}.atmon-tbl th.selcol.closed-col .jh-tag{background:var(--white);color:var(--error,#B42318)}
+.atmon-tbl td.selcol{background:var(--tint)}.atmon-tbl td.selcol.closed-col{background:var(--red-bg,#FDECEC)}
+.atmon-tbl .fix-sec{position:sticky;left:0;z-index:2;min-width:66px;max-width:66px;background:var(--tint);color:var(--sub);font-weight:600;text-align:left;padding-left:var(--sp-2);overflow:hidden;text-overflow:ellipsis}
+.atmon-tbl .fix-name{position:sticky;left:66px;z-index:2;min-width:74px;max-width:74px;background:var(--white);text-align:left;padding-left:var(--sp-2);border-right:2px solid var(--navy)}
+.atmon-tbl thead .fix-sec,.atmon-tbl thead .fix-name{background:var(--tint);z-index:3}
+.atmon-tbl .fix-name small{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:1.1}.atmon-tbl .fix-name b{font-weight:600;color:var(--ink)}
+.atmon-tbl tr.vac-row td{color:var(--muted)}.atmon-tbl tr.sum-row td{background:var(--tint);font-weight:700;color:var(--navy)}.atmon-tbl tr.sum-row .fix-name{background:var(--tint)}.atmon-tbl tr.sum-row td.closed-col{border-bottom:2px solid var(--error,#B42318);color:var(--error,#B42318)}
+.atmc{display:inline-block;min-width:26px;padding:1px 3px;border-radius:var(--radius);font-size:12px;font-weight:600;line-height:1.3;border:1px solid transparent}
 .atwho{font-size:var(--size-m);color:var(--sub);padding:0 var(--sp-1);line-height:1.6}
 .atorg{display:grid;gap:var(--sp-3)}
 .atsec{background:var(--white);border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden}
@@ -1269,7 +1298,7 @@ select.lgin{text-align:center;padding:0}
 const EXEC_URL = '';
 const FLOORS = ['B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','POPUP'];   // 소화기·소화전·공기호흡기 층 B3~10F · 맨 아래 POPUP (결정 228·260)
 const CAN_PRINT = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 900;
-const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.13' || store('ws_ver') || '' };
+const S = { token: store('ws_token') || '', user: null, view: 'loading', pin: '', sign: null, docs: null, tbm: null, fire: null, qr: null, sel: {}, q: '', st: null, ym: '', floor: '3F', busy: false, ver: '0.4.14' || store('ws_ver') || '' };
 
 /* ── 도우미 ── */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -3729,16 +3758,69 @@ async function loadAtt(date) {
 function renderAtt() {
   const a = S.at;
   if (!a) return topbar('서류작업 ›', '출근현황') + '<div class="wrap list"><div class="banner b-gray">불러오는 중…</div></div>';
-  const r = a.r, up = r.canBoss;
-  const head = '<div class="card" style="padding:var(--sp-4)"><div class="nwhead"><b>출근현황</b><button class="nwdate" onclick="atCal()" style="border:0;cursor:pointer;padding:0 var(--sp-3);gap:var(--sp-2);font-weight:600">' + ICON.cal + h(atKo(r.date)) + '</button></div>' +
-    '<div class="nwmeta">' + (r.people.length ? h(Number(r.date.slice(5, 7))) + '월 스케줄 · ' + h(r.upAt) + ' ' + h(r.upBy) + ' 올림' : '이 달 근무 스케줄이 아직 없습니다') +
-    (up ? ' · <button class="btn sm" onclick="S.atup=null;go(\'attup\')" style="margin-left:var(--sp-1)">엑셀 올리기</button>' : '') + '</div></div>';
+  const r = a.r, up = r.canBoss, closedDays = Array.isArray(r.closedDays) ? r.closedDays : [], curDay = Number(r.date.slice(8, 10)), isClosed = closedDays.indexOf(curDay) !== -1;
+  const closedBanner = isClosed ? '<div class="atcl-ban"><b>휴점일(점휴)</b> — AHU·환기온도 점검일지, 매장 온도·습도, 공조기·에어커튼 가동시간이 기본 <b>미가동</b>으로 저장됩니다.</div>' : '';
+  const head = '<div class="card" style="padding:var(--sp-4)"><div class="nwhead"><b>출근현황</b><span style="display:inline-flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap">' +
+    (isClosed ? '<span class="atcl-pill">점휴 · 휴점일</span>' : '') +
+    '<button class="nwdate' + (isClosed ? ' is-closed' : '') + '" onclick="atCal()" style="border:0;cursor:pointer;padding:0 var(--sp-3);gap:var(--sp-2);font-weight:600">' + ICON.cal + h(atKo(r.date)) + '</button></span></div>' +
+    '<div class="nwmeta">' + (r.people.length ? h(Number(r.date.slice(5, 7))) + '월 스케줄 · ' + h(r.upAt) + ' ' + h(r.upBy) + ' 올림' + (closedDays.length ? ' · 점휴: ' + closedDays.map(d => d + '일').join(', ') : '') : '이 달 근무 스케줄이 아직 없습니다') +
+    (up ? ' · <button class="btn sm" onclick="S.atup=null;go(\'attup\')" style="margin-left:var(--sp-1)">엑셀 올리기</button>' : '') + '</div>' + closedBanner + '</div>';
   if (!r.people.length) return topbar('서류작업 ›', '출근현황') + '<div class="wrap list">' + head + '<div class="banner b-gray">' + (up ? '[엑셀 올리기]로 이 달 근무 스케줄 파일을 넣어 주세요.' : '소장·부소장·총무가 이 달 근무 스케줄 엑셀을 올리면 보입니다.') + '</div>' +
     '<div class="nwbar"><button class="btn" onclick="atCal()">날짜 바꾸기</button></div></div>';
   return topbar('서류작업 ›', '출근현황') + '<div class="wrap list">' + head +
     '<div class="atwho">' + (r.canFix ? '상태 칸을 눌러 이날 상태를 고릅니다 · ' : '') + '이름을 누르면 기본 휴일을 봅니다</div>' +
     atOrg(r.people, true) + atSums(r.people) +
-    '<div class="nwbar"><button class="btn" onclick="atCal()">날짜 바꾸기</button><button class="btn" id="atImgBtn" onclick="atImage()">' + ICON.dl + '그림으로 저장</button></div></div>';
+    '<div class="nwbar"><button class="btn" onclick="atCal()">날짜 바꾸기</button><button class="btn" id="atImgBtn" onclick="atImage()">' + ICON.dl + '그림으로 저장</button></div>' +
+    atMonthly(r) + '</div>';
+}
+/* 맨 아래 월간 출근표 (엑셀 파일 기준 · 그림으로 저장 시 제외) */
+function atMonToggle() { S.atMonOpen = S.atMonOpen === false; render(); }
+function atMonSec(s) { S.atMonSec = s; render(); }
+function atMonPick(ds) { if (!ds || (S.at && S.at.r && S.at.r.date === ds)) return; S.at = null; render(); loadAtt(ds); }
+function atMonthly(r) {
+  if (!r.people || !r.people.length) return '';
+  const ym = r.date.slice(0, 7), y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), curDay = Number(r.date.slice(8, 10));
+  const closedDays = Array.isArray(r.closedDays) ? r.closedDays : [];
+  const groups = atGroups(r.people);
+  const secs = ['전체'].concat(groups.map(g => g.t));
+  const curSec = secs.indexOf(S.atMonSec) !== -1 ? S.atMonSec : '전체';
+  const open = S.atMonOpen !== false;
+  const rows = [];
+  groups.forEach(g => { if (curSec === '전체' || curSec === g.t) g.p.forEach(x => rows.push(Object.assign({ grp: g.t }, x))); });
+  let head = '<thead><tr><th class="fix-sec">구역</th><th class="fix-name">이름</th>';
+  for (let d = 1; d <= last; d++) {
+    const ds = ym + '-' + String(d).padStart(2, '0'), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    const cl = closedDays.indexOf(d) !== -1;
+    const cls = (wd === 0 ? 'sun ' : wd === 6 ? 'sat ' : '') + (cl ? 'closed-col ' : '') + (d === curDay ? 'selcol' : '');
+    head += '<th class="daycol ' + cls.trim() + '" onclick="atMonPick(\'' + ds + '\')" title="' + d + '일 출근현황 보기' + (cl ? ' (점휴 · 휴점일)' : '') + '">' + d + '<small>' + WEEK[wd] + '</small>' + (cl ? '<span class="jh-tag">점휴</span>' : '') + '</th>';
+  }
+  head += '</tr></thead>';
+  let body = '<tbody>';
+  rows.forEach(x => {
+    const dsArr = Array.isArray(x.days) ? x.days : [];
+    body += '<tr' + (x.name ? '' : ' class="vac-row"') + '><td class="fix-sec">' + h(x.grp) + '</td><td class="fix-name">' + (x.name ? '<small>' + h(atRole(x.role)) + '</small><b>' + h(x.name) + '</b>' : '<b>공석</b>') + '</td>';
+    for (let d = 1; d <= last; d++) {
+      const cl = closedDays.indexOf(d) !== -1, c = (cl ? 'closed-col ' : '') + (d === curDay ? 'selcol' : '');
+      const tdCls = c.trim() ? ' class="' + c.trim() + '"' : '';
+      if (!x.name) { body += '<td' + tdCls + '>—</td>'; continue; }
+      const raw = String(dsArr[d - 1] == null ? '' : dsArr[d - 1]);
+      body += '<td' + tdCls + '><span class="atmc s-' + atCls(raw) + '">' + h(atLbl(raw)) + '</span></td>';
+    }
+    body += '</tr>';
+  });
+  body += '<tr class="sum-row"><td class="fix-sec">합계</td><td class="fix-name"><b>주간 인원</b></td>';
+  for (let d = 1; d <= last; d++) {
+    const cnt = rows.filter(x => x.name && atIsDay(String((Array.isArray(x.days) ? x.days[d - 1] : '') || ''))).length;
+    const cl = closedDays.indexOf(d) !== -1, c = (cl ? 'closed-col ' : '') + (d === curDay ? 'selcol' : '');
+    body += '<td' + (c.trim() ? ' class="' + c.trim() + '"' : '') + '>' + cnt + '</td>';
+  }
+  body += '</tr></tbody>';
+  const tabs = secs.map(s => '<button type="button" class="' + (s === curSec ? 'on' : '') + '" onclick="atMonSec(' + h(JSON.stringify(s)) + ')">' + h(s) + '</button>').join('');
+  return '<section class="atmon" id="atMonthly"><div class="atmon-h"><b>' + m + '월 월간 출근표</b><span class="atmon-b">엑셀 기준</span><span class="atmon-b">그림 저장 제외</span>' +
+    '<button type="button" class="btn sm" style="margin-left:auto" onclick="atMonToggle()">' + (open ? '접기' : '펼치기') + '</button></div>' +
+    (open ? '<div class="atmon-sub"><span class="atmon-lg"><span><i class="atcl-mini">점휴</i> 휴점일</span><span><i class="atmc s-hu">휴</i> 노랑</span><span><i class="atmc s-yeon">연</i> 빨강</span><span>날짜 칸 누르면 이동</span></span><div class="atmon-tabs">' + tabs + '</div></div>' +
+      '<div class="atmon-scroll"><table class="atmon-tbl">' + head + body + '</table></div>' : '') + '</section>';
 }
 /* 달력: 그 달 날짜별 주간 인원 (엑셀 「주간근무총원」과 같은 셈). ‹ ›로 앞뒤 달 */
 function atCal() {
@@ -4192,14 +4274,15 @@ function renderAhu() {
   const past = g.day < g.srv.workDay ? '<span style="font-size:var(--size-s);color:var(--muted)">지난 날짜입니다 · 고치면 저장할 수 있습니다</span>' : '';
   const bar = '<div class="nwbar" id="ahuBar">' + docBar(ahuDoc()) + '</div>';
   const date = '<button class="nwdate" data-date="' + h(g.day) + '" onclick="ahuCal()" aria-label="일자 바꾸기">' + ICON.cal + ahuMd(g.day) + '</button>';
-  if (lgPc()) return clTop() + '<div class="lgwrap">' + clTabs('ahu') +
+  const closedBan = g.srv.closed ? '<div class="atcl-ban"><b>휴점일(점휴)</b> — 기본 <b>미가동</b>으로 저장되었습니다. (필요 시 직접 입력할 수 있습니다)</div>' : '';
+  if (lgPc()) return clTop() + '<div class="lgwrap">' + clTabs('ahu') + closedBan +
     '<div style="display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)">' + date + (past || '<span style="font-size:var(--size-s);color:var(--muted)">칸을 눌러 바로 입력 · 휴대폰에서 넣은 값도 여기 보임</span>') + '</div>' +
     '<div id="ahuSheet" style="zoom:' + ahuZoom() + '">' + ahuSheet(true) + '</div>' + bar + '</div>';
   const t = g.slot, o = t === '16' ? '12' : '';
   const rows = g.srv.units.map(u => '<div class="hvr"><div class="nm"><b>' + h(u.no) + '</b><i>' + h(u.room) + '</i><small>' + h(u.place) + '</small>' +
     (o ? '<span class="prev">11:00 · ' + (g.v.temps[u.no][o] !== '' ? h(g.v.temps[u.no][o]) + '℃' : '—') + '</span>' : '') + '</div>' +
     '<label class="hvin">' + ahuBox('data-u="' + h(u.no) + '" data-t="' + t + '" aria-label="' + h(u.no) + ' 환기온도"', g.v.temps[u.no][t], 'inp') + '<span>℃</span></label></div>').join('');
-  return clTop() + '<div class="wrap list">' + clTabs('ahu') +
+  return clTop() + '<div class="wrap list">' + clTabs('ahu') + closedBan +
     '<div class="card" style="padding:var(--sp-4)"><div class="hvhd"><b>AHU 환기온도 점검일지</b>' + date + '</div>' +
     '<div class="hvmeta">' + (ahuLong(g.day) ? '<span class="hvchip">연장영업</span>' : '') + '점검자 ' + h(ahuWho()) + (past ? '<br>' + past : '') + '</div>' +
     '<div class="seg hvtime" role="group" aria-label="점검 시각">' + ['12', '16'].map(x => '<button type="button" class="' + (x === t ? 'on' : '') + '" aria-pressed="' + (x === t) + '" onclick="ahuSlot(\'' + x + '\')">' + AHU_HM[x] + '<small id="ahuCnt' + x + '">' + ahuCount(x) + '</small></button>').join('') + '</div>' +
@@ -4374,30 +4457,60 @@ function loadXlsx() {
     document.head.appendChild(sc);
   }));
 }
-/** 표(줄×칸 글자) → { ym, rows, tot, unknown } — 날짜 줄(1, 2, 3…)을 찾아 그 왼쪽 2·3·4칸 = 이름·직책·구역. hid[줄] = 엑셀에서 숨긴 줄 */
-function atParse(aoa, hid) {
+function atIsRedRgb(rgb) {
+  const s = String(rgb || '').replace(/^#/, '').slice(-6);
+  if (!/^[0-9a-fA-F]{6}$/.test(s)) return false;
+  const r = parseInt(s.slice(0, 2), 16), g = parseInt(s.slice(2, 4), 16), b = parseInt(s.slice(4, 6), 16);
+  return r >= 180 && g <= 90 && b <= 90;
+}
+function atCellRedBox(ws, rIdx, cIdx) {
+  if (!ws || !window.XLSX || !ws['!ref']) return false;
+  const r0 = XLSX.utils.decode_range(ws['!ref']).s.r, addr = XLSX.utils.encode_cell({ r: r0 + rIdx, c: cIdx }), cell = ws[addr];
+  if (!cell || !cell.s) return false;
+  const st = cell.s, fg = st.fill && ((st.fill.fgColor && st.fill.fgColor.rgb) || (st.fill.bgColor && st.fill.bgColor.rgb));
+  if (atIsRedRgb(fg)) return true;
+  const bd = st.border || {};
+  const redSides = ['top', 'bottom', 'left', 'right'].filter(k => bd[k] && bd[k].color && atIsRedRgb(bd[k].color.rgb)).length;
+  return redSides >= 3;
+}
+/** 표(줄×칸 글자) → { ym, rows, tot, unknown, closed } — 날짜 줄(1, 2, 3…)을 찾아 그 왼쪽 2·3·4칸 = 이름·직책·구역. hid[줄] = 엑셀에서 숨긴 줄 */
+function atParse(aoa, hid, ws) {
   const c = v => String(v == null ? '' : v).trim();
   let ym = '', hr = -1, c0 = -1;
   aoa.slice(0, 6).forEach(row => (row || []).forEach(v => { const m = /(\d{4})\s*년\s*(\d{1,2})\s*월/.exec(c(v)); if (m && !ym) ym = m[1] + '-' + m[2].padStart(2, '0'); }));
   for (let r = 0; r < Math.min(aoa.length, 20) && hr < 0; r++) { const row = aoa[r] || []; for (let k = 0; k < row.length - 1; k++) if (c(row[k]) === '1' && c(row[k + 1]) === '2') { hr = r; c0 = k; break; } }
   if (hr < 0 || c0 < 2) return { error: '날짜 줄(1, 2, 3 …)을 찾지 못했습니다. 근무 스케줄 엑셀이 맞는지 확인해 주세요.' };
   let n = 0; while (n < 31 && c(aoa[hr][c0 + n]) === String(n + 1)) n++;
+  const closedSet = {};
+  for (let i = 0; i < n; i++) {
+    for (let r = 0; r < aoa.length; r++) {
+      if (/점휴/.test(c((aoa[r] || [])[c0 + i]))) { closedSet[i + 1] = true; break; }
+    }
+    if (!closedSet[i + 1] && ws && (atCellRedBox(ws, hr, c0 + i) || atCellRedBox(ws, hr + 1, c0 + i) || (hr > 0 && atCellRedBox(ws, hr - 1, c0 + i)))) closedSet[i + 1] = true;
+  }
+  const closed = Object.keys(closedSet).map(Number).sort((a, b) => a - b);
   const rows = [], unknown = {}; let sec = '', tot = null;
   for (let r = hr + 1; r < aoa.length; r++) {
     const row = aoa[r] || [], a = c0 >= 4 ? c(row[c0 - 4]) : '', role = c(row[c0 - 3]), name = c(row[c0 - 2]);
     const days = Array.from({ length: n }, (_, i) => c(row[c0 + i]));
     if (/총원/.test(a + role)) { tot = days.map(v => v === '' ? null : Number(v)); continue; }   // 빈 칸(엑셀이 안 센 날)은 맞춰 보지 않음
-    if (/합계/.test(a + role)) continue;
+    if (/합계|점휴/.test(a + role)) continue;
     if (a) sec = a.replace(/\s+/g, '');
     if (!role && !name) continue;   // 요일 줄·아래 안내 글 (공사장 안전관리는 구역·직책 칸이 합쳐져 직책이 비어 있음)
     if (!name && hid && hid[r]) continue;   // 숨긴 빈 줄은 공석 아님 (숨긴 줄이라도 이름 있으면 읽음, 사용자 11-13)
-    if (name) days.forEach(v => { if (AT_KNOWN.indexOf(v) === -1) unknown[v] = (unknown[v] || []).concat(name); });
+    if (name) days.forEach(v => { if (v !== '점휴' && AT_KNOWN.indexOf(v) === -1) unknown[v] = (unknown[v] || []).concat(name); });
     rows.push({ sec, role, name, days });
   }
   if (!rows.length) return { error: '직원 줄을 찾지 못했습니다.' };
   const ju = Array.from({ length: n }, (_, i) => rows.filter(x => x.name && !/^공사장/.test(x.sec) && atIsDay(x.days[i])).length);   // 엑셀 「주간근무총원」은 공사장 안전관리를 빼고 셈
   const bad = tot ? ju.map((v, i) => tot[i] == null || v === tot[i] ? 0 : i + 1).filter(Boolean) : null;
-  return { ym, rows, n, bad, unknown };
+  return { ym, rows, n, bad, unknown, closed };
+}
+function atUpClosedTog(d) {
+  const u = S.atup; if (!u) return;
+  const c = (u.closed || []).slice(), k = c.indexOf(d);
+  if (k === -1) c.push(d); else c.splice(k, 1);
+  u.closed = c.sort((a, b) => a - b); render();
 }
 function atB64(buf) { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 async function atFile(el) {
@@ -4407,7 +4520,7 @@ async function atFile(el) {
     await loadXlsx();
     const buf = await f.arrayBuffer(), wb = XLSX.read(buf, { type: 'array', cellStyles: true }), ws = wb.Sheets[wb.SheetNames[0]];
     const r0 = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0, hid = (ws['!rows'] || []).slice(r0).map(x => !!(x && x.hidden));
-    const p = atParse(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true }), hid);
+    const p = atParse(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true }), hid, ws);
     S.atup = Object.assign({ name: f.name, day: 1, file: buf.byteLength < 3e6 ? 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + atB64(buf) : '' }, p);
   } catch (e) { S.atup = { name: f.name, error: '엑셀을 읽지 못했습니다: ' + (e && e.message ? e.message : e) }; }
   render();
@@ -4419,11 +4532,14 @@ function renderAttUp() {
   if (u.busy && !u.rows) body += '<div class="nwmeta"><span class="spin"></span> ' + h(u.name) + ' 읽는 중…</div>';
   else if (u.error) body += '<div class="banner b-red" style="margin-top:var(--sp-2)">' + h(u.error) + '</div>';
   else if (u.rows) {
-    const named = u.rows.filter(x => x.name).length, unk = Object.keys(u.unknown);
+    const named = u.rows.filter(x => x.name).length, unk = Object.keys(u.unknown), cl = u.closed || [];
+    const clChips = Array.from({ length: u.n }, (_, i) => { const d = i + 1, on = cl.indexOf(d) !== -1; return '<button type="button" class="atcl-d' + (on ? ' on' : '') + '" onclick="atUpClosedTog(' + d + ')">' + d + '</button>'; }).join('');
     body += '<div class="atchk" style="margin-top:var(--sp-2)">' + ICON.file + h(u.name) + ' · ' + (u.ym ? '<b>' + h(ymLabel(u.ym)) + '</b> (제목 줄에서 읽음)' : '<span class="w">몇 월인지 못 읽음 — 아래에서 고르세요</span>') + '<br>' +
       ICON.ok + named + '명' + (u.rows.length > named ? ' + 공석 ' + (u.rows.length - named) + '줄' : '') + ' × ' + u.n + '일 읽음 · 빈 칸 = 출근<br>' +
       (u.bad == null ? '<span class="w">' + ICON.warn + '엑셀 「주간근무총원」 줄을 못 찾아 맞춰 보지 못했습니다</span>' : u.bad.length ? '<span class="w">' + ICON.warn + '엑셀 「주간근무총원」과 다른 날: ' + u.bad.join(', ') + '일</span>' : ICON.ok + '엑셀 「주간근무총원」 줄과 앱 계산 ' + u.n + '일 모두 같음') +
+      '<br><span class="atcl-mini">점휴</span> 휴점일: <b>' + (cl.length ? cl.map(d => d + '일').join(', ') : '없음') + '</b> (저장 시 AHU·온습도·공조기·에어커튼 자동 미가동 저장)' +
       unk.map(k => '<br><span class="w">' + ICON.warn + '처음 보는 기호 「' + h(k) + '」 (' + h(u.unknown[k].filter((x, i, a) => a.indexOf(x) === i).join(', ')) + ' ' + u.unknown[k].length + '칸) → 휴무로 셈</span>').join('') + '</div>' +
+      '<div class="nwmeta" style="margin-top:var(--sp-2)">점휴일 확인·수정 (눌러서 켜기/끄기)</div><div class="atcl-days">' + clChips + '</div>' +
       '<label class="nwmeta" style="display:flex;align-items:center;gap:var(--sp-2)">저장할 달 <input type="month" class="inp" style="width:auto" value="' + h(u.ym) + '" onchange="S.atup.ym=this.value"></label></div>' +
       '<div class="card" style="padding:var(--sp-4)"><div class="nwhead"><b>미리보기 · ' + u.day + '일</b><button class="btn sm" onclick="S.atup.day=Math.max(1,S.atup.day-1);render()" aria-label="앞 날">‹</button><button class="btn sm" onclick="S.atup.day=Math.min(S.atup.n,S.atup.day+1);render()" aria-label="다음 날">›</button></div>' +
       '<table class="atst" style="margin-top:var(--sp-2)"><tr><th>구역</th><th>직책</th><th>이름</th><th>' + u.day + '일</th></tr>' +
@@ -4438,7 +4554,7 @@ async function atUpSave() {
   if (!/^\d{4}-\d{2}$/.test(u.ym || '')) return toast('저장할 달을 골라 주세요');
   u.busy = true; render();
   try {
-    const r = await call('attPut', u.ym, u.rows, u.file);
+    const r = await call('attPut', u.ym, u.rows, u.file, u.closed || []);
     if (!r.ok) { u.busy = false; render(); return toast(r.error); }
     toast(ymLabel(u.ym) + ' 근무 스케줄 ' + r.count + '줄 저장'); S.atup = null; S.at = null; go('att'); loadAtt(S.atToday && S.atToday.slice(0, 7) === u.ym ? '' : u.ym + '-01');
   } catch (e) { u.busy = false; render(); }
@@ -5820,13 +5936,14 @@ function renderClim() {
     '<div class="hvmeta">실외는 날씨에서 자동 (10분마다, 고칠 수 있음)' + (g.out.auto ? '' : '') + '</div>' +
     (pc ? '' : climNav()) + '</div>';
   const bar = '<div class="nwbar"><span id="climState">' + climState() + '</span><div class="dslot"><button class="btn pri" id="climSave" onclick="climSave()"' + (g.busy ? ' disabled' : '') + '>' + (g.busy ? '<span class="spin"></span> 저장 중…' : '저장') + '</button></div></div>';
-  if (pc) return clTop() + '<div class="lgwrap">' + clTabs('clim') + head +
+  const closedBan = g.srv.closed ? '<div class="atcl-ban"><b>휴점일(점휴)</b> — 기본 <b>미가동</b>으로 저장되었습니다.</div>' : '';
+  if (pc) return clTop() + '<div class="lgwrap">' + clTabs('clim') + closedBan + head +
     '<p class="ocrn ocpc">구역 칸의 <b>[사진]</b> → 측정기 사진 파일을 고르면 앱이 숫자를 읽어 확인 창에 보여 줍니다. 고친 뒤 [넣기]. 파란 칸 = 사진에서 넣은 값. 사진은 보내거나 남기지 않습니다.</p>' +
     '<table class="cltbl"><thead><tr><th style="width:80px">층</th><th>1구역 · 온도 / 습도</th><th>2구역 · 온도 / 습도</th><th>3구역 · 온도 / 습도</th></tr></thead><tbody>' +
     fl.map(f => '<tr><td class="ctr">' + clName(CL_FL[f.f][0], CL_FL[f.f][1]) + '</td>' + ['1구역', '2구역', '3구역'].map(z => f.zs.indexOf(z) === -1 ? '<td class="ctr na">—</td>' : '<td>' + zoneRow(f, z) + '</td>').join('') + '</tr>').join('') +
     '</tbody></table>' + clLegend() + bar + '</div>';
   const f = fl[g.fi];
-  return clTop() + '<div class="wrap list">' + clTabs('clim') + head +
+  return clTop() + '<div class="wrap list">' + clTabs('clim') + closedBan + head +
     '<div class="flhd">' + clName(CL_FL[f.f][0], CL_FL[f.f][1]) + '<small>층 ' + (g.fi + 1) + '/' + fl.length + '</small></div>' +
     climPhBox(f) + '<div class="hvlist"><div class="secl"><span>실내 (지금)</span><span>온도 ℃ · 습도 %</span></div>' + f.zs.map(z => zoneRow(f, z)).join('') + climAdvBox() + '</div>' +
     clPager(g.fi, fl.map(x => [CL_FL[x.f][0]]), 'climGo', '층') + clLegend() + bar + '</div>';
@@ -6049,6 +6166,7 @@ function renderUse() {
   const btns = '<div class="hdbtns"><button class="btn sm" id="uhrBtn" onclick="openUhr(\'' + g.kind + '\')">' + ICON.clock + '가동시간 설정</button>' + clRepBtn(g.kind) + '</div>';
   const bar = '<div class="nwbar"><span id="useState">' + useState() + '</span><div class="dslot"><button class="btn pri" id="useSave" onclick="useSave()"' + (g.busy ? ' disabled' : '') + '>' + (g.busy ? '<span class="spin"></span> 저장 중…' : '저장') + '</button></div></div>';
   const note = '<p class="clnote">시각은 오전/오후 · 시 · 10분 단위. 미가동 체크 = 0시간, 빈 칸 = 통계에서 뺌. [저장]은 고친 장비와 화면의 아직 저장 안 한 장비(기본 시각)를 함께 저장합니다.</p>';
+  const closedBan = r.closed ? '<div class="atcl-ban"><b>휴점일(점휴)</b> — 전체 장비가 기본 <b>미가동</b>으로 체크되어 저장되었습니다.</div>' : '';
   if (pc) {
     const head = '<div class="card" style="padding:var(--sp-2) var(--sp-4)"><div class="uchd"><b>' + kn + ' 가동시간</b><span class="hvmeta">' + meta + '</span>' + date + btns + '</div></div>';
     const rows = gs.map(x => {
@@ -6057,7 +6175,7 @@ function renderUse() {
       const noz = x.us.every(u => !u.zone);   // 구역 없는 B3층: 구역 칸에 차례로 (다른 층 칸과 같은 크기)
       return '<tr>' + nm + Z.map((z, i) => '<td><div class="ucg">' + x.us.filter((u, j) => noz ? j % 3 === i : u.zone === z).map(useCard).join('') + '</div></td>').join('') + '</tr>';
     }).join('');
-    return clTop() + '<div class="lgwrap">' + clTabs(g.kind) + head + '<table class="cltbl ucpc' + (zoned ? ' zoned' : '') + '"><thead><tr><th style="width:' + (zoned ? 58 : 72) + 'px">' + (zoned ? '층' : '묶음') + '</th>' + (zoned ? Z.map(z => '<th>' + z + '</th>').join('') : '<th>' + kn + '</th>') + '</tr></thead><tbody>' + rows + '</tbody></table>' + note + bar + '</div>';
+    return clTop() + '<div class="lgwrap">' + clTabs(g.kind) + closedBan + head + '<table class="cltbl ucpc' + (zoned ? ' zoned' : '') + '"><thead><tr><th style="width:' + (zoned ? 58 : 72) + 'px">' + (zoned ? '층' : '묶음') + '</th>' + (zoned ? Z.map(z => '<th>' + z + '</th>').join('') : '<th>' + kn + '</th>') + '</tr></thead><tbody>' + rows + '</tbody></table>' + note + bar + '</div>';
   }
   const head = '<div class="card" style="padding:var(--sp-4)"><div class="hvhd"><b>' + kn + ' 가동시간</b>' + date + '</div>' +
     '<div class="hdrow"><span class="hvmeta" style="margin:0">' + meta + '</span>' + btns + '</div>' + clNav(gs.map(x => [x.g, x.tone, cnt(x)]), g.pg, 'useJump') + '</div>';
@@ -6067,7 +6185,7 @@ function renderUse() {
     return '<div class="flsec" id="ug-' + i + '"><div class="flhd">' + clName(x.g) + '<small>' + x.us.length + '대</small></div>' +
       parts.map(p => (p[0] ? '<div class="ucz">' + p[0] + '</div>' : '') + '<div class="hvlist">' + p[1].map(useCard).join('') + '</div>').join('') + '</div>';
   }).join('');
-  return clTop() + '<div class="wrap list">' + clTabs(g.kind) + head + secs + note + bar + '</div>';
+  return clTop() + '<div class="wrap list">' + clTabs(g.kind) + closedBan + head + secs + note + bar + '</div>';
 }
 async function useSave() {
   const g = S.use; if (g.busy) return;
